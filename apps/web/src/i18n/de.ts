@@ -669,6 +669,7 @@ export const de: Catalogue = {
   'ai.tag_insert': 'In den Prompt einfügen',
   'ai.tags_feed': 'Aus dem Feed',
   'ai.tags_time': 'Datum und Uhrzeit',
+  'ai.tags_pick': 'Zufällige Auswahl',
   'ai.tags_weather': 'Standort und Wetter',
   'ai.hours_ahead': 'Bild für in (Stunden)',
   'ai.hours_ahead_hint': '0 = wenn das Bild entsteht. Mit 12 wird ein um 01:00 erstelltes Bild für 13:00 gemacht: Datum, Uhrzeit, Jahreszeit und Wetter sind die von dann.',
@@ -683,4 +684,5 @@ export const de: Catalogue = {
   'ai.panel': 'Bildschirmtyp',
   'ai.panel_hint': 'Bilder werden für diesen Bildschirmtyp und diese Ausrichtung erzeugt.',
   'ai.mismatch': 'Diese Sammlung erzeugt Bilder für {made}, dieses Canvas ist jedoch {frame}. Die Bilder werden zugeschnitten oder skaliert.',
+  'ai.pick_hint': 'Wählt für jedes Bild zufällig eine Option, zum Beispiel {pick: Berge | Küste | Wald}.',
 };

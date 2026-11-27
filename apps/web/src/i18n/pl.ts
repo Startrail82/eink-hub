@@ -685,6 +685,7 @@ export const pl: Catalogue = {
   'ai.tag_insert': 'Dodaj do promptu',
   'ai.tags_feed': 'Z kanału',
   'ai.tags_time': 'Data i godzina',
+  'ai.tags_pick': 'Losowy wybór',
   'ai.tags_weather': 'Lokalizacja i pogoda',
   'ai.hours_ahead': 'Obraz na za (godziny)',
   'ai.hours_ahead_hint': '0 = w chwili tworzenia obrazu. Przy 12 obraz zrobiony o 01:00 jest przygotowany na 13:00: data, godzina, pora roku i pogoda są z tej chwili.',
@@ -699,4 +700,5 @@ export const pl: Catalogue = {
   'ai.panel': 'Typ ekranu',
   'ai.panel_hint': 'Obrazy są generowane dla tego typu ekranu i tej orientacji.',
   'ai.mismatch': 'Ta kolekcja tworzy obrazy dla {made}, ale ten Canvas to {frame}. Obrazy zostaną przycięte lub przeskalowane.',
+  'ai.pick_hint': 'Losuje jedną opcję dla każdego obrazu, na przykład {pick: góry | wybrzeże | las}.',
 };

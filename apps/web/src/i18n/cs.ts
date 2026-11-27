@@ -685,6 +685,7 @@ export const cs: Catalogue = {
   'ai.tag_insert': 'Přidat do promptu',
   'ai.tags_feed': 'Z kanálu',
   'ai.tags_time': 'Datum a čas',
+  'ai.tags_pick': 'Náhodný výběr',
   'ai.tags_weather': 'Poloha a počasí',
   'ai.hours_ahead': 'Obrázek na za (hodiny)',
   'ai.hours_ahead_hint': '0 = v době vytvoření obrázku. S 12 se obrázek vytvořený v 01:00 připraví na 13:00: datum, čas, roční období a počasí jsou z té chvíle.',
@@ -699,4 +700,5 @@ export const cs: Catalogue = {
   'ai.panel': 'Typ obrazovky',
   'ai.panel_hint': 'Obrázky se vytvářejí pro tento typ displeje a tuto orientaci.',
   'ai.mismatch': 'Tato kolekce vytváří obrázky pro {made}, ale tento Canvas je {frame}. Obrázky budou oříznuty nebo zmenšeny.',
+  'ai.pick_hint': 'Pro každý obrázek náhodně vybere jednu možnost, například {pick: hory | pobřeží | les}.',
 };

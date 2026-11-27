@@ -669,6 +669,7 @@ export const en: Messages = {
   'ai.tag_insert': 'Add to the prompt',
   'ai.tags_feed': 'From the feed',
   'ai.tags_time': 'Date and time',
+  'ai.tags_pick': 'Random choice',
   'ai.tags_weather': 'Location and weather',
   'ai.hours_ahead': 'Picture for (hours ahead)',
   'ai.hours_ahead_hint': '0 = when the picture is made. With 12, a picture made at 01:00 is made for 13:00: the date, time, season and weather placeholders are those of then.',
@@ -683,4 +684,5 @@ export const en: Messages = {
   'ai.panel': 'Screen type',
   'ai.panel_hint': 'Pictures are generated for this screen type and orientation.',
   'ai.mismatch': 'This collection makes pictures for {made}, but this Canvas is {frame}. The pictures will be cropped or scaled.',
+  'ai.pick_hint': 'Picks one option at random for every picture, for example {pick: mountains | coast | forest}.',
 };

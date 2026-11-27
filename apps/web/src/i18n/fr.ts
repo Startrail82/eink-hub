@@ -669,6 +669,7 @@ export const fr: Catalogue = {
   'ai.tag_insert': 'Ajouter au prompt',
   'ai.tags_feed': 'Du flux',
   'ai.tags_time': 'Date et heure',
+  'ai.tags_pick': 'Choix aléatoire',
   'ai.tags_weather': 'Emplacement et météo',
   'ai.hours_ahead': 'Image pour dans (heures)',
   'ai.hours_ahead_hint': '0 = au moment où l’image est créée. Avec 12, une image créée à 01:00 est préparée pour 13:00 : la date, l’heure, la saison et la météo sont celles de ce moment.',
@@ -683,4 +684,5 @@ export const fr: Catalogue = {
   'ai.panel': 'Type d’écran',
   'ai.panel_hint': 'Les images sont générées pour ce type d\'écran et cette orientation.',
   'ai.mismatch': 'Cette collection crée des images pour {made}, mais ce Canvas est {frame}. Les images seront recadrées ou mises à l’échelle.',
+  'ai.pick_hint': 'Choisit une option au hasard pour chaque image, par exemple {pick: montagnes | côte | forêt}.',
 };

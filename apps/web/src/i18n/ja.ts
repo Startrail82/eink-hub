@@ -669,6 +669,7 @@ export const ja: Catalogue = {
   'ai.tag_insert': 'プロンプトに追加',
   'ai.tags_feed': 'フィードから',
   'ai.tags_time': '日付と時刻',
+  'ai.tags_pick': 'ランダム選択',
   'ai.tags_weather': '場所と天気',
   'ai.hours_ahead': '何時間後向けの画像',
   'ai.hours_ahead_hint': '0 = 画像を作るとき。12 にすると、01:00 に作る画像は 13:00 向けになり、日付・時刻・季節・天気のタグはその時点の値になります。',
@@ -683,4 +684,5 @@ export const ja: Catalogue = {
   'ai.panel': '画面の種類',
   'ai.panel_hint': '画像はこの画面タイプと向きに合わせて生成されます。',
   'ai.mismatch': 'このコレクションは {made} 向けの画像を作成しますが、この Canvas は {frame} です。画像はトリミングまたは拡大縮小されます。',
+  'ai.pick_hint': '画像ごとに選択肢の1つをランダムに選びます。例：{pick: 山 | 海岸 | 森}。',
 };

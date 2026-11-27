@@ -668,6 +668,7 @@ export const es = {
   'ai.tag_insert': 'Añadir al prompt',
   'ai.tags_feed': 'Del feed',
   'ai.tags_time': 'Fecha y hora',
+  'ai.tags_pick': 'Elección aleatoria',
   'ai.tags_weather': 'Ubicación y tiempo',
   'ai.hours_ahead': 'Imagen para dentro de (horas)',
   'ai.hours_ahead_hint': '0 = cuando se hace la imagen. Con 12, una imagen hecha a la 01:00 se prepara para las 13:00: la fecha, la hora, la estación y el tiempo son los de ese momento.',
@@ -682,6 +683,7 @@ export const es = {
   'ai.panel': 'Tipo de pantalla',
   'ai.panel_hint': 'Las imágenes se generan para este tipo de pantalla y esta orientación.',
   'ai.mismatch': 'Esta colección crea imágenes para {made}, pero este Canvas es {frame}. Las imágenes se recortarán o escalarán.',
+  'ai.pick_hint': 'Elige una opción al azar en cada imagen, por ejemplo {pick: montañas | costa | bosque}.',
 };
 
 export type Messages = Record<keyof typeof es, string>;

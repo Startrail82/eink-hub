@@ -669,6 +669,7 @@ export const eu: Messages = {
   'ai.tag_insert': 'Gehitu promptera',
   'ai.tags_feed': 'Jariotik',
   'ai.tags_time': 'Data eta ordua',
+  'ai.tags_pick': 'Ausazko aukera',
   'ai.tags_weather': 'Kokapena eta eguraldia',
   'ai.hours_ahead': 'Irudia (ordu barru)',
   'ai.hours_ahead_hint': '0 = irudia egiten denean. 12rekin, 01:00etan egindako irudia 13:00etarako prestatzen da: data, ordua, urtaroa eta eguraldia une horretakoak dira.',
@@ -683,4 +684,5 @@ export const eu: Messages = {
   'ai.panel': 'Pantaila mota',
   'ai.panel_hint': 'Irudiak pantaila mota eta norabide honetarako sortzen dira.',
   'ai.mismatch': 'Bilduma honek {made} motarako sortzen ditu irudiak, baina Canvas hau {frame} da. Irudiak moztu edo eskalatu egingo dira.',
+  'ai.pick_hint': 'Aukeretako bat ausaz hautatzen du irudi bakoitzeko, adibidez {pick: mendiak | kostaldea | basoa}.',
 };

@@ -16,6 +16,7 @@ interface TagGroup {
   tags: string[];
 }
 
+const PICK_TAGS: TagGroup = { title: 'ai.tags_pick', tags: ['pick'] };
 const FEED_TAGS: TagGroup = { title: 'ai.tags_feed', tags: ['title', 'description'] };
 const TIME_TAGS: TagGroup = { title: 'ai.tags_time', tags: ['date', 'time', 'season'] };
 /** Where the Canvas is and its weather when the picture is made (see the server's lib/weather/prompt). */
@@ -23,12 +24,13 @@ const WEATHER_TAGS: TagGroup = { title: 'ai.tags_weather', tags: ['place', 'cond
 
 /** Placeholders each source fills in (see the server's lib/ai/sources). */
 const TAGS: Record<AiSource, TagGroup[]> = {
-  prompt: [TIME_TAGS, WEATHER_TAGS],
-  rss: [FEED_TAGS, TIME_TAGS, WEATHER_TAGS],
+  prompt: [PICK_TAGS, TIME_TAGS, WEATHER_TAGS],
+  rss: [PICK_TAGS, FEED_TAGS, TIME_TAGS, WEATHER_TAGS],
 };
 
 /** What each placeholder becomes, shown next to it. */
 const TAG_HINT: Record<string, MsgKey> = {
+  pick: 'ai.pick_hint',
   date: 'ai.tag_date',
   time: 'ai.tag_time',
   season: 'ai.tag_season',
@@ -77,9 +79,9 @@ function TagChips({ tags, onPick }: { tags: string[]; onPick: (tag: string) => v
             type="button"
             title={t('ai.tag_insert')}
             className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
-            onClick={() => onPick(`{${tag}}`)}
+            onClick={() => onPick(tag === 'pick' ? '{pick: one | two | three}' : `{${tag}}`)}
           >
-            {`{${tag}}`}
+            {tag === 'pick' ? '{pick: … | …}' : `{${tag}}`}
           </button>
           {t(TAG_HINT[tag])}
         </li>
