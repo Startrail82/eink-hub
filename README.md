@@ -14,7 +14,9 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 - Exact previews with smart crop, manual crop, border or blurred background
 - Collections from uploads or Immich (albums, people, favourites, smart search, "on this day")
 - Several schedules per frame with active hours and a week view; battery-friendly pull mode; Bluetooth wake for BLOOMIN8
-- A date and place label on photos, with an offline place lookup (nothing sent to outside services)
+- A label on photos with the date, the place (offline place lookup, nothing sent to outside services) and the weather
+- AI-generated collections (Gemini, OpenAI, ComfyUI or any OpenAI-compatible service) from a prompt or a news feed, with the date, time and weather in the prompt
+- Weather from Open-Meteo (no account) or OpenWeatherMap, for the hub's or each frame's location
 - An open protocol for DIY frames, with ESP32 and Raspberry Pi [examples](examples)
 
 ![My Canvases: every frame with its current photo, battery and status](docs-site/public/screenshots/canvases.webp)

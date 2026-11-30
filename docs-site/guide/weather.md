@@ -8,7 +8,7 @@ Under **Settings > Weather** you choose the weather source for the whole Hub. Th
 
 | Source | Account | Notes |
 | --- | --- | --- |
-| [Open-Meteo](https://open-meteo.com/) (default) | None | Free, no key. |
+| [Open-Meteo](https://open-meteo.com/) (default) | None | Free, no key. [Weather data by Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 | [OpenWeatherMap](https://openweathermap.org/api/one-call-4) | API key with the **One Call API** subscription | 1,000 calls a day free, pay per call above that. The Hub uses [One Call 4.0](https://openweathermap.org/api/one-call-4) and, when the key is refused there, [One Call 3.0](https://openweathermap.org/api/one-call-3), and keeps to whichever works. With 4.0 a forecast takes about five calls (now, three pages of hours, the days), with 3.0 one call; the Hub keeps it 15 minutes per place, so at most about 480 calls a day for one place. Set a daily limit in your OpenWeatherMap account so it never charges. |
 
 A source that needs an API key shows a field for it. The key is saved on the Hub, never sent back to the browser, and forgotten when you choose another source.
