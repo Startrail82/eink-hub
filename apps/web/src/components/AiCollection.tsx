@@ -97,7 +97,7 @@ function configOf(c?: Collection): AiCollectionConfig {
     keep: raw.keep ?? DEFAULT_KEEP,
     panel: raw.panel ?? null,
     orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
-    weatherHours: Math.min(47, Math.max(0, Math.round(Number(raw.weatherHours) || 0))),
+    hoursAhead: Math.min(47, Math.max(0, Math.round(Number(raw.hoursAhead) || 0))),
   };
 }
 
@@ -165,8 +165,8 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
     !!name.trim() &&
     (cfg.source === 'prompt' ? !!cfg.prompt.trim() : /^https?:\/\//i.test(cfg.feedUrl.trim()));
   const hint: Record<AiSource, MsgKey> = { prompt: 'ai.prompt_hint_prompt', rss: 'ai.prompt_hint_rss' };
-  // The hours ahead only matter once the prompt uses the weather ({place} alone does not).
-  const usesWeather = WEATHER_TAGS.tags.some((tag) => tag !== 'place' && cfg.prompt.includes(`{${tag}}`));
+  // The hours ahead only matter once the prompt uses the date, the time or the weather ({place} and the feed do not move).
+  const usesTime = [...TIME_TAGS.tags, ...WEATHER_TAGS.tags].some((tag) => tag !== 'place' && cfg.prompt.includes(`{${tag}}`));
 
   return (
     <Modal open={open} onClose={onClose} title={collection ? t('ai.collection_edit') : t('library.new_ai')}>
@@ -202,11 +202,11 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
             onSelect={(e) => (caret.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd })}
           />
           <TagGroups groups={TAGS[cfg.source]} onPick={insertTag} />
-          {usesWeather && (
+          {usesTime && (
             <label className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-surface-2/60 px-4 py-3">
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-semibold text-ink-2">{t('ai.weather_hours')}</span>
-                <span className="block text-[11px] leading-snug text-muted">{t('ai.weather_hours_hint')}</span>
+                <span className="block text-xs font-semibold text-ink-2">{t('ai.hours_ahead')}</span>
+                <span className="block text-[11px] leading-snug text-muted">{t('ai.hours_ahead_hint')}</span>
               </span>
               <input
                 type="number"
@@ -214,10 +214,10 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
                 max={47}
                 step={1}
                 inputMode="numeric"
-                aria-label={t('ai.weather_hours')}
+                aria-label={t('ai.hours_ahead')}
                 className={cx(inputClass, 'w-20! shrink-0 text-center')}
-                value={cfg.weatherHours}
-                onChange={(e) => set('weatherHours', Math.min(47, Math.max(0, Math.round(Number(e.target.value) || 0))))}
+                value={cfg.hoursAhead}
+                onChange={(e) => set('hoursAhead', Math.min(47, Math.max(0, Math.round(Number(e.target.value) || 0))))}
               />
             </label>
           )}

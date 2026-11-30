@@ -30,10 +30,11 @@ export interface AiCollectionConfig {
   panel: string | null;
   orientation: 'portrait' | 'landscape';
   /**
-   * Hours ahead (0 to 47) the weather placeholders look at, like the weather in a photo label:
-   * a picture made at 01:00 can show the weather of 13:00. 0 = when the picture is made.
+   * Hours ahead (0 to 47) the picture is made for: the date, time, season and weather
+   * placeholders are those of then, like the weather in a photo label. A picture made at
+   * 01:00 with 12 is made for 13:00. 0 = when the picture is made.
    */
-  weatherHours: number;
+  hoursAhead: number;
 }
 
 export const DEFAULT_KEEP = 20;
@@ -52,7 +53,7 @@ export function collectionConfig(c: Collection): AiCollectionConfig {
     keep: Number.isInteger(keep) && keep >= 0 ? keep : DEFAULT_KEEP,
     panel: typeof raw.panel === 'string' && /^\d{2,5}x\d{2,5}$/.test(raw.panel) ? raw.panel : null,
     orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
-    weatherHours: cleanOffset(raw.weatherHours),
+    hoursAhead: cleanOffset(raw.hoursAhead),
   };
 }
 
@@ -121,15 +122,16 @@ export async function promptLocationVars(db: DB, cfg: AiCollectionConfig, frame:
   const vars: PromptVars = wantsPlace ? { place: placeText(place) } : {};
   if (!wantsWeather) return vars;
   try {
-    return { ...vars, ...(await weatherPromptVars(db, place, cfg.weatherHours)) };
+    return { ...vars, ...(await weatherPromptVars(db, place, cfg.hoursAhead)) };
   } catch (err) {
     throw new AiError(`No weather for the prompt: ${err instanceof WeatherError ? err.message : (err as Error).message}`);
   }
 }
 
 /** The prompt for the next picture, plus the feed item it is about (to remember it afterwards). */
-export async function buildPrompt(cfg: AiCollectionConfig, seen: string[], extra: PromptVars = {}): Promise<{ prompt: string; itemId?: string }> {
-  const vars: PromptVars = { ...commonVars(), ...extra };
+export async function buildPrompt(cfg: AiCollectionConfig, seen: string[], extra: PromptVars = {}, now = Date.now()): Promise<{ prompt: string; itemId?: string }> {
+  // Date, time and season of the moment the picture is made for.
+  const vars: PromptVars = { ...commonVars(new Date(now + cfg.hoursAhead * 3_600_000)), ...extra };
   if (cfg.source === 'prompt') return { prompt: fillTemplate(cfg.prompt, vars) };
   const template = promptTemplate(cfg);
   const items = await fetchFeed(cfg.feedUrl);

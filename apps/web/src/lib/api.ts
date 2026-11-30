@@ -363,8 +363,8 @@ export interface AiCollectionConfig {
   /** Panel resolution "shortxlong" the pictures are made for, and how that panel hangs. */
   panel: string | null;
   orientation: 'portrait' | 'landscape';
-  /** Hours ahead (0 to 47) the weather placeholders look at; 0 = when the picture is made. */
-  weatherHours: number;
+  /** Hours ahead (0 to 47) the picture is made for: date, time, season and weather of then. 0 = when it is made. */
+  hoursAhead: number;
 }
 
 export interface WeatherProviderInfo {

@@ -29,6 +29,6 @@ The weather is for the Canvas's location, or the hub's when the Canvas has none.
 
 ## In AI prompts
 
-The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weather too: `{condition}`, `{temperature}`, `{daypart}`, `{sunrise}` and `{sunset}` are filled in when each picture is made, for the location of the Canvas showing it, now or a number of hours ahead. `{place}` names that location.
+The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weather too: `{condition}`, `{temperature}`, `{daypart}`, `{sunrise}` and `{sunset}` are filled in when each picture is made, for the location of the Canvas showing it, at the moment the picture is made for (now, or a number of hours ahead). `{place}` names that location.
 
 Want another source? See [Adding a weather provider](/development/weather-providers).

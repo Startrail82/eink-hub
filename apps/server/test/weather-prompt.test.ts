@@ -29,7 +29,7 @@ const answer = (now: string, code = 61, temperature = 8.6) => ({
   daily: { time: ['2026-11-23'], weather_code: [code], temperature_2m_max: [11], temperature_2m_min: [4], precipitation_probability_max: [70], sunrise: ['2026-11-23T08:02'], sunset: ['2026-11-23T17:44'] },
 });
 const reply = (body: unknown) => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });
-const cfg = (prompt: string, weatherHours = 0): Cfg => ({ source: 'prompt', prompt, feedUrl: '', keep: 20, panel: null, orientation: 'portrait', weatherHours });
+const cfg = (prompt: string, hoursAhead = 0): Cfg => ({ source: 'prompt', prompt, feedUrl: '', keep: 20, panel: null, orientation: 'portrait', hoursAhead });
 
 describe('weather in AI prompts', () => {
   it('names the sky in words an image model knows', () => {
@@ -62,6 +62,11 @@ describe('weather in AI prompts', () => {
     vi.stubGlobal('fetch', async () => reply(answer('2026-11-23T01:10')));
     expect(await promptLocationVars(db, cfg('{daypart}', 12), undefined)).toMatchObject({ daypart: 'afternoon' });
     setHubLocation(db, null);
+    // The date, time and season move with it: 31 December 23:20 + 1 hour is New Year's Day, 00:00.
+    const at = new Date(2026, 11, 31, 23, 20).getTime();
+    expect((await buildPrompt(cfg('{date} {time} {season}'), [], {}, at)).prompt).toBe('Thursday, 31 December 2026 23:00 winter');
+    expect((await buildPrompt(cfg('{date} {time} {season}', 1), [], {}, at)).prompt).toBe('Friday, 1 January 2027 00:00 winter');
+    expect((await buildPrompt(cfg('{season}', 47), [], {}, new Date(2026, 1, 28, 12).getTime())).prompt).toBe('spring');
   });
 
   it('asks for the weather only when the prompt uses it, and fails readably without it', async () => {
