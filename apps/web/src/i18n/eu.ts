@@ -259,6 +259,8 @@ export const eu: Messages = {
   'weather.hint': 'Hubak eguraldia lortzeko erabiltzen duen zerbitzua. Bakarra da Hub osoarentzat, baina eguraldia Canvas bakoitzaren kokapenerako eskatzen da (edo hubarenerako, Canvasak bat ez badu), etiketek edo prompt-ek erabiltzen dutenean.',
   'weather.provider': 'Eguraldi-iturria',
   'weather.key': 'API gakoa',
+  'weather.test': 'Probatu konexioa',
+  'weather.connected': '{provider}: konexioa ondo. Orain {temp}°, {place}',
   'weather.now': 'Orain {place}: {temp}°, min {low}°, max {high}°',
   'weather.now_simple': 'Orain {place} hirian: {temp}°',
   'weather.rain': 'Euri-probabilitatea %{n}',

@@ -259,6 +259,8 @@ export const fr: Catalogue = {
   'weather.hint': "Le service auprès duquel le Hub obtient la météo. Il y en a un seul pour tout le Hub, mais la météo est demandée pour l'emplacement de chaque Canvas (ou celui du hub si le Canvas n'en a pas) quand les étiquettes ou les prompts l'utilisent.",
   'weather.provider': 'Source météo',
   'weather.key': 'Clé API',
+  'weather.test': 'Tester la connexion',
+  'weather.connected': 'Connecté à {provider} : {temp}° en ce moment à {place}',
   'weather.now': 'Maintenant à {place} : {temp}°, min {low}°, max {high}°',
   'weather.now_simple': 'Maintenant à {place} : {temp}°',
   'weather.rain': '{n} % de risque de pluie',

@@ -259,6 +259,8 @@ export const de: Catalogue = {
   'weather.hint': 'Der Dienst, von dem der Hub das Wetter bezieht. Es gibt einen für den ganzen Hub, aber das Wetter wird für den Standort jedes Canvas abgefragt (oder den des Hubs, wenn ein Canvas keinen hat), wo Labels oder Prompts es verwenden.',
   'weather.provider': 'Wetterquelle',
   'weather.key': 'API-Schlüssel',
+  'weather.test': 'Verbindung testen',
+  'weather.connected': 'Verbunden mit {provider}: jetzt {temp}° in {place}',
   'weather.now': 'Jetzt in {place}: {temp}°, Tief {low}°, Hoch {high}°',
   'weather.now_simple': 'Jetzt in {place}: {temp}°',
   'weather.rain': '{n} % Regenwahrscheinlichkeit',

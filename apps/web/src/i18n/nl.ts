@@ -259,6 +259,8 @@ export const nl: Catalogue = {
   'weather.hint': 'De dienst waar de Hub het weer vandaan haalt. Er is er één voor de hele Hub, maar het weer wordt opgevraagd voor de locatie van elk Canvas (of die van de hub als een Canvas er geen heeft) waar labels of prompts het gebruiken.',
   'weather.provider': 'Weerbron',
   'weather.key': 'API-sleutel',
+  'weather.test': 'Verbinding testen',
+  'weather.connected': 'Verbonden met {provider}: nu {temp}° in {place}',
   'weather.now': 'Nu in {place}: {temp}°, min {low}°, max {high}°',
   'weather.now_simple': 'Nu in {place}: {temp}°',
   'weather.rain': '{n}% kans op regen',

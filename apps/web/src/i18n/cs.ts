@@ -267,6 +267,8 @@ export const cs: Catalogue = {
   'weather.hint': 'Služba, ze které Hub získává počasí. Pro celý Hub je jedna, ale počasí se zjišťuje pro polohu každého Canvasu (nebo hubu, pokud Canvas žádnou nemá) tam, kde ho používají štítky nebo prompty.',
   'weather.provider': 'Zdroj počasí',
   'weather.key': 'Klíč API',
+  'weather.test': 'Otestovat připojení',
+  'weather.connected': 'Připojeno k {provider}: teď {temp}° v {place}',
   'weather.now': 'Nyní v {place}: {temp}°, min {low}°, max {high}°',
   'weather.now_simple': 'Nyní v {place}: {temp}°',
   'weather.rain': '{n} % pravděpodobnost deště',

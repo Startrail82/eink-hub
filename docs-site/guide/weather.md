@@ -13,6 +13,8 @@ Under **Settings > Weather** you choose the weather source for the whole Hub. Th
 
 A source that needs an API key shows a field for it. The key is saved on the Hub, never sent back to the browser, and forgotten when you choose another source.
 
+**Test connection** asks the chosen source right away with the key you typed, before you save it (or with the saved key, when it is for that same source), and says whether it answers: "Connected to OpenWeatherMap: 11° now in Lasarte", or why not, such as a key without the One Call API subscription. It asks for the hub location, or for Greenwich before you set one.
+
 Below the choice the Hub shows the weather it gets for your hub location right now, so you can see at once that the source works. If nothing shows, check that a location is set under **Settings > Location**.
 
 ## Which place

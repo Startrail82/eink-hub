@@ -380,6 +380,15 @@ export interface WeatherSettings {
   providers: WeatherProviderInfo[];
 }
 
+/** The answer of a weather source test (/api/settings/weather/test). */
+export interface WeatherTestResult {
+  ok: boolean;
+  provider: string;
+  place: string;
+  temperature: number | null;
+  error: string | null;
+}
+
 /** The weather at the hub's location right now (/api/weather). */
 export interface WeatherNow {
   place: Place | null;

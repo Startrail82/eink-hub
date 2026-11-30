@@ -267,6 +267,8 @@ export const ru: Catalogue = {
   'weather.hint': 'Сервис, из которого Hub получает погоду. Он один для всего Hub, но погода запрашивается для местоположения каждого Canvas (или хаба, если у Canvas его нет) там, где её используют плашки или промпты.',
   'weather.provider': 'Источник погоды',
   'weather.key': 'Ключ API',
+  'weather.test': 'Проверить подключение',
+  'weather.connected': 'Подключено к {provider}: сейчас {temp}° в {place}',
   'weather.now': 'Сейчас в {place}: {temp}°, мин. {low}°, макс. {high}°',
   'weather.now_simple': 'Сейчас в {place}: {temp}°',
   'weather.rain': 'Вероятность дождя {n}%',

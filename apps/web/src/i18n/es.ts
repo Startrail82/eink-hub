@@ -258,6 +258,8 @@ export const es = {
   'weather.hint': 'El servicio del que el Hub obtiene el tiempo. Hay uno solo para todo el Hub, pero el tiempo se pide para la ubicación de cada Canvas (o la del hub si el Canvas no tiene una) cuando lo usan las etiquetas o los prompts.',
   'weather.provider': 'Servicio',
   'weather.key': 'Clave API',
+  'weather.test': 'Probar conexión',
+  'weather.connected': 'Conectado a {provider}: {temp}° ahora en {place}',
   'weather.now': 'Ahora en {place}: {temp}°, mín. {low}°, máx. {high}°',
   'weather.now_simple': 'Ahora en {place}: {temp}°',
   'weather.rain': '{n} % de probabilidad de lluvia',

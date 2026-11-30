@@ -5,7 +5,7 @@ import { HttpError, type Ctx } from '../lib/context.js';
 import { getFrame } from '../lib/display.js';
 import { frameLocation, hubLocation } from '../lib/location.js';
 import { cleanWeatherLabel, weatherLabelText } from '../lib/weather/caption.js';
-import { fetchSnapshot, saveWeatherConfig, weatherConfig, weatherProviders, WeatherError, type WeatherConfig } from '../lib/weather/index.js';
+import { fetchSnapshot, saveWeatherConfig, snapshotAt, weatherConfig, weatherProviders, WeatherError, type WeatherConfig } from '../lib/weather/index.js';
 
 /** Hub-wide choice of weather source. The key is never sent back, only whether one is set. */
 export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
@@ -21,6 +21,28 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
     if (b.provider !== undefined && !weatherProviders.some((p) => p.id === b.provider)) throw new HttpError(400, 'weather_provider_unknown', { provider: String(b.provider) });
     saveWeatherConfig(db, typeof b.apiKey === 'string' && b.apiKey ? { provider: b.provider, apiKey: b.apiKey } : { provider: b.provider });
     return { ok: true };
+  });
+
+  /**
+   * Try a source with the key typed (not saved yet), else the saved one when it is for that same
+   * source, so a key is never sent to another service. Asks the service itself, not the cache,
+   * for the hub's location (Greenwich before one is set).
+   */
+  app.post<{ Body: Partial<WeatherConfig> }>('/api/settings/weather/test', async (req) => {
+    const b = req.body ?? {};
+    const saved = weatherConfig(db);
+    const provider = weatherProviders.find((p) => p.id === (b.provider ?? saved.provider));
+    if (!provider) throw new HttpError(400, 'weather_provider_unknown', { provider: String(b.provider) });
+    const typed = typeof b.apiKey === 'string' ? b.apiKey.trim() : '';
+    const apiKey = typed || (provider.id === saved.provider ? saved.apiKey : '');
+    const place = hubLocation(db) ?? { name: 'Greenwich', latitude: 51.48, longitude: 0 };
+    try {
+      if (provider.key === 'required' && !apiKey) throw new WeatherError(`${provider.name} needs an API key`);
+      const now = snapshotAt(await provider.fetch({ latitude: place.latitude, longitude: place.longitude, apiKey }));
+      return { ok: true, provider: provider.name, place: place.name, temperature: now.temperature, error: null };
+    } catch (err) {
+      return { ok: false, provider: provider.name, place: place.name, temperature: null, error: err instanceof WeatherError ? err.message : 'The weather source could not be reached' };
+    }
   });
 
   /** Forget the key, e.g. when switching to a source that needs none. */

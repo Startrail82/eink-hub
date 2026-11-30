@@ -259,6 +259,8 @@ export const ko: Catalogue = {
   'weather.hint': 'Hub가 날씨를 가져오는 서비스입니다. Hub 전체에 하나뿐이지만, 라벨이나 프롬프트에서 쓸 때는 각 Canvas의 위치(Canvas에 위치가 없으면 Hub의 위치) 날씨를 가져옵니다.',
   'weather.provider': '날씨 소스',
   'weather.key': 'API 키',
+  'weather.test': '연결 테스트',
+  'weather.connected': '{provider}에 연결됨: 지금 {place} {temp}°',
   'weather.now': '지금 {place}: {temp}°, 최저 {low}°, 최고 {high}°',
   'weather.now_simple': '현재 {place}: {temp}°',
   'weather.rain': '강수 확률 {n}%',

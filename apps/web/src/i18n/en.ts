@@ -259,6 +259,8 @@ export const en: Messages = {
   'weather.hint': "The service the Hub gets the weather from. There is one for the whole Hub, but the weather is fetched for each Canvas's location (or the hub's when a Canvas has none) wherever labels or prompts use it.",
   'weather.provider': 'Weather source',
   'weather.key': 'API key',
+  'weather.test': 'Test connection',
+  'weather.connected': 'Connected to {provider}: {temp}° now in {place}',
   'weather.now': 'Now at {place}: {temp}°, low {low}°, high {high}°',
   'weather.now_simple': 'Now at {place}: {temp}°',
   'weather.rain': '{n}% chance of rain',

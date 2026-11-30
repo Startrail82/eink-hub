@@ -259,6 +259,8 @@ export const ca: Catalogue = {
   'weather.hint': "El servei del qual el Hub obté el temps. N'hi ha un de sol per a tot el Hub, però el temps es demana per a la ubicació de cada Canvas (o la del hub si el Canvas no en té) quan l'usen les etiquetes o els prompts.",
   'weather.provider': 'Font del temps',
   'weather.key': 'Clau API',
+  'weather.test': 'Prova la connexió',
+  'weather.connected': 'Connectat a {provider}: {temp}° ara a {place}',
   'weather.now': 'Ara a {place}: {temp}°, mín. {low}°, màx. {high}°',
   'weather.now_simple': 'Ara a {place}: {temp}°',
   'weather.rain': '{n}% de probabilitat de pluja',

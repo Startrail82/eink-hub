@@ -215,6 +215,28 @@ describe('API', () => {
     expect((await app.inject({ url: '/api/settings/weather' })).json().apiKeySet).toBe(false);
   });
 
+  it('tests a source with the typed key, or the saved one only for the same source', async () => {
+    const test = (payload: object) => app.inject({ method: 'POST', url: '/api/settings/weather/test', payload }).then((r) => r.json());
+    vi.stubGlobal('fetch', async () => reply(openMeteoAnswer('2026-11-23T06:50')));
+    // No location yet: Greenwich.
+    expect(await test({ provider: 'open-meteo' })).toEqual({ ok: true, provider: 'Open-Meteo', place: 'Greenwich', temperature: 5, error: null });
+    expect(await test({ provider: 'openweathermap' })).toMatchObject({ ok: false, error: 'OpenWeatherMap needs an API key' });
+    const keys: (string | null)[] = [];
+    vi.stubGlobal('fetch', async (url: URL) => {
+      keys.push(new URL(String(url)).searchParams.get('appid'));
+      return { ok: false, status: 401, text: async () => '' };
+    });
+    expect(await test({ provider: 'openweathermap', apiKey: ' typed ' })).toMatchObject({ ok: false, error: 'OpenWeatherMap refused the key: it needs the One Call API subscription' });
+    expect(keys.every((k) => k === 'typed')).toBe(true);
+    // A key saved for another source is not sent.
+    keys.length = 0;
+    saveWeatherConfig(db, { provider: 'open-meteo', apiKey: 'meteo-key' });
+    expect(await test({ provider: 'openweathermap' })).toMatchObject({ ok: false, error: 'OpenWeatherMap needs an API key' });
+    expect(keys).toEqual([]);
+    saveWeatherConfig(db, { apiKey: '' });
+    expect((await app.inject({ method: 'POST', url: '/api/settings/weather/test', payload: { provider: 'nonsense' } })).statusCode).toBe(400);
+  });
+
   it('shows the weather at the hub location, or why it cannot', async () => {
     expect((await app.inject({ url: '/api/weather' })).json()).toEqual({ place: null, weather: null, error: null });
     await app.inject({ method: 'PUT', url: '/api/settings', payload: { location: { name: 'Boechout', country: 'Belgium', countryCode: 'BE', latitude: 51.16, longitude: 4.49 } } });

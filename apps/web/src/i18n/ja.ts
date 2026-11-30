@@ -259,6 +259,8 @@ export const ja: Catalogue = {
   'weather.hint': 'Hub が天気を取得するサービスです。Hub 全体で1つですが、ラベルやプロンプトで使うときは、各 Canvas の場所（Canvas に場所がなければ Hub の場所）の天気を取得します。',
   'weather.provider': '天気のソース',
   'weather.key': 'APIキー',
+  'weather.test': '接続をテスト',
+  'weather.connected': '{provider} に接続しました: {place} は現在 {temp}°',
   'weather.now': '現在の{place}: {temp}°、最低 {low}°、最高 {high}°',
   'weather.now_simple': '現在の{place}：{temp}°',
   'weather.rain': '降水確率 {n}%',

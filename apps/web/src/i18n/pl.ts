@@ -267,6 +267,8 @@ export const pl: Catalogue = {
   'weather.hint': 'Usługa, z której Hub pobiera pogodę. Jest jedna dla całego Hubu, ale pogoda jest pobierana dla lokalizacji każdego Canvasa (lub hubu, jeśli Canvas nie ma własnej) tam, gdzie używają jej etykiety lub prompty.',
   'weather.provider': 'Źródło pogody',
   'weather.key': 'Klucz API',
+  'weather.test': 'Sprawdź połączenie',
+  'weather.connected': 'Połączono z {provider}: teraz {temp}° w {place}',
   'weather.now': 'Teraz w {place}: {temp}°, min {low}°, max {high}°',
   'weather.now_simple': 'Teraz w {place}: {temp}°',
   'weather.rain': '{n}% szans na deszcz',

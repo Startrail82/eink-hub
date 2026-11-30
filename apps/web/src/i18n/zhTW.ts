@@ -259,6 +259,8 @@ export const zhTW: Catalogue = {
   'weather.hint': 'Hub 取得天氣的服務。整個 Hub 只用一個，但標籤或提示詞用到天氣時，會依每個 Canvas 的位置（Canvas 沒有位置時用 Hub 的位置）取得天氣。',
   'weather.provider': '天氣來源',
   'weather.key': 'API 金鑰',
+  'weather.test': '測試連線',
+  'weather.connected': '已連線到 {provider}：{place} 現在 {temp}°',
   'weather.now': '現在 {place}：{temp}°，最低 {low}°，最高 {high}°',
   'weather.now_simple': '{place}目前：{temp}°',
   'weather.rain': '降雨機率 {n}%',

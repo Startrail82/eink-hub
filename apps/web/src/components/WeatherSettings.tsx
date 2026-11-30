@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api, type WeatherNow, type WeatherSettings as WeatherSettingsData } from '../lib/api';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { api, type WeatherNow, type WeatherSettings as WeatherSettingsData, type WeatherTestResult } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { Button, Card, Field, inputClass } from './ui';
@@ -13,6 +14,9 @@ export function WeatherSettings() {
   const now = useQuery({ queryKey: ['weather', 'now'], queryFn: () => api.get<WeatherNow>('/api/weather'), staleTime: 60_000 });
   const [provider, setProvider] = useState('');
   const [key, setKey] = useState('');
+  const [test, setTest] = useState<WeatherTestResult | null>(null);
+  // A result is for the source and key it was run with.
+  useEffect(() => setTest(null), [provider, key]);
 
   useEffect(() => {
     if (weather.data) setProvider(weather.data.provider);
@@ -22,6 +26,8 @@ export function WeatherSettings() {
     success: t('common.saved'),
     invalidate: [['settings', 'weather'], ['weather']],
   });
+
+  const runTest = useAction(() => api.post<WeatherTestResult>('/api/settings/weather/test', { provider, ...(key ? { apiKey: key } : {}) }), { invalidate: [] });
 
   const providers = weather.data?.providers ?? [];
   const chosen = providers.find((p) => p.id === provider);
@@ -42,9 +48,24 @@ export function WeatherSettings() {
             <input className={inputClass} type="password" autoComplete="off" placeholder={keySet ? '••••••••' : ''} value={key} onChange={(e) => setKey(e.target.value)} />
           </Field>
         )}
-        <Button variant="primary" loading={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: () => setKey('') })}>
-          {t('common.save')}
-        </Button>
+        {test && (
+          <p className={`flex items-center gap-2 text-sm font-medium ${test.ok ? 'text-leaf' : 'text-red-600'}`}>
+            {test.ok ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {test.ok ? t('weather.connected', { provider: test.provider, temp: Math.round(test.temperature ?? 0), place: test.place }) : test.error}
+            </span>
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" loading={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: () => setKey('') })}>
+            {t('common.save')}
+          </Button>
+          {provider !== '' && (
+            <Button loading={runTest.isPending} onClick={() => runTest.mutate(undefined, { onSuccess: setTest })}>
+              {t('weather.test')}
+            </Button>
+          )}
+        </div>
         {now.data && (
           <p className="rounded-2xl bg-surface-2 p-4 text-sm">
             {!now.data.place
