@@ -244,7 +244,7 @@ export const zh: Catalogue = {
   'settings.location': '位置',
   'settings.location_hint': '中心所在的位置。用于在照片地点中省略你的国家，以后也用于天气。搜索在中心上进行，不会向任何外部服务发送数据。',
   'weather.title': '天气',
-  'weather.hint': '天气的来源，供使用天气的标签和提示词使用。整个 Hub 使用同一个来源。',
+  'weather.hint': 'Hub 获取天气的服务。整个 Hub 只用一个，但标签或提示词用到天气时，会按每个 Canvas 的位置（Canvas 没有位置时用 Hub 的位置）获取天气。',
   'weather.provider': '天气来源',
   'weather.key': 'API 密钥',
   'weather.now': '现在 {place}：{temp}°，最低 {low}°，最高 {high}°',

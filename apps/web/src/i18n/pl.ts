@@ -252,7 +252,7 @@ export const pl: Catalogue = {
   'settings.location': 'Lokalizacja',
   'settings.location_hint': 'Gdzie jest hub. Służy do pomijania Twojego kraju w miejscu zdjęć, a później do pogody. Wyszukiwanie odbywa się na hubie: nic nie jest wysyłane do zewnętrznych usług.',
   'weather.title': 'Pogoda',
-  'weather.hint': 'Skąd pochodzi pogoda dla etykiet i promptów, które jej używają. Jedno źródło dla całego Hubu.',
+  'weather.hint': 'Usługa, z której Hub pobiera pogodę. Jest jedna dla całego Hubu, ale pogoda jest pobierana dla lokalizacji każdego Canvasa (lub hubu, jeśli Canvas nie ma własnej) tam, gdzie używają jej etykiety lub prompty.',
   'weather.provider': 'Źródło pogody',
   'weather.key': 'Klucz API',
   'weather.now': 'Teraz w {place}: {temp}°, min {low}°, max {high}°',

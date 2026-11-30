@@ -244,7 +244,7 @@ export const ko: Catalogue = {
   'settings.location': '위치',
   'settings.location_hint': '허브가 있는 곳입니다. 사진 장소에서 자국을 생략하는 데 쓰이며, 나중에 날씨에도 쓰입니다. 검색은 허브에서 이루어지며 외부 서비스로 아무것도 보내지 않습니다.',
   'weather.title': '날씨',
-  'weather.hint': '날씨를 가져오는 곳입니다. 날씨를 쓰는 라벨과 프롬프트에 쓰입니다. Hub 전체에서 하나의 소스를 사용합니다.',
+  'weather.hint': 'Hub가 날씨를 가져오는 서비스입니다. Hub 전체에 하나뿐이지만, 라벨이나 프롬프트에서 쓸 때는 각 Canvas의 위치(Canvas에 위치가 없으면 Hub의 위치) 날씨를 가져옵니다.',
   'weather.provider': '날씨 소스',
   'weather.key': 'API 키',
   'weather.now': '지금 {place}: {temp}°, 최저 {low}°, 최고 {high}°',

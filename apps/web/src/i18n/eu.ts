@@ -244,7 +244,7 @@ export const eu: Messages = {
   'settings.location': 'Kokapena',
   'settings.location_hint': 'Huba non dagoen. Argazkien lekuan zure herrialdea ez erakusteko balio du, eta aurrerago eguraldirako. Bilaketa hubean egiten da: ez da ezer kanpoko zerbitzuetara bidaltzen.',
   'weather.title': 'Eguraldia',
-  'weather.hint': 'Eguraldia nondik datorren, hura erabiltzen duten etiketa eta prompt-entzat. Iturri bakarra Hub osoarentzat.',
+  'weather.hint': 'Hubak eguraldia lortzeko erabiltzen duen zerbitzua. Bakarra da Hub osoarentzat, baina eguraldia Canvas bakoitzaren kokapenerako eskatzen da (edo hubarenerako, Canvasak bat ez badu), etiketek edo prompt-ek erabiltzen dutenean.',
   'weather.provider': 'Eguraldi-iturria',
   'weather.key': 'API gakoa',
   'weather.now': 'Orain {place}: {temp}°, min {low}°, max {high}°',

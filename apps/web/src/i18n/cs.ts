@@ -252,7 +252,7 @@ export const cs: Catalogue = {
   'settings.location': 'Poloha',
   'settings.location_hint': 'Kde je hub. Slouží k vynechání vaší země u místa fotek a později pro počasí. Hledání probíhá na hubu: nic se neodesílá externím službám.',
   'weather.title': 'Počasí',
-  'weather.hint': 'Odkud se bere počasí pro štítky a prompty, které ho používají. Jeden zdroj pro celý Hub.',
+  'weather.hint': 'Služba, ze které Hub získává počasí. Pro celý Hub je jedna, ale počasí se zjišťuje pro polohu každého Canvasu (nebo hubu, pokud Canvas žádnou nemá) tam, kde ho používají štítky nebo prompty.',
   'weather.provider': 'Zdroj počasí',
   'weather.key': 'Klíč API',
   'weather.now': 'Nyní v {place}: {temp}°, min {low}°, max {high}°',

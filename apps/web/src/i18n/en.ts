@@ -244,7 +244,7 @@ export const en: Messages = {
   'settings.location': 'Location',
   'settings.location_hint': 'Where the hub is. Used to leave your home country out of photo locations, and later for the weather. The search runs on the hub: nothing is sent to an outside service.',
   'weather.title': 'Weather',
-  'weather.hint': 'Where the weather comes from, for the labels and prompts that use it. One source for the whole Hub.',
+  'weather.hint': "The service the Hub gets the weather from. There is one for the whole Hub, but the weather is fetched for each Canvas's location (or the hub's when a Canvas has none) wherever labels or prompts use it.",
   'weather.provider': 'Weather source',
   'weather.key': 'API key',
   'weather.now': 'Now at {place}: {temp}°, low {low}°, high {high}°',

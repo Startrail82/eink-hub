@@ -244,7 +244,7 @@ export const pt: Catalogue = {
   'settings.location': 'Localização',
   'settings.location_hint': 'Onde está o hub. Serve para omitir o seu país no local das fotos e, mais tarde, para o tempo. A pesquisa é feita no hub: nada é enviado para serviços externos.',
   'weather.title': 'Meteorologia',
-  'weather.hint': 'De onde vem o tempo, para as etiquetas e os prompts que o usam. Uma só fonte para todo o Hub.',
+  'weather.hint': 'O serviço de onde o Hub obtém o tempo. Há um só para todo o Hub, mas o tempo é pedido para a localização de cada Canvas (ou a do hub, se o Canvas não tiver uma) quando as etiquetas ou os prompts o usam.',
   'weather.provider': 'Fonte meteorológica',
   'weather.key': 'Chave API',
   'weather.now': 'Agora em {place}: {temp}°, mín. {low}°, máx. {high}°',

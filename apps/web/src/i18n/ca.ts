@@ -244,7 +244,7 @@ export const ca: Catalogue = {
   'settings.location': 'Ubicació',
   'settings.location_hint': 'On és el hub. Serveix per ometre el teu país al lloc de les fotos i, més endavant, per al temps. La cerca es fa al hub: no s’envia res a cap servei extern.',
   'weather.title': 'Temps',
-  'weather.hint': 'D\'on ve el temps, per a les etiquetes i els prompts que l\'usen. Una sola font per a tot el Hub.',
+  'weather.hint': "El servei del qual el Hub obté el temps. N'hi ha un de sol per a tot el Hub, però el temps es demana per a la ubicació de cada Canvas (o la del hub si el Canvas no en té) quan l'usen les etiquetes o els prompts.",
   'weather.provider': 'Font del temps',
   'weather.key': 'Clau API',
   'weather.now': 'Ara a {place}: {temp}°, mín. {low}°, màx. {high}°',

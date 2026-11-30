@@ -244,7 +244,7 @@ export const ja: Catalogue = {
   'settings.location': '場所',
   'settings.location_hint': 'ハブのある場所です。写真の撮影地から自国を省くために使い、今後は天気にも使います。検索はハブ上で行われ、外部サービスには何も送信されません。',
   'weather.title': '天気',
-  'weather.hint': '天気の取得元です。天気を使うラベルとプロンプトで共通です。Hub 全体で1つのソースを使います。',
+  'weather.hint': 'Hub が天気を取得するサービスです。Hub 全体で1つですが、ラベルやプロンプトで使うときは、各 Canvas の場所（Canvas に場所がなければ Hub の場所）の天気を取得します。',
   'weather.provider': '天気のソース',
   'weather.key': 'APIキー',
   'weather.now': '現在の{place}: {temp}°、最低 {low}°、最高 {high}°',

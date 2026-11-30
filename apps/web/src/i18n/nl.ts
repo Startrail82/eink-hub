@@ -244,7 +244,7 @@ export const nl: Catalogue = {
   'settings.location': 'Locatie',
   'settings.location_hint': 'Waar de hub staat. Wordt gebruikt om je land weg te laten bij de plaats van foto’s, en later voor het weer. Het zoeken gebeurt op de hub: er wordt niets naar een externe dienst gestuurd.',
   'weather.title': 'Weer',
-  'weather.hint': 'Waar het weer vandaan komt, voor de labels en prompts die het gebruiken. Eén bron voor de hele Hub.',
+  'weather.hint': 'De dienst waar de Hub het weer vandaan haalt. Er is er één voor de hele Hub, maar het weer wordt opgevraagd voor de locatie van elk Canvas (of die van de hub als een Canvas er geen heeft) waar labels of prompts het gebruiken.',
   'weather.provider': 'Weerbron',
   'weather.key': 'API-sleutel',
   'weather.now': 'Nu in {place}: {temp}°, min {low}°, max {high}°',

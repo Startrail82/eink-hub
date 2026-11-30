@@ -28,7 +28,7 @@ const es = {
   schedule_conflict: 'Otra programación de este Canvas ({name}) ya cambia a las {time}',
   invalid_location: 'La ubicación no es válida: indica una latitud entre -90 y 90 y una longitud entre -180 y 180',
   assignment_not_found: 'Programación {id} no encontrada',
-  weather_provider_unknown: 'Fuente del tiempo desconocida: {provider}',
+  weather_provider_unknown: 'Servicio del tiempo desconocido: {provider}',
   playlist_empty: 'La playlist «{name}» no tiene imágenes',
   image_not_found: 'Imagen {id} no encontrada',
   unsupported_image: '{name}: formato de imagen no soportado',

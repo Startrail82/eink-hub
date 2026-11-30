@@ -244,7 +244,7 @@ export const de: Catalogue = {
   'settings.location': 'Standort',
   'settings.location_hint': 'Wo der Hub steht. Damit wird dein Land bei Fotoorten weggelassen, später auch für das Wetter. Die Suche läuft auf dem Hub: Es wird nichts an externe Dienste gesendet.',
   'weather.title': 'Wetter',
-  'weather.hint': 'Woher das Wetter kommt, für Labels und Prompts, die es verwenden. Eine Quelle für den ganzen Hub.',
+  'weather.hint': 'Der Dienst, von dem der Hub das Wetter bezieht. Es gibt einen für den ganzen Hub, aber das Wetter wird für den Standort jedes Canvas abgefragt (oder den des Hubs, wenn ein Canvas keinen hat), wo Labels oder Prompts es verwenden.',
   'weather.provider': 'Wetterquelle',
   'weather.key': 'API-Schlüssel',
   'weather.now': 'Jetzt in {place}: {temp}°, Tief {low}°, Hoch {high}°',
