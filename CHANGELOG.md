@@ -9,6 +9,41 @@ web share a single number (see `VERSION` at the repository root).
 Generated automatically from commit messages. The 0.1.0 entry is the only
 one written by hand: it summarises everything before the first release.
 
+## [0.10.0] - 2026-11-30
+
+### Added
+
+- **ai**: AI-generated image collections ([93697f15](https://github.com/yayitazale/eink-hub/commit/93697f154a3fee3e84cbce68222458acd6cfc9b3)) by [@Startrail82](https://github.com/Startrail82)
+- **ai**: Pick Gemini, OpenAI or a self-hosted service and list its models ([d533a2e7](https://github.com/yayitazale/eink-hub/commit/d533a2e75ed614a4da18931491ca93e5a00a190d))
+- **weather**: Weather module with provider interface and Settings > Weather ([28d12803](https://github.com/yayitazale/eink-hub/commit/28d128035f13c901a7613ee5a0d47a2321e458df)) by [@Startrail82](https://github.com/Startrail82)
+- **weather**: The weather in the photo label ([a0d22a22](https://github.com/yayitazale/eink-hub/commit/a0d22a228bed2e11da5adebd59bd743a86d1908f))
+- **ai**: Weather placeholders in AI prompts ([10cc6cc0](https://github.com/yayitazale/eink-hub/commit/10cc6cc0fde008f710ff48f71f025759faec1c7d))
+- **ai**: Fold the prompt placeholders into groups ([bfd6375c](https://github.com/yayitazale/eink-hub/commit/bfd6375c973cb6948300e42837b3cb8b47663b53))
+- **ai**: {place} placeholder in AI prompts ([61ff0c67](https://github.com/yayitazale/eink-hub/commit/61ff0c679010225d11d27c720fd6c400077c5a39))
+- **ai**: Weather in some hours for AI prompts ([a1d0a6fb](https://github.com/yayitazale/eink-hub/commit/a1d0a6fb2f0d3e8d4b3b75870371511fe47e6540))
+- **ai**: The hours ahead move the date and time too ([55cc9ea4](https://github.com/yayitazale/eink-hub/commit/55cc9ea455927c52751e4113bba26e2f5478f936))
+- **weather**: OpenWeatherMap as a weather source ([4f32ef1f](https://github.com/yayitazale/eink-hub/commit/4f32ef1fe71c0491c3e7784adbdf67963f8405bd))
+- **weather**: Test the weather source connection ([59f503a8](https://github.com/yayitazale/eink-hub/commit/59f503a8bc9cbb1653ef50409b6c192ca1f8db7d))
+- **weather**: One Call 3.0 as a fallback for OpenWeatherMap ([fad54b1b](https://github.com/yayitazale/eink-hub/commit/fad54b1b19a931a488a5060ba83a9879e0757f4f))
+
+### Fixed
+
+- **web**: Dark mode on the login and invite screens ([00618d71](https://github.com/yayitazale/eink-hub/commit/00618d7106485fad89f266f5c40c78325e9b5560))
+- **ai**: Address review of AI collections (prune, providers, settings API) ([e1a5352d](https://github.com/yayitazale/eink-hub/commit/e1a5352d67a252479cbe5fa4629b120fbde0d6bc)) by [@Startrail82](https://github.com/Startrail82)
+- **ai**: Forget the saved key when the address changes ([23692ff1](https://github.com/yayitazale/eink-hub/commit/23692ff1f788f6df8317742f5e71f3e354e374b7)) by [@Startrail82](https://github.com/Startrail82)
+- **web**: Make the hover of secondary buttons visible in light mode ([e21fae50](https://github.com/yayitazale/eink-hub/commit/e21fae503065a6e7125b049e17d45f182b4d2dfc))
+- **ai**: Explain placeholders, feeds and kept pictures; say Canvas, not frame ([a1834248](https://github.com/yayitazale/eink-hub/commit/a1834248044acd666efc47ea8576b5e167c55a64))
+- **weather**: Address review (nulls, location refresh, unknown provider, shared fetch) ([96dcaabb](https://github.com/yayitazale/eink-hub/commit/96dcaabbf94cfce60a85381360c4f49eed05083f)) by [@Startrail82](https://github.com/Startrail82)
+- **weather**: Clearer Settings > Weather texts ([840605fc](https://github.com/yayitazale/eink-hub/commit/840605fc1ff5d61c472c85cd0d94ec64528eb54a))
+- **weather**: Show OpenWeatherMap's own reason when it refuses ([c1ccfc57](https://github.com/yayitazale/eink-hub/commit/c1ccfc579ad24ae3d8ee583c91402e7b415eba6b))
+
+### Documentation
+
+- Update for 0.9.0 and refresh screenshots ([1820b3ec](https://github.com/yayitazale/eink-hub/commit/1820b3ecff3edfe4acf3e0bb84d6bdb249d18878))
+- Use the Schedules list for the schedule screenshot ([7cf04cfe](https://github.com/yayitazale/eink-hub/commit/7cf04cfe86e07bae3bf99e67a9d2d9a30df43745))
+- Check the docs are up to date before cutting a release ([f30a8e5f](https://github.com/yayitazale/eink-hub/commit/f30a8e5faf67f543d6883ed06211f2105b9baa99))
+- AI pictures and weather on the front pages, for 0.10.0 ([44cf43a1](https://github.com/yayitazale/eink-hub/commit/44cf43a13deec8fe05949c75fc9c4e59b8a99b00))
+
 ## [0.9.0] - 2026-11-27
 
 ### Added
