@@ -21,6 +21,7 @@ interface OwmAnswer {
 }
 
 const BASE = 'https://api.openweathermap.org/data/4.0/onecall';
+const BASE_3 = 'https://api.openweathermap.org/data/3.0/onecall';
 
 /**
  * An OpenWeatherMap condition id as a WMO code, the hub's neutral weather code
@@ -95,17 +96,54 @@ export function forecastFromOwm(current: OwmAnswer, hourly: OwmAnswer[], daily: 
 /** Pages of the hourly timeline to read at most: 20 hours each, enough for MAX_OFFSET_HOURS ahead. */
 const MAX_HOUR_PAGES = 4;
 
+/** A One Call 3.0 answer: everything in one call. */
+interface Owm3Answer {
+  timezone_offset?: number;
+  current?: OwmRecord;
+  hourly?: OwmRecord[];
+  daily?: OwmRecord[];
+}
+
+/** One Call 3.0's single answer as the neutral forecast (same records as 4.0, other wrapping). */
+export function forecastFromOwm3(a: Owm3Answer): WeatherForecast {
+  const tz = { timezone_offset: a.timezone_offset ?? 0 };
+  return forecastFromOwm({ ...tz, data: a.current ? [a.current] : [] }, [{ ...tz, data: a.hourly ?? [] }], { ...tz, data: a.daily ?? [] });
+}
+
+/** An answer OpenWeatherMap refused, with its status, so the caller can try the other version. */
+class OwmStatus extends WeatherError {
+  constructor(readonly status: number) {
+    super(
+      status === 401
+        ? 'OpenWeatherMap refused the key: it needs the One Call API subscription'
+        : status === 429
+          ? 'OpenWeatherMap: the daily call limit of this key is used up'
+          : `OpenWeatherMap answered ${status}`,
+    );
+  }
+}
+
+type Version = '4.0' | '3.0';
+/** The One Call version that last worked for a key, so a 3.0-only key does not cost a refused 4.0 call each time. */
+const versionFor = new Map<string, Version>();
+
+export function forgetOwmVersions() {
+  versionFor.clear();
+}
+
 /**
- * OpenWeatherMap, One Call API 4.0 (https://openweathermap.org/api/one-call-4). Needs a key with
- * the "One Call API" subscription (1,000 calls a day free). One forecast takes about five calls
- * (current, three pages of hours, the days); the hub keeps it 15 minutes per place.
+ * OpenWeatherMap's One Call API, with a key that has the "One Call API" subscription (1,000 calls
+ * a day free). It tries One Call 4.0 (https://openweathermap.org/api/one-call-4): about five
+ * calls a forecast (now, the days, three pages of hours). When the key is refused there, One Call
+ * 3.0 (https://openweathermap.org/api/one-call-3), one call with everything, and it keeps to the
+ * version that worked. The hub keeps a forecast 15 minutes per place.
  */
 export const openWeatherMap: WeatherProvider = {
   id: 'openweathermap',
   name: 'OpenWeatherMap',
   key: 'required',
   async fetch({ latitude, longitude, apiKey }) {
-    const get = async (url: URL): Promise<OwmAnswer> => {
+    const get = async <T>(url: URL): Promise<T> => {
       // Pagination links come back whole; make sure they carry the key and the units anyway.
       url.searchParams.set('appid', apiKey);
       url.searchParams.set('units', 'metric');
@@ -120,33 +158,54 @@ export const openWeatherMap: WeatherProvider = {
         // Never the URL in a message: it holds the key.
         throw new WeatherError(`OpenWeatherMap: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`);
       }
-      if (res.status === 401) throw new WeatherError('OpenWeatherMap refused the key: it needs the One Call API subscription');
-      if (res.status === 429) throw new WeatherError('OpenWeatherMap: the daily call limit of this key is used up');
-      if (!res.ok) throw new WeatherError(`OpenWeatherMap answered ${res.status}`);
+      if (!res.ok) throw new OwmStatus(res.status);
       const text = await res.text();
       if (text.length > 500_000) throw new WeatherError('OpenWeatherMap: the answer is too large');
       try {
-        return JSON.parse(text) as OwmAnswer;
+        return JSON.parse(text) as T;
       } catch {
         throw new WeatherError('OpenWeatherMap returned something that is not a forecast');
       }
     };
-    const endpoint = (path: string) => new URL(`${BASE}/${path}`);
-    const [current, daily, firstHours] = await Promise.all([get(endpoint('current')), get(endpoint('timeline/1day')), get(endpoint('timeline/1h'))]);
-    const hourly = [firstHours];
-    // MAX_OFFSET_HOURS ahead of the current hour, plus the hour itself.
-    while (hourly.flatMap(records).length <= MAX_OFFSET_HOURS + 1 && hourly.length < MAX_HOUR_PAGES) {
-      const next = hourly[hourly.length - 1].next;
-      if (!next) break;
-      let url: URL;
-      try {
-        url = new URL(next);
-      } catch {
-        break;
+
+    const v4 = async () => {
+      const endpoint = (path: string) => new URL(`${BASE}/${path}`);
+      const [current, daily, firstHours] = await Promise.all([get<OwmAnswer>(endpoint('current')), get<OwmAnswer>(endpoint('timeline/1day')), get<OwmAnswer>(endpoint('timeline/1h'))]);
+      const hourly = [firstHours];
+      // MAX_OFFSET_HOURS ahead of the current hour, plus the hour itself.
+      while (hourly.flatMap(records).length <= MAX_OFFSET_HOURS + 1 && hourly.length < MAX_HOUR_PAGES) {
+        const next = hourly[hourly.length - 1].next;
+        if (!next) break;
+        let url: URL;
+        try {
+          url = new URL(next);
+        } catch {
+          break;
+        }
+        if (url.host !== 'api.openweathermap.org') break;
+        hourly.push(await get<OwmAnswer>(url));
       }
-      if (url.host !== 'api.openweathermap.org') break;
-      hourly.push(await get(url));
+      return forecastFromOwm(current, hourly, daily);
+    };
+    const v3 = async () => {
+      const url = new URL(BASE_3);
+      url.searchParams.set('exclude', 'minutely,alerts');
+      return forecastFromOwm3(await get<Owm3Answer>(url));
+    };
+
+    const order: Version[] = versionFor.get(apiKey) === '3.0' ? ['3.0', '4.0'] : ['4.0', '3.0'];
+    let refused: OwmStatus | undefined;
+    for (const version of order) {
+      try {
+        const forecast = await (version === '4.0' ? v4() : v3());
+        versionFor.set(apiKey, version);
+        return forecast;
+      } catch (err) {
+        // Refused or unknown for this key: try the other version. Anything else is the answer.
+        if (!(err instanceof OwmStatus) || ![401, 403, 404].includes(err.status)) throw err;
+        refused = err;
+      }
     }
-    return forecastFromOwm(current, hourly, daily);
+    throw refused!.status === 401 ? new WeatherError('OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription') : refused!;
   },
 };

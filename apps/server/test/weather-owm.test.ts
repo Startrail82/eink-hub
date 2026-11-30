@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { snapshotAt } from '../src/lib/weather/provider.js';
-import { forecastFromOwm, openWeatherMap, wmoFromOwm } from '../src/lib/weather/openweathermap.js';
+import { forecastFromOwm, forecastFromOwm3, forgetOwmVersions, openWeatherMap, wmoFromOwm } from '../src/lib/weather/openweathermap.js';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  forgetOwmVersions();
+});
 
 // 23 November 2026, 06:00 UTC = 07:00 in Brussels (UTC+1).
 const T0 = Date.UTC(2026, 10, 23, 6) / 1000;
@@ -76,10 +79,45 @@ describe('OpenWeatherMap', () => {
     }
   });
 
+  it('falls back to One Call 3.0 when the key is refused for 4.0, and keeps to it', async () => {
+    // One Call 3.0: the same records in one answer.
+    const v3 = {
+      timezone_offset: OFFSET,
+      current: current.data[0],
+      hourly: Array.from({ length: 48 }, (_, i) => hourRecord(i)),
+      daily: daily.data,
+    };
+    const f3 = forecastFromOwm3(v3);
+    expect(f3.current.time).toBe('2026-11-23T07:10');
+    expect(f3.hourly[4]).toMatchObject({ time: '2026-11-23T11:00', code: 63, rain: 80 });
+    expect(f3.daily[2]).toMatchObject({ date: '2026-11-25', high: 7.6 });
+
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: URL) => {
+      asked.push(url.pathname);
+      if (url.pathname.startsWith('/data/4.0/')) return { ok: false, status: 401, text: async () => '{"cod":401}' };
+      expect(url.searchParams.get('exclude')).toBe('minutely,alerts');
+      expect(url.searchParams.get('appid')).toBe('k3');
+      return { ok: true, status: 200, text: async () => JSON.stringify(v3) };
+    });
+    expect((await openWeatherMap.fetch({ latitude: 51.16, longitude: 4.49, apiKey: 'k3' })).hourly).toHaveLength(48);
+    expect(asked.filter((p) => p === '/data/3.0/onecall')).toHaveLength(1);
+    asked.length = 0;
+    await openWeatherMap.fetch({ latitude: 51.16, longitude: 4.49, apiKey: 'k3' });
+    expect(asked).toEqual(['/data/3.0/onecall']);
+  });
+
+  it('does not try 3.0 when 4.0 fails for another reason', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: URL) => (asked.push(url.pathname), { ok: false, status: 429, text: async () => '' }));
+    await expect(openWeatherMap.fetch({ latitude: 1, longitude: 1, apiKey: 'k' })).rejects.toThrow('daily call limit');
+    expect(asked.some((p) => p.startsWith('/data/3.0/'))).toBe(false);
+  });
+
   it('says what is wrong with the key, without the key in the message', async () => {
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 401, text: async () => '{"cod":401}' }));
     const err = await openWeatherMap.fetch({ latitude: 1, longitude: 1, apiKey: 'secret' }).catch((e: Error) => e);
-    expect((err as Error).message).toBe('OpenWeatherMap refused the key: it needs the One Call API subscription');
+    expect((err as Error).message).toBe('OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription');
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 429, text: async () => '' }));
     await expect(openWeatherMap.fetch({ latitude: 1, longitude: 1, apiKey: 'secret' })).rejects.toThrow('daily call limit');
     vi.stubGlobal('fetch', async () => {

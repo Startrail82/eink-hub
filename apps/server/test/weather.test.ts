@@ -226,7 +226,7 @@ describe('API', () => {
       keys.push(new URL(String(url)).searchParams.get('appid'));
       return { ok: false, status: 401, text: async () => '' };
     });
-    expect(await test({ provider: 'openweathermap', apiKey: ' typed ' })).toMatchObject({ ok: false, error: 'OpenWeatherMap refused the key: it needs the One Call API subscription' });
+    expect(await test({ provider: 'openweathermap', apiKey: ' typed ' })).toMatchObject({ ok: false, error: expect.stringContaining('OpenWeatherMap refused the key') });
     expect(keys.every((k) => k === 'typed')).toBe(true);
     // A key saved for another source is not sent.
     keys.length = 0;
