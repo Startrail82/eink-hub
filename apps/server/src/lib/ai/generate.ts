@@ -4,7 +4,7 @@ import type { Collection, Frame } from '../../db/schema.js';
 import { addItems, refreshCount } from '../collections.js';
 import type { Ctx } from '../context.js';
 import { deleteImage, saveLocalUpload } from '../images.js';
-import { frameLocation } from '../location.js';
+import { frameLocation, type Place } from '../location.js';
 import { WeatherError } from '../weather/index.js';
 import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
@@ -18,8 +18,9 @@ export type AiSource = (typeof aiSources)[number];
 export interface AiCollectionConfig {
   source: AiSource;
   /**
-   * Prompt text; {title}, {description}, {date}, {time}, {season} are filled in, and the weather
-   * ones: {condition}, {temperature}, {daypart}, {sunrise}, {sunset}. Empty = a default.
+   * Prompt text; {title}, {description}, {date}, {time}, {season} are filled in, the place
+   * {place}, and the weather: {condition}, {temperature}, {daypart}, {sunrise}, {sunset}.
+   * Empty = a default.
    */
   prompt: string;
   feedUrl: string;
@@ -94,17 +95,27 @@ export function forgetState(db: DB, id: number) {
 /** The prompt text before filling in: the collection's own, else the source's default. */
 export const promptTemplate = (cfg: AiCollectionConfig) => (cfg.source === 'prompt' ? cfg.prompt : cfg.prompt.trim() || DEFAULT_PROMPTS[cfg.source]);
 
+/** A place as a prompt names it: "Lasarte, Basque Country, Spain" (English country name). */
+export function placeText(p: Place): string {
+  return [p.name, p.region, p.country].filter((part, i, all) => part && all.indexOf(part) === i).join(', ');
+}
+
 /**
- * The weather placeholders for a collection, when its prompt uses them: at the location of the
- * first Canvas showing it (its own, else the hub's). Fails readably without a location or an
- * answer, so the picture is not made with the weather left out.
+ * The place and weather placeholders for a collection, when its prompt uses them: at the
+ * location of the first Canvas showing it (its own, else the hub's). Fails readably without a
+ * location or a weather answer, so the picture is not made with them left out.
  */
-export async function promptWeatherFor(db: DB, cfg: AiCollectionConfig, frame: Frame | undefined): Promise<PromptVars> {
-  if (!usesWeather(promptTemplate(cfg))) return {};
+export async function promptLocationVars(db: DB, cfg: AiCollectionConfig, frame: Frame | undefined): Promise<PromptVars> {
+  const template = promptTemplate(cfg);
+  const wantsPlace = template.includes('{place}');
+  const wantsWeather = usesWeather(template);
+  if (!wantsPlace && !wantsWeather) return {};
   const place = frameLocation(db, frame);
-  if (!place) throw new AiError('The prompt uses the weather, but there is no location (Settings > Location)');
+  if (!place) throw new AiError('The prompt uses the place or the weather, but there is no location (Settings > Location)');
+  const vars: PromptVars = wantsPlace ? { place: placeText(place) } : {};
+  if (!wantsWeather) return vars;
   try {
-    return await weatherPromptVars(db, place);
+    return { ...vars, ...(await weatherPromptVars(db, place)) };
   } catch (err) {
     throw new AiError(`No weather for the prompt: ${err instanceof WeatherError ? err.message : (err as Error).message}`);
   }
@@ -176,7 +187,7 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     validateCollectionConfig(cfg);
     const state = aiState(ctx.db, c.id);
     const frame = framesOf(ctx.db, c.id)[0];
-    const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptWeatherFor(ctx.db, cfg, frame));
+    const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptLocationVars(ctx.db, cfg, frame));
     const buf = await generateImage(provider, prompt, sizeFor(cfg, frame));
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`);

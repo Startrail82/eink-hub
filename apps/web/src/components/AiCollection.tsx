@@ -18,8 +18,8 @@ interface TagGroup {
 
 const FEED_TAGS: TagGroup = { title: 'ai.tags_feed', tags: ['title', 'description'] };
 const TIME_TAGS: TagGroup = { title: 'ai.tags_time', tags: ['date', 'time', 'season'] };
-/** The weather at the Canvas when the picture is made (see the server's lib/weather/prompt). */
-const WEATHER_TAGS: TagGroup = { title: 'ai.tags_weather', tags: ['condition', 'temperature', 'daypart', 'sunrise', 'sunset'] };
+/** Where the Canvas is and its weather when the picture is made (see the server's lib/weather/prompt). */
+const WEATHER_TAGS: TagGroup = { title: 'ai.tags_weather', tags: ['place', 'condition', 'temperature', 'daypart', 'sunrise', 'sunset'] };
 
 /** Placeholders each source fills in (see the server's lib/ai/sources). */
 const TAGS: Record<AiSource, TagGroup[]> = {
@@ -32,6 +32,7 @@ const TAG_HINT: Record<string, MsgKey> = {
   date: 'ai.tag_date',
   time: 'ai.tag_time',
   season: 'ai.tag_season',
+  place: 'ai.tag_place',
   condition: 'ai.tag_condition',
   temperature: 'ai.tag_temperature',
   daypart: 'ai.tag_daypart',

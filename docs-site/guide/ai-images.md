@@ -62,7 +62,7 @@ In the **Library**, choose **New AI collection** and pick what to draw:
 
 ### Placeholders
 
-A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (date and time, weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.
+A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (date and time, location and weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.
 
 | Placeholder | Replaced by | Example |
 | --- | --- | --- |
@@ -71,13 +71,14 @@ A prompt can contain placeholders. Each time a picture is made, the Hub replaces
 | `{season}` | The season, in English. For now it follows the northern hemisphere. | `winter`, `spring`, `summer`, `autumn` |
 | `{title}` | RSS only: the headline of the feed item | |
 | `{description}` | RSS only: the summary of the feed item, up to 500 characters | |
+| `{place}` | Where the Canvas is: its location from the place list, with region and country, in English | `Lasarte, Basque Country, Spain` |
 | `{condition}` | The [weather](/guide/weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
 | `{temperature}` | The temperature then, in degrees Celsius | `12°C` |
 | `{daypart}` | The part of the day, from the sun at the Canvas: dawn and dusk are the 45 minutes either side of sunrise and sunset | `night`, `dawn`, `morning`, `afternoon`, `dusk`, `evening` |
 | `{sunrise}` | Today's sunrise at the Canvas, local time | `08:02` |
 | `{sunset}` | Today's sunset at the Canvas, local time | `17:44` |
 
-The weather is for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none, from the source chosen under **Settings > Weather**. If the prompt uses a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
+The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the source chosen under **Settings > Weather**. If the prompt uses `{place}` or a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
 
 An unknown placeholder (a typo, say) is left out rather than sent to the generator as is. For example, `A watercolour of a quiet street on a {season} {date}, around {time}` becomes "A watercolour of a quiet street on a winter Friday 27 November 2026, around 14:00", and `A quiet harbour at {daypart}, {condition}, {temperature}` becomes "A quiet harbour at dusk, rain, 9°C".
 

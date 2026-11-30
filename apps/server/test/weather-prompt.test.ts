@@ -12,7 +12,7 @@ const { setHubLocation } = await import('../src/lib/location.js');
 const { clearWeatherCache } = await import('../src/lib/weather/index.js');
 const { forecastFromOpenMeteo } = await import('../src/lib/weather/openmeteo.js');
 const { conditionText, daypart, promptWeather, usesWeather } = await import('../src/lib/weather/prompt.js');
-const { buildPrompt, promptWeatherFor } = await import('../src/lib/ai/generate.js');
+const { buildPrompt, placeText, promptLocationVars } = await import('../src/lib/ai/generate.js');
 type Cfg = Parameters<typeof buildPrompt>[0];
 
 const db = (ensureDirs(), openDb(config.dbPath));
@@ -56,17 +56,33 @@ describe('weather in AI prompts', () => {
   it('asks for the weather only when the prompt uses it, and fails readably without it', async () => {
     let calls = 0;
     vi.stubGlobal('fetch', async () => (calls++, reply(answer('2026-11-23T17:20', 3))));
-    expect(await promptWeatherFor(db, cfg('A harbour at {time}'), undefined)).toEqual({});
-    await expect(promptWeatherFor(db, cfg('A harbour, {condition}'), undefined)).rejects.toThrow('no location');
+    expect(await promptLocationVars(db, cfg('A harbour at {time}'), undefined)).toEqual({});
+    await expect(promptLocationVars(db, cfg('A harbour, {condition}'), undefined)).rejects.toThrow('there is no location');
     expect(calls).toBe(0);
 
     setHubLocation(db, { name: 'Lasarte', region: '', country: 'Spain', countryCode: 'ES', latitude: 43.27, longitude: -2.01 });
-    const vars = await promptWeatherFor(db, cfg('A harbour at {daypart}, {condition}, {temperature}'), undefined);
+    const vars = await promptLocationVars(db, cfg('A harbour at {daypart}, {condition}, {temperature}'), undefined);
     expect((await buildPrompt(cfg('A harbour at {daypart}, {condition}, {temperature}'), [], vars)).prompt).toBe('A harbour at dusk, overcast sky, 9°C');
 
     clearWeatherCache();
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 503, text: async () => '' }));
-    await expect(promptWeatherFor(db, cfg('{condition}'), undefined)).rejects.toThrow('No weather for the prompt: Open-Meteo answered 503');
+    await expect(promptLocationVars(db, cfg('{condition}'), undefined)).rejects.toThrow('No weather for the prompt: Open-Meteo answered 503');
+    setHubLocation(db, null);
+  });
+
+  it('names the place of the Canvas, without asking for the weather', async () => {
+    expect(placeText({ name: 'Lasarte', region: 'Basque Country', country: 'Spain', countryCode: 'ES', latitude: 43.27, longitude: -2.01 })).toBe('Lasarte, Basque Country, Spain');
+    expect(placeText({ name: 'Monaco', region: '', country: 'Monaco', countryCode: 'MC', latitude: 43.73, longitude: 7.42 })).toBe('Monaco');
+    let calls = 0;
+    vi.stubGlobal('fetch', async () => (calls++, reply(answer('2026-11-23T17:20'))));
+    await expect(promptLocationVars(db, cfg('A street in {place}'), undefined)).rejects.toThrow('there is no location');
+    setHubLocation(db, { name: 'Lasarte', region: 'Basque Country', country: 'Spain', countryCode: 'ES', latitude: 43.27, longitude: -2.01 });
+    const vars = await promptLocationVars(db, cfg('A street in {place}'), undefined);
+    expect(vars).toEqual({ place: 'Lasarte, Basque Country, Spain' });
+    expect(calls).toBe(0);
+    expect((await buildPrompt(cfg('A street in {place}'), [], vars)).prompt).toBe('A street in Lasarte, Basque Country, Spain');
+    // With the weather too, both come from the same place.
+    expect(await promptLocationVars(db, cfg('{place}, {condition}'), undefined)).toMatchObject({ place: 'Lasarte, Basque Country, Spain', condition: 'rain' });
     setHubLocation(db, null);
   });
 });
