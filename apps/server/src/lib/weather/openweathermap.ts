@@ -110,16 +110,34 @@ export function forecastFromOwm3(a: Owm3Answer): WeatherForecast {
   return forecastFromOwm({ ...tz, data: a.current ? [a.current] : [] }, [{ ...tz, data: a.hourly ?? [] }], { ...tz, data: a.daily ?? [] });
 }
 
-/** An answer OpenWeatherMap refused, with its status, so the caller can try the other version. */
+/**
+ * An answer OpenWeatherMap refused, with its status (so the caller can try the other version)
+ * and its own reason, e.g. "Invalid API key" (it never repeats the key).
+ */
 class OwmStatus extends WeatherError {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly reason = '',
+  ) {
+    const why = reason ? ` (OpenWeatherMap: "${reason}")` : '';
     super(
       status === 401
-        ? 'OpenWeatherMap refused the key: it needs the One Call API subscription'
+        ? `OpenWeatherMap refused the key: it needs the One Call API subscription${why}`
         : status === 429
-          ? 'OpenWeatherMap: the daily call limit of this key is used up'
-          : `OpenWeatherMap answered ${status}`,
+          ? `OpenWeatherMap: the daily call limit of this key is used up${why}`
+          : `OpenWeatherMap answered ${status}${why}`,
     );
+  }
+}
+
+/** The "message" of an error answer, shortened, with anything like a key taken out. */
+async function reasonOf(res: Response, apiKey: string): Promise<string> {
+  try {
+    const body = JSON.parse((await res.text()).slice(0, 2000)) as { message?: unknown };
+    if (typeof body.message !== 'string') return '';
+    return (apiKey ? body.message.split(apiKey).join('…') : body.message).replace(/\s+/g, ' ').trim().slice(0, 400);
+  } catch {
+    return '';
   }
 }
 
@@ -158,7 +176,7 @@ export const openWeatherMap: WeatherProvider = {
         // Never the URL in a message: it holds the key.
         throw new WeatherError(`OpenWeatherMap: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`);
       }
-      if (!res.ok) throw new OwmStatus(res.status);
+      if (!res.ok) throw new OwmStatus(res.status, await reasonOf(res, apiKey));
       const text = await res.text();
       if (text.length > 500_000) throw new WeatherError('OpenWeatherMap: the answer is too large');
       try {
@@ -206,6 +224,8 @@ export const openWeatherMap: WeatherProvider = {
         refused = err;
       }
     }
-    throw refused!.status === 401 ? new WeatherError('OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription') : refused!;
+    // The reason of the last version asked (3.0 for a new key) tells most.
+    const why = refused!.reason ? ` (OpenWeatherMap: "${refused!.reason}")` : '';
+    throw refused!.status === 401 ? new WeatherError(`OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription${why}`) : refused!;
   },
 };

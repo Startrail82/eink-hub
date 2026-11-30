@@ -114,6 +114,16 @@ describe('OpenWeatherMap', () => {
     expect(asked.some((p) => p.startsWith('/data/3.0/'))).toBe(false);
   });
 
+  it("passes on OpenWeatherMap's own reason, never the key", async () => {
+    vi.stubGlobal('fetch', async (url: URL) => ({
+      ok: false,
+      status: 401,
+      text: async () => JSON.stringify({ cod: 401, message: url.pathname.startsWith('/data/3.0/') ? 'Invalid API key secret. Please see the FAQ.' : 'Not allowed' }),
+    }));
+    const err = await openWeatherMap.fetch({ latitude: 1, longitude: 1, apiKey: 'secret' }).catch((e: Error) => e);
+    expect((err as Error).message).toBe('OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription (OpenWeatherMap: "Invalid API key …. Please see the FAQ.")');
+  });
+
   it('says what is wrong with the key, without the key in the message', async () => {
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 401, text: async () => '{"cod":401}' }));
     const err = await openWeatherMap.fetch({ latitude: 1, longitude: 1, apiKey: 'secret' }).catch((e: Error) => e);
