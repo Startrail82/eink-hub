@@ -29,7 +29,7 @@ const answer = (now: string, code = 61, temperature = 8.6) => ({
   daily: { time: ['2026-11-23'], weather_code: [code], temperature_2m_max: [11], temperature_2m_min: [4], precipitation_probability_max: [70], sunrise: ['2026-11-23T08:02'], sunset: ['2026-11-23T17:44'] },
 });
 const reply = (body: unknown) => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });
-const cfg = (prompt: string): Cfg => ({ source: 'prompt', prompt, feedUrl: '', keep: 20, panel: null, orientation: 'portrait' });
+const cfg = (prompt: string, weatherHours = 0): Cfg => ({ source: 'prompt', prompt, feedUrl: '', keep: 20, panel: null, orientation: 'portrait', weatherHours });
 
 describe('weather in AI prompts', () => {
   it('names the sky in words an image model knows', () => {
@@ -51,6 +51,17 @@ describe('weather in AI prompts', () => {
     });
     expect(usesWeather('A harbour at {daypart}')).toBe(true);
     expect(usesWeather('A harbour at {time}')).toBe(false);
+  });
+
+  it('looks ahead when the collection asks for the weather in some hours', async () => {
+    // Made at 01:10: now it is night, 9°C; at 13:00 (12 hours on) it is the afternoon, 8°C.
+    const f = forecastFromOpenMeteo(answer('2026-11-23T01:10'));
+    expect(promptWeather(f)).toMatchObject({ daypart: 'night', temperature: '9°C' });
+    expect(promptWeather(f, 12)).toMatchObject({ daypart: 'afternoon', temperature: '8°C', sunrise: '08:02' });
+    setHubLocation(db, { name: 'Lasarte', region: '', country: 'Spain', countryCode: 'ES', latitude: 43.27, longitude: -2.01 });
+    vi.stubGlobal('fetch', async () => reply(answer('2026-11-23T01:10')));
+    expect(await promptLocationVars(db, cfg('{daypart}', 12), undefined)).toMatchObject({ daypart: 'afternoon' });
+    setHubLocation(db, null);
   });
 
   it('asks for the weather only when the prompt uses it, and fails readably without it', async () => {

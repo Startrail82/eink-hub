@@ -668,6 +668,8 @@ export const gl: Catalogue = {
   'ai.tags_feed': 'Do feed',
   'ai.tags_time': 'Data e hora',
   'ai.tags_weather': 'Localización e tempo',
+  'ai.weather_hours': 'Tempo dentro de (horas)',
+  'ai.weather_hours_hint': '0 = cando se fai a imaxe. Con 12, unha imaxe feita á 01:00 usa o tempo das 13:00 e o sol dese día. Só cambian as etiquetas do tempo, non {time}.',
   'ai.keep': 'Imaxes a conservar',
   'ai.keep_hint': 'Cantas imaxes xeradas garda o Hub para esta colección. Ao superar este número, as máis antigas saen da colección e bórranse do Hub se non están noutra colección. A imaxe que mostra un Canvas mantense ata que cambie. 0 consérvaas todas. É o almacenamento do Hub, non a memoria do propio Canvas.',
   'ai.generate': 'Xerar agora',

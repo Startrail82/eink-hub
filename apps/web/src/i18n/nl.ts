@@ -668,6 +668,8 @@ export const nl: Catalogue = {
   'ai.tags_feed': 'Uit de feed',
   'ai.tags_time': 'Datum en tijd',
   'ai.tags_weather': 'Locatie en weer',
+  'ai.weather_hours': 'Weer over (uur)',
+  'ai.weather_hours_hint': '0 = als de afbeelding wordt gemaakt. Met 12 gebruikt een afbeelding van 01:00 het weer van 13:00 en de zon van die dag. Alleen de weerlabels veranderen, niet {time}.',
   'ai.keep': 'Beelden bewaren',
   'ai.keep_hint': 'Hoeveel gemaakte beelden de Hub voor deze collectie bewaart. Daarboven verlaten de oudste de collectie en worden ze van de Hub verwijderd, tenzij een andere collectie ze bevat. Het beeld dat een Canvas toont blijft tot het wisselt. 0 bewaart alles. Dit gaat over de opslag van de Hub, niet over het geheugen van het Canvas.',
   'ai.generate': 'Nu genereren',

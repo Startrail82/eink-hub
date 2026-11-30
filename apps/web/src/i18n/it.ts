@@ -668,6 +668,8 @@ export const it: Catalogue = {
   'ai.tags_feed': 'Dal feed',
   'ai.tags_time': 'Data e ora',
   'ai.tags_weather': 'Posizione e meteo',
+  'ai.weather_hours': 'Meteo tra (ore)',
+  'ai.weather_hours_hint': '0 = quando viene creata l’immagine. Con 12, un’immagine creata all’01:00 usa il meteo delle 13:00 e il sole di quel giorno. Cambiano solo i segnaposto del meteo, non {time}.',
   'ai.keep': 'Immagini da conservare',
   'ai.keep_hint': 'Quante immagini generate l’Hub conserva per questa raccolta. Oltre questo numero, le più vecchie escono dalla raccolta e vengono eliminate dall’Hub se nessun’altra raccolta le contiene. L’immagine mostrata da un Canvas resta finché non cambia. 0 le conserva tutte. Riguarda lo spazio dell’Hub, non la memoria del Canvas.',
   'ai.generate': 'Genera ora',

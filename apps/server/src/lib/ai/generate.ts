@@ -5,7 +5,7 @@ import { addItems, refreshCount } from '../collections.js';
 import type { Ctx } from '../context.js';
 import { deleteImage, saveLocalUpload } from '../images.js';
 import { frameLocation, type Place } from '../location.js';
-import { WeatherError } from '../weather/index.js';
+import { cleanOffset, WeatherError } from '../weather/index.js';
 import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
 import { aiConfig, aiConfigured } from './settings.js';
@@ -29,6 +29,11 @@ export interface AiCollectionConfig {
   /** Panel resolution to generate for, "shortxlong" (e.g. "1200x1600"). Null = follow the first frame showing the collection. */
   panel: string | null;
   orientation: 'portrait' | 'landscape';
+  /**
+   * Hours ahead (0 to 47) the weather placeholders look at, like the weather in a photo label:
+   * a picture made at 01:00 can show the weather of 13:00. 0 = when the picture is made.
+   */
+  weatherHours: number;
 }
 
 export const DEFAULT_KEEP = 20;
@@ -47,6 +52,7 @@ export function collectionConfig(c: Collection): AiCollectionConfig {
     keep: Number.isInteger(keep) && keep >= 0 ? keep : DEFAULT_KEEP,
     panel: typeof raw.panel === 'string' && /^\d{2,5}x\d{2,5}$/.test(raw.panel) ? raw.panel : null,
     orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
+    weatherHours: cleanOffset(raw.weatherHours),
   };
 }
 
@@ -115,7 +121,7 @@ export async function promptLocationVars(db: DB, cfg: AiCollectionConfig, frame:
   const vars: PromptVars = wantsPlace ? { place: placeText(place) } : {};
   if (!wantsWeather) return vars;
   try {
-    return { ...vars, ...(await weatherPromptVars(db, place)) };
+    return { ...vars, ...(await weatherPromptVars(db, place, cfg.weatherHours)) };
   } catch (err) {
     throw new AiError(`No weather for the prompt: ${err instanceof WeatherError ? err.message : (err as Error).message}`);
   }

@@ -4,7 +4,7 @@ import { api, type AiCollectionConfig, type AiSource, type Collection } from '..
 import { useAction, useFrames } from '../lib/hooks';
 import { DEFAULT_PANEL, panelKey, panelOptions } from '../lib/panels';
 import { useI18n, type MsgKey } from '../i18n';
-import { Button, Field, Modal, Segmented, inputClass } from './ui';
+import { Button, Field, Modal, Segmented, cx, inputClass } from './ui';
 import { Select } from './Select';
 import { useAiSettings } from './AiSettings';
 
@@ -97,6 +97,7 @@ function configOf(c?: Collection): AiCollectionConfig {
     keep: raw.keep ?? DEFAULT_KEEP,
     panel: raw.panel ?? null,
     orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
+    weatherHours: Math.min(47, Math.max(0, Math.round(Number(raw.weatherHours) || 0))),
   };
 }
 
@@ -164,6 +165,8 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
     !!name.trim() &&
     (cfg.source === 'prompt' ? !!cfg.prompt.trim() : /^https?:\/\//i.test(cfg.feedUrl.trim()));
   const hint: Record<AiSource, MsgKey> = { prompt: 'ai.prompt_hint_prompt', rss: 'ai.prompt_hint_rss' };
+  // The hours ahead only matter once the prompt uses the weather ({place} alone does not).
+  const usesWeather = WEATHER_TAGS.tags.some((tag) => tag !== 'place' && cfg.prompt.includes(`{${tag}}`));
 
   return (
     <Modal open={open} onClose={onClose} title={collection ? t('ai.collection_edit') : t('library.new_ai')}>
@@ -199,6 +202,25 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
             onSelect={(e) => (caret.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd })}
           />
           <TagGroups groups={TAGS[cfg.source]} onPick={insertTag} />
+          {usesWeather && (
+            <label className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-surface-2/60 px-4 py-3">
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-semibold text-ink-2">{t('ai.weather_hours')}</span>
+                <span className="block text-[11px] leading-snug text-muted">{t('ai.weather_hours_hint')}</span>
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={47}
+                step={1}
+                inputMode="numeric"
+                aria-label={t('ai.weather_hours')}
+                className={cx(inputClass, 'w-20! shrink-0 text-center')}
+                value={cfg.weatherHours}
+                onChange={(e) => set('weatherHours', Math.min(47, Math.max(0, Math.round(Number(e.target.value) || 0))))}
+              />
+            </label>
+          )}
         </Field>
         <Field label={t('ai.panel')} hint={t('ai.panel_hint')} hintFirst group>
           <div className="space-y-3">

@@ -668,6 +668,8 @@ export const ca: Catalogue = {
   'ai.tags_feed': 'Del feed',
   'ai.tags_time': 'Data i hora',
   'ai.tags_weather': 'Ubicació i temps',
+  'ai.weather_hours': 'Temps d’aquí a (hores)',
+  'ai.weather_hours_hint': '0 = quan es fa la imatge. Amb 12, una imatge feta a la 01:00 fa servir el temps de les 13:00 i el sol d’aquell dia. Només canvien les etiquetes del temps, no {time}.',
   'ai.keep': 'Imatges a conservar',
   'ai.keep_hint': 'Quantes imatges generades guarda el Hub per a aquesta col·lecció. En superar aquest nombre, les més antigues surten de la col·lecció i s’esborren del Hub si no són en cap altra col·lecció. La imatge que mostra un Canvas es manté fins que canviï. 0 les conserva totes. És l’emmagatzematge del Hub, no la memòria del mateix Canvas.',
   'ai.generate': 'Genera ara',

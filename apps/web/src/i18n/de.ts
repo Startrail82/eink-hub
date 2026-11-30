@@ -668,6 +668,8 @@ export const de: Catalogue = {
   'ai.tags_feed': 'Aus dem Feed',
   'ai.tags_time': 'Datum und Uhrzeit',
   'ai.tags_weather': 'Standort und Wetter',
+  'ai.weather_hours': 'Wetter in (Stunden)',
+  'ai.weather_hours_hint': '0 = wenn das Bild entsteht. Mit 12 nutzt ein um 01:00 erstelltes Bild das Wetter von 13:00 und die Sonne dieses Tages. Nur die Wetter-Platzhalter ändern sich, nicht {time}.',
   'ai.keep': 'Bilder behalten',
   'ai.keep_hint': 'Wie viele erzeugte Bilder der Hub für diese Sammlung behält. Darüber hinaus verlassen die ältesten die Sammlung und werden vom Hub gelöscht, sofern keine andere Sammlung sie enthält. Das Bild, das ein Canvas gerade zeigt, bleibt, bis es wechselt. 0 behält alle. Es geht um den Speicher des Hubs, nicht um den Speicher des Canvas.',
   'ai.generate': 'Jetzt generieren',

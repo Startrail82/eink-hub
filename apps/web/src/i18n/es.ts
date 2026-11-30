@@ -667,6 +667,8 @@ export const es = {
   'ai.tags_feed': 'Del feed',
   'ai.tags_time': 'Fecha y hora',
   'ai.tags_weather': 'Ubicación y tiempo',
+  'ai.weather_hours': 'Tiempo dentro de (horas)',
+  'ai.weather_hours_hint': '0 = cuando se hace la imagen. Con 12, una imagen hecha a la 01:00 usa el tiempo de las 13:00 y el sol de ese día. Solo cambian las etiquetas del tiempo, no {time}.',
   'ai.keep': 'Imágenes a conservar',
   'ai.keep_hint': 'Cuántas imágenes generadas guarda el Hub para esta colección. Al superar este número, las más antiguas salen de la colección y se borran del Hub si no están en otra colección. La imagen que muestra un Canvas se mantiene hasta que cambie. 0 las conserva todas. Es el almacenamiento del Hub, no la memoria del propio Canvas.',
   'ai.generate': 'Generar ahora',

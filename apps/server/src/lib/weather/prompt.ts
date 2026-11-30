@@ -45,9 +45,12 @@ export function daypart(localTime: string, sunrise: string | null, sunset: strin
   return now < 22 * 60 ? 'evening' : 'night';
 }
 
-/** The weather placeholders for the current hour of a forecast. */
-export function promptWeather(f: WeatherForecast): Record<(typeof WEATHER_TAGS)[number], string> {
-  const s = snapshotAt(f);
+/**
+ * The weather placeholders for a moment of a forecast: now, or `hours` ahead (the full hour
+ * nearest to then), with the sun of that day.
+ */
+export function promptWeather(f: WeatherForecast, hours = 0): Record<(typeof WEATHER_TAGS)[number], string> {
+  const s = snapshotAt(f, hours);
   return {
     condition: conditionText(s.code),
     temperature: `${Math.round(s.temperature)}°C`,
@@ -57,7 +60,7 @@ export function promptWeather(f: WeatherForecast): Record<(typeof WEATHER_TAGS)[
   };
 }
 
-/** The weather placeholders for a place, from the chosen provider (cached 15 minutes). */
-export async function weatherPromptVars(db: DB, place: Coordinates): Promise<Record<string, string>> {
-  return promptWeather(await fetchForecast(place, weatherConfig(db)));
+/** The weather placeholders for a place, now or `hours` ahead, from the chosen provider (cached 15 minutes). */
+export async function weatherPromptVars(db: DB, place: Coordinates, hours = 0): Promise<Record<string, string>> {
+  return promptWeather(await fetchForecast(place, weatherConfig(db)), hours);
 }

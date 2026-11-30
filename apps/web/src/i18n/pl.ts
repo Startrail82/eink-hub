@@ -684,6 +684,8 @@ export const pl: Catalogue = {
   'ai.tags_feed': 'Z kanału',
   'ai.tags_time': 'Data i godzina',
   'ai.tags_weather': 'Lokalizacja i pogoda',
+  'ai.weather_hours': 'Pogoda za (godziny)',
+  'ai.weather_hours_hint': '0 = w chwili tworzenia obrazu. Przy 12 obraz zrobiony o 01:00 używa pogody z 13:00 i słońca z tego dnia. Zmieniają się tylko znaczniki pogody, nie {time}.',
   'ai.keep': 'Obrazy do zachowania',
   'ai.keep_hint': 'Ile wygenerowanych obrazów Hub przechowuje dla tej kolekcji. Powyżej tej liczby najstarsze opuszczają kolekcję i są usuwane z Huba, jeśli nie ma ich w innej kolekcji. Obraz wyświetlany przez Canvas zostaje, dopóki się nie zmieni. 0 zachowuje wszystkie. Chodzi o pamięć Huba, nie o pamięć samego Canvasa.',
   'ai.generate': 'Generuj teraz',

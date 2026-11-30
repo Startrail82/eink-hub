@@ -78,7 +78,9 @@ A prompt can contain placeholders. Each time a picture is made, the Hub replaces
 | `{sunrise}` | Today's sunrise at the Canvas, local time | `08:02` |
 | `{sunset}` | Today's sunset at the Canvas, local time | `17:44` |
 
-The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the source chosen under **Settings > Weather**. If the prompt uses `{place}` or a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
+The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the source chosen under **Settings > Weather**. Once the prompt uses a weather placeholder, **Weather in (hours)** shows under the placeholders: 0 takes the weather when the picture is made, and up to 47 looks ahead, like the [weather on the photo](/guide/weather#on-the-photo). A picture made at 01:00 for the whole day can use 12 to show the weather of 13:00; `{daypart}`, `{sunrise}` and `{sunset}` then follow that moment and that day. `{time}` and `{date}` stay those of when the picture is made.
+
+If the prompt uses `{place}` or a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
 
 An unknown placeholder (a typo, say) is left out rather than sent to the generator as is. For example, `A watercolour of a quiet street on a {season} {date}, around {time}` becomes "A watercolour of a quiet street on a winter Friday 27 November 2026, around 14:00", and `A quiet harbour at {daypart}, {condition}, {temperature}` becomes "A quiet harbour at dusk, rain, 9°C".
 

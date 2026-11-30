@@ -668,6 +668,8 @@ export const ko: Catalogue = {
   'ai.tags_feed': '피드에서',
   'ai.tags_time': '날짜와 시간',
   'ai.tags_weather': '위치와 날씨',
+  'ai.weather_hours': '몇 시간 후 날씨',
+  'ai.weather_hours_hint': '0 = 이미지를 만들 때. 12로 하면 01:00에 만드는 이미지는 13:00의 날씨와 그날의 해를 씁니다. 날씨 태그만 바뀌고 {time}은 바뀌지 않습니다.',
   'ai.keep': '보관할 이미지 수',
   'ai.keep_hint': '이 컬렉션을 위해 Hub가 보관하는 생성 이미지 수입니다. 이 수를 넘으면 가장 오래된 이미지가 컬렉션에서 빠지고, 다른 컬렉션에 없으면 Hub에서 삭제됩니다. Canvas가 표시 중인 이미지는 바뀔 때까지 남습니다. 0이면 모두 보관합니다. Hub의 저장 공간 이야기이며 Canvas 자체의 메모리가 아닙니다.',
   'ai.generate': '지금 생성',

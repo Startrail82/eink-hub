@@ -668,6 +668,8 @@ export const zhTW: Catalogue = {
   'ai.tags_feed': '來自訂閱來源',
   'ai.tags_time': '日期和時間',
   'ai.tags_weather': '位置和天氣',
+  'ai.weather_hours': '幾小時後的天氣',
+  'ai.weather_hours_hint': '0 = 產生圖片時。設為 12 時，01:00 產生的圖片使用 13:00 的天氣和當天的日出日落。只改變天氣標籤，不改變 {time}。',
   'ai.keep': '保留的圖片數',
   'ai.keep_hint': 'Hub 為此圖集保留的產生圖片數量。超過此數量後，最舊的圖片會移出圖集；若其他圖集也沒有，就會從 Hub 刪除。Canvas 正在顯示的圖片會保留到切換為止。0 表示全部保留。這裡指 Hub 的儲存空間，而不是 Canvas 本身的記憶體。',
   'ai.generate': '立即生成',
