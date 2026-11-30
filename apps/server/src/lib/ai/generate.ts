@@ -4,6 +4,9 @@ import type { Collection, Frame } from '../../db/schema.js';
 import { addItems, refreshCount } from '../collections.js';
 import type { Ctx } from '../context.js';
 import { deleteImage, saveLocalUpload } from '../images.js';
+import { frameLocation } from '../location.js';
+import { WeatherError } from '../weather/index.js';
+import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
 import { aiConfig, aiConfigured } from './settings.js';
 import { commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './sources.js';
@@ -14,7 +17,10 @@ export type AiSource = (typeof aiSources)[number];
 /** Per-collection settings, kept in the collection's config. */
 export interface AiCollectionConfig {
   source: AiSource;
-  /** Prompt text; {title}, {description}, {date}, {time}, {season} are filled in. Empty = a default. */
+  /**
+   * Prompt text; {title}, {description}, {date}, {time}, {season} are filled in, and the weather
+   * ones: {condition}, {temperature}, {daypart}, {sunrise}, {sunset}. Empty = a default.
+   */
   prompt: string;
   feedUrl: string;
   /** How many generated pictures to keep; 0 = keep them all. */
@@ -85,11 +91,30 @@ export function forgetState(db: DB, id: number) {
 
 // --- Prompt ---------------------------------------------------------------------------------
 
+/** The prompt text before filling in: the collection's own, else the source's default. */
+export const promptTemplate = (cfg: AiCollectionConfig) => (cfg.source === 'prompt' ? cfg.prompt : cfg.prompt.trim() || DEFAULT_PROMPTS[cfg.source]);
+
+/**
+ * The weather placeholders for a collection, when its prompt uses them: at the location of the
+ * first Canvas showing it (its own, else the hub's). Fails readably without a location or an
+ * answer, so the picture is not made with the weather left out.
+ */
+export async function promptWeatherFor(db: DB, cfg: AiCollectionConfig, frame: Frame | undefined): Promise<PromptVars> {
+  if (!usesWeather(promptTemplate(cfg))) return {};
+  const place = frameLocation(db, frame);
+  if (!place) throw new AiError('The prompt uses the weather, but there is no location (Settings > Location)');
+  try {
+    return await weatherPromptVars(db, place);
+  } catch (err) {
+    throw new AiError(`No weather for the prompt: ${err instanceof WeatherError ? err.message : (err as Error).message}`);
+  }
+}
+
 /** The prompt for the next picture, plus the feed item it is about (to remember it afterwards). */
-export async function buildPrompt(cfg: AiCollectionConfig, seen: string[]): Promise<{ prompt: string; itemId?: string }> {
-  const vars: PromptVars = commonVars();
+export async function buildPrompt(cfg: AiCollectionConfig, seen: string[], extra: PromptVars = {}): Promise<{ prompt: string; itemId?: string }> {
+  const vars: PromptVars = { ...commonVars(), ...extra };
   if (cfg.source === 'prompt') return { prompt: fillTemplate(cfg.prompt, vars) };
-  const template = cfg.prompt.trim() || DEFAULT_PROMPTS[cfg.source];
+  const template = promptTemplate(cfg);
   const items = await fetchFeed(cfg.feedUrl);
   // Everything illustrated already? Start over with the newest rather than showing nothing new.
   const item = nextFeedItem(items, seen) ?? items[0];
@@ -150,8 +175,9 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     const cfg = collectionConfig(c);
     validateCollectionConfig(cfg);
     const state = aiState(ctx.db, c.id);
-    const { prompt, itemId } = await buildPrompt(cfg, state.seen);
-    const buf = await generateImage(provider, prompt, sizeFor(cfg, framesOf(ctx.db, c.id)[0]));
+    const frame = framesOf(ctx.db, c.id)[0];
+    const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptWeatherFor(ctx.db, cfg, frame));
+    const buf = await generateImage(provider, prompt, sizeFor(cfg, frame));
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`);
     addItems(ctx.db, c.id, [img.id]);

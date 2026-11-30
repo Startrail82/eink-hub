@@ -9,10 +9,13 @@ import { useAiSettings } from './AiSettings';
 
 const DEFAULT_KEEP = 20;
 
+/** The weather at the Canvas when the picture is made (see the server's lib/weather/prompt). */
+const WEATHER_TAGS = ['condition', 'temperature', 'daypart', 'sunrise', 'sunset'];
+
 /** Placeholders each source fills in (see the server's lib/ai/sources). */
 const TAGS: Record<AiSource, string[]> = {
-  prompt: ['date', 'time', 'season'],
-  rss: ['title', 'description', 'date', 'time', 'season'],
+  prompt: ['date', 'time', 'season', ...WEATHER_TAGS],
+  rss: ['title', 'description', 'date', 'time', 'season', ...WEATHER_TAGS],
 };
 
 /** What each placeholder becomes, shown next to it. */
@@ -20,6 +23,11 @@ const TAG_HINT: Record<string, MsgKey> = {
   date: 'ai.tag_date',
   time: 'ai.tag_time',
   season: 'ai.tag_season',
+  condition: 'ai.tag_condition',
+  temperature: 'ai.tag_temperature',
+  daypart: 'ai.tag_daypart',
+  sunrise: 'ai.tag_sunrise',
+  sunset: 'ai.tag_sunset',
   title: 'ai.tag_title',
   description: 'ai.tag_description',
 };

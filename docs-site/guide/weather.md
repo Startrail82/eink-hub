@@ -27,4 +27,8 @@ The weather can go in the label at the bottom left of a picture, next to the dat
 
 The weather is for the Canvas's location, or the hub's when the Canvas has none. Under the options the Hub shows how the weather part would read right now; when sending, **Preview** shows the whole picture with its label. A picture keeps the weather of when it was made: a schedule that changes once a day shows that morning's forecast all day. If there is no location or the weather source does not answer, the picture goes out without the weather.
 
+## In AI prompts
+
+The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weather too: `{condition}`, `{temperature}`, `{daypart}`, `{sunrise}` and `{sunset}` are filled in when each picture is made, for the location of the Canvas showing it.
+
 Want another source? See [Adding a weather provider](/development/weather-providers).

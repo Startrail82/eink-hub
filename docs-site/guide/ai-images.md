@@ -71,8 +71,15 @@ A prompt can contain placeholders. Each time a picture is made, the Hub replaces
 | `{season}` | The season, in English. For now it follows the northern hemisphere. | `winter`, `spring`, `summer`, `autumn` |
 | `{title}` | RSS only: the headline of the feed item | |
 | `{description}` | RSS only: the summary of the feed item, up to 500 characters | |
+| `{condition}` | The [weather](/guide/weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
+| `{temperature}` | The temperature then, in degrees Celsius | `12°C` |
+| `{daypart}` | The part of the day, from the sun at the Canvas: dawn and dusk are the 45 minutes either side of sunrise and sunset | `night`, `dawn`, `morning`, `afternoon`, `dusk`, `evening` |
+| `{sunrise}` | Today's sunrise at the Canvas, local time | `08:02` |
+| `{sunset}` | Today's sunset at the Canvas, local time | `17:44` |
 
-An unknown placeholder (a typo, say) is left out rather than sent to the generator as is. For example, `A watercolour of a quiet street on a {season} {date}, around {time}` becomes "A watercolour of a quiet street on a winter Friday 27 November 2026, around 14:00".
+The weather is for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none, from the source chosen under **Settings > Weather**. If the prompt uses a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
+
+An unknown placeholder (a typo, say) is left out rather than sent to the generator as is. For example, `A watercolour of a quiet street on a {season} {date}, around {time}` becomes "A watercolour of a quiet street on a winter Friday 27 November 2026, around 14:00", and `A quiet harbour at {daypart}, {condition}, {temperature}` becomes "A quiet harbour at dusk, rain, 9°C".
 
 Choose the **Screen type** and **orientation** the pictures are made for. They are generated at that screen's shape, so they fit without cropping. When you later use the collection on a Canvas with a different resolution or orientation, the Hub warns you that the pictures will be cropped or scaled.
 
