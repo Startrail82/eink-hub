@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { api, type AiCollectionConfig, type AiSource, type Collection } from '../lib/api';
 import { useAction, useFrames } from '../lib/hooks';
 import { DEFAULT_PANEL, panelKey, panelOptions } from '../lib/panels';
@@ -9,13 +10,21 @@ import { useAiSettings } from './AiSettings';
 
 const DEFAULT_KEEP = 20;
 
+/** A group of placeholders, shown as one fold-out list. */
+interface TagGroup {
+  title: MsgKey;
+  tags: string[];
+}
+
+const FEED_TAGS: TagGroup = { title: 'ai.tags_feed', tags: ['title', 'description'] };
+const TIME_TAGS: TagGroup = { title: 'ai.tags_time', tags: ['date', 'time', 'season'] };
 /** The weather at the Canvas when the picture is made (see the server's lib/weather/prompt). */
-const WEATHER_TAGS = ['condition', 'temperature', 'daypart', 'sunrise', 'sunset'];
+const WEATHER_TAGS: TagGroup = { title: 'ai.tags_weather', tags: ['condition', 'temperature', 'daypart', 'sunrise', 'sunset'] };
 
 /** Placeholders each source fills in (see the server's lib/ai/sources). */
-const TAGS: Record<AiSource, string[]> = {
-  prompt: ['date', 'time', 'season', ...WEATHER_TAGS],
-  rss: ['title', 'description', 'date', 'time', 'season', ...WEATHER_TAGS],
+const TAGS: Record<AiSource, TagGroup[]> = {
+  prompt: [TIME_TAGS, WEATHER_TAGS],
+  rss: [FEED_TAGS, TIME_TAGS, WEATHER_TAGS],
 };
 
 /** What each placeholder becomes, shown next to it. */
@@ -32,17 +41,41 @@ const TAG_HINT: Record<string, MsgKey> = {
   description: 'ai.tag_description',
 };
 
-/** The placeholders with what each one becomes; click one to add it to the prompt. */
+/**
+ * The placeholders with what each one becomes, in fold-out groups so the list stays short;
+ * click one to add it to the prompt.
+ */
+function TagGroups({ groups, onPick }: { groups: TagGroup[]; onPick: (tag: string) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-2 space-y-2">
+      {groups.map((g) => (
+        <details key={g.title} className="group rounded-2xl bg-surface-2/60 px-4 py-2.5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-ink-2">
+            <span className="min-w-0">
+              {t(g.title)}
+              <span className="ml-2 font-mono font-normal text-muted">{g.tags.map((tag) => `{${tag}}`).join(' ')}</span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-muted transition group-open:rotate-180" />
+          </summary>
+          <TagChips tags={g.tags} onPick={onPick} />
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/** The placeholders of one group with what each one becomes. */
 function TagChips({ tags, onPick }: { tags: string[]; onPick: (tag: string) => void }) {
   const { t } = useI18n();
   return (
-    <ul className="mt-2 space-y-1.5">
+    <ul className="mt-2.5 space-y-1.5">
       {tags.map((tag) => (
         <li key={tag} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
           <button
             type="button"
             title={t('ai.tag_insert')}
-            className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
+            className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
             onClick={() => onPick(`{${tag}}`)}
           >
             {`{${tag}}`}
@@ -164,7 +197,7 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
             // Remember where the cursor is, since clicking a tag takes the focus away.
             onSelect={(e) => (caret.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd })}
           />
-          <TagChips tags={TAGS[cfg.source]} onPick={insertTag} />
+          <TagGroups groups={TAGS[cfg.source]} onPick={insertTag} />
         </Field>
         <Field label={t('ai.panel')} hint={t('ai.panel_hint')} hintFirst group>
           <div className="space-y-3">

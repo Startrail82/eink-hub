@@ -62,7 +62,7 @@ In the **Library**, choose **New AI collection** and pick what to draw:
 
 ### Placeholders
 
-A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings, click one to add it to the prompt where the cursor is.
+A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (date and time, weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.
 
 | Placeholder | Replaced by | Example |
 | --- | --- | --- |
