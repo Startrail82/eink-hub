@@ -38,12 +38,13 @@ The **Schedule** page has a **Week view** next to the list of schedules (and eve
 
 ## Label on the photo
 
-A schedule can draw a small label in the bottom-left corner of each photo. Under **Label on the photo**, switch on either or both:
+A schedule can draw a small label in the bottom-left corner of each photo. Under **Label on the photo**, switch on any of these:
 
 - **Date**: the date it was taken ("X years ago today" for *On this day*).
 - **Place**: the city and country where it was taken, from the photo's GPS data. For [Immich](/guide/immich) photos it is the place Immich shows. For photos uploaded to the hub, the hub looks up the nearest town in a built-in list of places ([GeoNames](https://www.geonames.org), CC BY 4.0), with no Immich or internet needed. Photos without GPS data have no place.
+- **Weather**: an icon for the sky, the day's low and high and/or chance of rain at the Canvas's location, when the photo changes. See [Weather on the photo](/guide/weather#on-the-photo).
 
-With both on, the label reads like `6 October 2019 · Rome, Italy`. With neither, there is no label.
+With all three on, the label reads like `6 October 2019 · Rome, Italy · low 2°, high 10° · 80% rain`. With none, there is no label.
 
 With **Place** on, **Leave out the home country** shows only the city for photos taken in the country of the Canvas's location. That is the hub's location from *Settings → Location*, or the Canvas's own one if you set it under the Canvas's *Settings → Location*.
 

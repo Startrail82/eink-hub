@@ -72,4 +72,8 @@ export const ca: Catalogue = {
   invalid_location: 'La ubicació no és vàlida: indica una latitud entre -90 i 90 i una longitud entre -180 i 180',
   assignment_not_found: 'No s\'ha trobat la programació {id}',
   weather_provider_unknown: 'Font del temps desconeguda: {provider}',
+  weather_label_range: 'mín. {low}°, màx. {high}°',
+  weather_label_rain: '{n} % pluja',
+  weather_label_tomorrow: 'Demà',
+  weather_label_on: '{day}: {weather}',
 };

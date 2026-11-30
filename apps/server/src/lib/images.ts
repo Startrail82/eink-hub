@@ -6,14 +6,15 @@ import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 import { config } from '../config.js';
 import { basqueDate, hubLang, locales, yearsAgoText, type Lang } from '../i18n.js';
 import { schema, type DB } from '../db/index.js';
-import type { DisplayOptions, Frame, Image, LocationMode } from '../db/schema.js';
+import type { DisplayOptions, Frame, Image, LocationMode, WeatherLabel } from '../db/schema.js';
 import { assetSize, type ImmichAsset } from '../immich/client.js';
 import { isDefaultPill, resolvePill } from '../imaging/pill.js';
 import { aspectKey, formatExt, probeImage, renderForFrame, thumbnail, type CropRect } from '../imaging/pipeline.js';
 import { renderTarget } from '../device/drivers/index.js';
 import { HttpError, immichFor, type Ctx } from './context.js';
 import { reverseGeocode } from './geo.js';
-import { homeCountry } from './location.js';
+import { frameLocation, homeCountry } from './location.js';
+import { cleanWeatherLabel, weatherLabelText } from './weather/caption.js';
 
 const RENDER_VERSION = 1;
 
@@ -219,10 +220,10 @@ export function locationText(
   return parts.length ? parts.join(', ') : null;
 }
 
-/** The text drawn on the photo: date (or "X years ago today") and/or location, joined by " · ". */
+/** The text drawn on the photo: date (or "X years ago today"), location and weather, joined by " · ". */
 export function photoCaption(
   img: Pick<Image, 'takenAt' | 'city' | 'country'>,
-  o: { lang: Lang; showDate?: boolean; memories?: boolean; location?: LocationMode; hideHomeCountry?: boolean; homeCountry?: string },
+  o: { lang: Lang; showDate?: boolean; memories?: boolean; location?: LocationMode; hideHomeCountry?: boolean; homeCountry?: string; weather?: string | null },
 ): string | null {
   const parts: string[] = [];
   if (o.showDate) {
@@ -231,6 +232,7 @@ export function photoCaption(
   }
   const place = locationText(img, o.location, o);
   if (place) parts.push(place);
+  if (o.weather) parts.push(o.weather);
   return parts.length ? parts.join(' · ') : null;
 }
 
@@ -340,6 +342,21 @@ async function withLocalPlace(ctx: Ctx, img: Image, need: { location?: boolean }
   }
 }
 
+/**
+ * The weather part of the label at the Canvas's location (its own, else the hub's). Without a
+ * location, or when the weather source fails, the picture goes out without it.
+ */
+async function weatherPart(ctx: Ctx, frame: Frame, label: WeatherLabel): Promise<string | null> {
+  const place = frameLocation(ctx.db, frame);
+  if (!place) return null;
+  try {
+    return await weatherLabelText(ctx.db, place, label, hubLang(ctx.db));
+  } catch (err) {
+    ctx.log.warn({ err, frame: frame.id }, 'no weather for the photo label');
+    return null;
+  }
+}
+
 export interface Rendered {
   hash: string;
   /** Path inside cacheDir. */
@@ -353,6 +370,8 @@ export interface Rendered {
 
 export async function renderFor(ctx: Ctx, img: Image, frame: Frame, opts: DisplayOptions = {}): Promise<Rendered> {
   const needLocation = !!opts.showLocation && opts.showLocation !== 'off';
+  // Requests and queued pictures carry the options as sent: keep only a valid weather choice.
+  const weather = cleanWeatherLabel(opts.weather) ?? null;
   if (opts.showDate || needLocation) img = await withCaptionDetails(ctx, img, { date: opts.showDate, location: needLocation });
   const landscape = frame.orientation === 'landscape';
   const crop = opts.crop !== undefined ? opts.crop : getCrop(ctx.db, img.id, frameAspect(frame));
@@ -376,6 +395,7 @@ export async function renderFor(ctx: Ctx, img: Image, frame: Frame, opts: Displa
       location: opts.showLocation,
       hideHomeCountry: opts.hideHomeCountry,
       homeCountry: homeCountry(ctx.db, frame),
+      weather: weather ? await weatherPart(ctx, frame, weather) : null,
     }),
     // Only when not the default, so existing JPEG renders keep their hash.
     ...(ext === 'jpg' && !target.format.palette ? {} : { format: target.format }),

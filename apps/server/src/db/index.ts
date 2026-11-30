@@ -243,6 +243,10 @@ export const migrations: string[] = [
   `
   ALTER TABLE assignments ADD COLUMN match_orientation INTEGER NOT NULL DEFAULT 0;
   `,
+  // v15: the weather in the photo label (JSON: highLow, rain, hours). NULL = no weather.
+  `
+  ALTER TABLE assignments ADD COLUMN show_weather TEXT;
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {

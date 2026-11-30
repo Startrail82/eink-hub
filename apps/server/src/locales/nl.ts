@@ -72,4 +72,8 @@ export const nl: Catalogue = {
   invalid_location: 'De locatie is ongeldig: geef een breedtegraad tussen -90 en 90 en een lengtegraad tussen -180 en 180',
   assignment_not_found: 'Planning {id} niet gevonden',
   weather_provider_unknown: 'Onbekende weerbron: {provider}',
+  weather_label_range: 'min. {low}°, max. {high}°',
+  weather_label_rain: '{n}% regen',
+  weather_label_tomorrow: 'Morgen',
+  weather_label_on: '{day}: {weather}',
 };

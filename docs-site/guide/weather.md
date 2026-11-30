@@ -16,4 +16,15 @@ The weather is for the **hub location** (Settings > Location): a town or city fr
 
 For a place the Hub knows the weather now, hour by hour for the next two days, and a summary per day (lowest and highest temperature, chance of rain, sunrise and sunset). A feature can ask for the weather now or a number of hours ahead, up to 47. The forecast is kept for 15 minutes per place, so several Canvases do not ask the service again and again.
 
+## On the photo
+
+The weather can go in the label at the bottom left of a picture, next to the date and the place. Switch on **Weather** under **Label on the photo**, in a [schedule](/guide/schedules#label-on-the-photo) or when you send a picture to a Canvas, and choose what it shows:
+
+- **Sky icon**: an icon for the sky at that moment (sun or moon, clouds, fog, drizzle, rain, snow, thunderstorm), before the temperatures. It is drawn in the label's text colour, like the icons of the Hub.
+- **Low and high**: the day's lowest and highest temperature.
+- **Chance of rain**: the day's highest chance of rain.
+- **Weather in (hours)**: 0 for the moment the picture changes, or up to 47 hours later. Low, high and rain are those of the day of that moment, so this picks the day: a Canvas that changes at 22:00 with 10 hours shows tomorrow, and the label starts with "Tomorrow:" (or the weekday after that).
+
+The weather is for the Canvas's location, or the hub's when the Canvas has none. Under the options the Hub shows how the weather part would read right now; when sending, **Preview** shows the whole picture with its label. A picture keeps the weather of when it was made: a schedule that changes once a day shows that morning's forecast all day. If there is no location or the weather source does not answer, the picture goes out without the weather.
+
 Want another source? See [Adding a weather provider](/development/weather-providers).

@@ -72,4 +72,8 @@ export const it: Catalogue = {
   invalid_location: 'La posizione non è valida: indica una latitudine tra -90 e 90 e una longitudine tra -180 e 180',
   assignment_not_found: 'Programmazione {id} non trovata',
   weather_provider_unknown: 'Fonte meteo sconosciuta: {provider}',
+  weather_label_range: 'min. {low}°, max. {high}°',
+  weather_label_rain: '{n}% pioggia',
+  weather_label_tomorrow: 'Domani',
+  weather_label_on: '{day}: {weather}',
 };

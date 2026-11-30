@@ -72,4 +72,8 @@ export const ja: Catalogue = {
   invalid_location: '場所が正しくありません。緯度は -90〜90、経度は -180〜180 で指定してください',
   assignment_not_found: 'スケジュール {id} が見つかりません',
   weather_provider_unknown: '不明な天気ソース: {provider}',
+  weather_label_range: '最低 {low}°、最高 {high}°',
+  weather_label_rain: '降水確率 {n}%',
+  weather_label_tomorrow: '明日',
+  weather_label_on: '{day}：{weather}',
 };

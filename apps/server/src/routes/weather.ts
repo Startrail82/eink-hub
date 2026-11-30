@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import { setSetting } from '../db/index.js';
-
+import { hubLang } from '../i18n.js';
 import { HttpError, type Ctx } from '../lib/context.js';
-import { hubLocation } from '../lib/location.js';
+import { getFrame } from '../lib/display.js';
+import { frameLocation, hubLocation } from '../lib/location.js';
+import { cleanWeatherLabel, weatherLabelText } from '../lib/weather/caption.js';
 import { fetchSnapshot, saveWeatherConfig, weatherConfig, weatherProviders, WeatherError, type WeatherConfig } from '../lib/weather/index.js';
 
 /** Hub-wide choice of weather source. The key is never sent back, only whether one is set. */
@@ -35,6 +37,23 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
       return { place, weather: await fetchSnapshot(place, weatherConfig(db)), error: null };
     } catch (err) {
       return { place, weather: null, error: err instanceof WeatherError ? err.message : 'The weather source could not be reached' };
+    }
+  });
+
+  /**
+   * The weather part of the photo label as a Canvas would get it now, for the preview next to
+   * the label options. Same text as the render: the Canvas's location (else the hub's), the hub's language.
+   */
+  app.post<{ Body: { frameId?: number; weather?: unknown } }>('/api/weather/label', async (req) => {
+    const b = req.body ?? {};
+    const frame = getFrame(db, Number(b.frameId));
+    const place = frameLocation(db, frame);
+    const label = cleanWeatherLabel(b.weather);
+    if (!place || !label) return { place, text: null, error: null };
+    try {
+      return { place, text: await weatherLabelText(db, place, label, hubLang(db)), error: null };
+    } catch (err) {
+      return { place, text: null, error: err instanceof WeatherError ? err.message : 'The weather source could not be reached' };
     }
   });
 }

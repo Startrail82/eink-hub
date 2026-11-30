@@ -72,4 +72,8 @@ export const zhTW: Catalogue = {
   invalid_location: '位置無效：緯度應介於 -90 到 90，經度應介於 -180 到 180',
   assignment_not_found: '找不到排程 {id}',
   weather_provider_unknown: '未知的天氣來源：{provider}',
+  weather_label_range: '最低 {low}°，最高 {high}°',
+  weather_label_rain: '降雨機率 {n}%',
+  weather_label_tomorrow: '明天',
+  weather_label_on: '{day}：{weather}',
 };

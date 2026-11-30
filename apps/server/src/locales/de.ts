@@ -72,4 +72,8 @@ export const de: Catalogue = {
   invalid_location: 'Der Standort ist ungültig: Breitengrad zwischen -90 und 90 und Längengrad zwischen -180 und 180 angeben',
   assignment_not_found: 'Zeitplan {id} nicht gefunden',
   weather_provider_unknown: 'Unbekannte Wetterquelle: {provider}',
+  weather_label_range: 'min. {low}°, max. {high}°',
+  weather_label_rain: '{n} % Regen',
+  weather_label_tomorrow: 'Morgen',
+  weather_label_on: '{day}: {weather}',
 };

@@ -18,6 +18,20 @@ export interface DisplayOptions {
   showLocation?: LocationMode;
   /** Leave the country out of the location when it is the hub's home country (Settings). */
   hideHomeCountry?: boolean;
+  /** Add the weather at the Canvas's location to the label. Missing or null = no weather. */
+  weather?: WeatherLabel | null;
+}
+
+/** What the weather part of the label shows (lib/weather/caption.ts). */
+export interface WeatherLabel {
+  /** A symbol for the sky at that moment, before the temperatures. Missing in labels saved before it existed. */
+  icon?: boolean;
+  /** The day's lowest and highest temperature. */
+  highLow: boolean;
+  /** The day's chance of rain. */
+  rain: boolean;
+  /** Hours ahead, 0 to 47: which moment, and so which day, the weather is for. */
+  hours: number;
 }
 
 /** Per-kind settings that don't deserve a column. */
@@ -176,6 +190,8 @@ export const assignments = sqliteTable('assignments', {
   showDate: integer('show_date', { mode: 'boolean' }).notNull().default(false),
   showLocation: text('show_location', { enum: locationModes }).notNull().default('off'),
   hideHomeCountry: integer('hide_home_country', { mode: 'boolean' }).notNull().default(false),
+  /** The weather in the label; NULL = none. */
+  showWeather: text('show_weather', { mode: 'json' }).$type<WeatherLabel>(),
   /** Only pick pictures that suit the Canvas: upright ones for a portrait Canvas, wide ones for a landscape one. */
   matchOrientation: integer('match_orientation', { mode: 'boolean' }).notNull().default(false),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),

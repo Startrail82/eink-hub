@@ -20,6 +20,23 @@ export interface Crop {
 
 export type LocationMode = 'off' | 'city' | 'city_country';
 
+/** The weather part of the photo label (apps/server/src/db/schema.ts). */
+export interface WeatherLabel {
+  /** A symbol for the sky at that moment, before the temperatures. */
+  icon?: boolean;
+  highLow: boolean;
+  rain: boolean;
+  /** Hours ahead, 0 to 47. */
+  hours: number;
+}
+
+/** The weather part of the label as a Canvas would get it now (/api/weather/label). */
+export interface WeatherLabelPreview {
+  place: Place | null;
+  text: string | null;
+  error: string | null;
+}
+
 /** A place with coordinates (apps/server/src/lib/location.ts). */
 export interface Place {
   name: string;
@@ -46,6 +63,8 @@ export interface Assignment {
   showDate: boolean;
   showLocation: LocationMode;
   hideHomeCountry: boolean;
+  /** The weather in the label, or null for none. */
+  showWeather: WeatherLabel | null;
   /** Only pick pictures that suit the way the Canvas hangs. */
   matchOrientation: boolean;
   enabled: boolean;

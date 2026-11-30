@@ -75,4 +75,8 @@ export const ru: Catalogue = {
   invalid_location: 'Неверное местоположение: укажите широту от -90 до 90 и долготу от -180 до 180',
   assignment_not_found: 'Расписание {id} не найдено',
   weather_provider_unknown: 'Неизвестный источник погоды: {provider}',
+  weather_label_range: 'мин. {low}°, макс. {high}°',
+  weather_label_rain: '{n}% дождь',
+  weather_label_tomorrow: 'Завтра',
+  weather_label_on: '{day}: {weather}',
 };
