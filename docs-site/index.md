@@ -22,10 +22,16 @@ hero:
 features:
   - icon: 🖼️
     title: Exact previews
-    details: See exactly what the panel will show before sending. Smart crop that finds the subject, manual crop, fit with a border or a blurred background, and an optional date caption.
+    details: See exactly what the panel will show before sending. Smart crop that finds the subject, manual crop, fit with a border or a blurred background, and an optional label with the date, the place and the weather.
   - icon: 📚
     title: Immich, natively
     details: Collections that stay in sync with an Immich album, a person, your favourites, a smart (CLIP) search or "on this day" memories. Or just upload photos.
+  - icon: 🎨
+    title: AI pictures
+    details: Collections drawn by Gemini, OpenAI, ComfyUI or any OpenAI-compatible service, from your prompt or a news feed. The prompt can follow the date, the time of day and the weather.
+  - icon: 🌦️
+    title: Weather on the Canvas
+    details: The day's low, high and chance of rain with an icon in the photo label, now or hours ahead, from Open-Meteo (no account) or OpenWeatherMap, for each Canvas's location.
   - icon: 🗓️
     title: Rotation that respects the battery
     details: Every hour, every morning at 7, every Monday… with active hours. Frames sleep until the next change and wake exactly when there is something new.
