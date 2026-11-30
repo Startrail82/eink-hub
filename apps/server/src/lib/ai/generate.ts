@@ -4,6 +4,9 @@ import type { Collection, Frame } from '../../db/schema.js';
 import { addItems, refreshCount } from '../collections.js';
 import type { Ctx } from '../context.js';
 import { deleteImage, saveLocalUpload } from '../images.js';
+import { frameLocation, type Place } from '../location.js';
+import { cleanOffset, WeatherError } from '../weather/index.js';
+import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
 import { aiConfig, aiConfigured } from './settings.js';
 import { commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './sources.js';
@@ -14,7 +17,11 @@ export type AiSource = (typeof aiSources)[number];
 /** Per-collection settings, kept in the collection's config. */
 export interface AiCollectionConfig {
   source: AiSource;
-  /** Prompt text; {title}, {description}, {date}, {time}, {season} are filled in. Empty = a default. */
+  /**
+   * Prompt text; {title}, {description}, {date}, {time}, {season} are filled in, the place
+   * {place}, and the weather: {condition}, {temperature}, {daypart}, {sunrise}, {sunset}.
+   * Empty = a default.
+   */
   prompt: string;
   feedUrl: string;
   /** How many generated pictures to keep; 0 = keep them all. */
@@ -22,6 +29,12 @@ export interface AiCollectionConfig {
   /** Panel resolution to generate for, "shortxlong" (e.g. "1200x1600"). Null = follow the first frame showing the collection. */
   panel: string | null;
   orientation: 'portrait' | 'landscape';
+  /**
+   * Hours ahead (0 to 47) the picture is made for: the date, time, season and weather
+   * placeholders are those of then, like the weather in a photo label. A picture made at
+   * 01:00 with 12 is made for 13:00. 0 = when the picture is made.
+   */
+  hoursAhead: number;
 }
 
 export const DEFAULT_KEEP = 20;
@@ -40,6 +53,7 @@ export function collectionConfig(c: Collection): AiCollectionConfig {
     keep: Number.isInteger(keep) && keep >= 0 ? keep : DEFAULT_KEEP,
     panel: typeof raw.panel === 'string' && /^\d{2,5}x\d{2,5}$/.test(raw.panel) ? raw.panel : null,
     orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
+    hoursAhead: cleanOffset(raw.hoursAhead),
   };
 }
 
@@ -85,11 +99,41 @@ export function forgetState(db: DB, id: number) {
 
 // --- Prompt ---------------------------------------------------------------------------------
 
+/** The prompt text before filling in: the collection's own, else the source's default. */
+export const promptTemplate = (cfg: AiCollectionConfig) => (cfg.source === 'prompt' ? cfg.prompt : cfg.prompt.trim() || DEFAULT_PROMPTS[cfg.source]);
+
+/** A place as a prompt names it: "Lasarte, Basque Country, Spain" (English country name). */
+export function placeText(p: Place): string {
+  return [p.name, p.region, p.country].filter((part, i, all) => part && all.indexOf(part) === i).join(', ');
+}
+
+/**
+ * The place and weather placeholders for a collection, when its prompt uses them: at the
+ * location of the first Canvas showing it (its own, else the hub's). Fails readably without a
+ * location or a weather answer, so the picture is not made with them left out.
+ */
+export async function promptLocationVars(db: DB, cfg: AiCollectionConfig, frame: Frame | undefined): Promise<PromptVars> {
+  const template = promptTemplate(cfg);
+  const wantsPlace = template.includes('{place}');
+  const wantsWeather = usesWeather(template);
+  if (!wantsPlace && !wantsWeather) return {};
+  const place = frameLocation(db, frame);
+  if (!place) throw new AiError('The prompt uses the place or the weather, but there is no location (Settings > Location)');
+  const vars: PromptVars = wantsPlace ? { place: placeText(place) } : {};
+  if (!wantsWeather) return vars;
+  try {
+    return { ...vars, ...(await weatherPromptVars(db, place, cfg.hoursAhead)) };
+  } catch (err) {
+    throw new AiError(`No weather for the prompt: ${err instanceof WeatherError ? err.message : (err as Error).message}`);
+  }
+}
+
 /** The prompt for the next picture, plus the feed item it is about (to remember it afterwards). */
-export async function buildPrompt(cfg: AiCollectionConfig, seen: string[]): Promise<{ prompt: string; itemId?: string }> {
-  const vars: PromptVars = commonVars();
+export async function buildPrompt(cfg: AiCollectionConfig, seen: string[], extra: PromptVars = {}, now = Date.now()): Promise<{ prompt: string; itemId?: string }> {
+  // Date, time and season of the moment the picture is made for.
+  const vars: PromptVars = { ...commonVars(new Date(now + cfg.hoursAhead * 3_600_000)), ...extra };
   if (cfg.source === 'prompt') return { prompt: fillTemplate(cfg.prompt, vars) };
-  const template = cfg.prompt.trim() || DEFAULT_PROMPTS[cfg.source];
+  const template = promptTemplate(cfg);
   const items = await fetchFeed(cfg.feedUrl);
   // Everything illustrated already? Start over with the newest rather than showing nothing new.
   const item = nextFeedItem(items, seen) ?? items[0];
@@ -150,8 +194,9 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     const cfg = collectionConfig(c);
     validateCollectionConfig(cfg);
     const state = aiState(ctx.db, c.id);
-    const { prompt, itemId } = await buildPrompt(cfg, state.seen);
-    const buf = await generateImage(provider, prompt, sizeFor(cfg, framesOf(ctx.db, c.id)[0]));
+    const frame = framesOf(ctx.db, c.id)[0];
+    const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptLocationVars(ctx.db, cfg, frame));
+    const buf = await generateImage(provider, prompt, sizeFor(cfg, frame));
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`);
     addItems(ctx.db, c.id, [img.id]);

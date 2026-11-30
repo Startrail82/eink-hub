@@ -13,6 +13,7 @@ import { checkSchedule, overview } from '../lib/plan.js';
 import { DEFAULT_SCHEDULE, MEMORIES_SCHEDULE, firstRun, isFrequent, parseSchedule, upcoming, type Schedule } from '../lib/schedule.js';
 import { deleteImage, frameAspect, getCrop, getImage, imageThumbnail, loadSource, readRender, renderFor, saveLocalUpload, setCrop } from '../lib/images.js';
 import { formatMime, thumbnail } from '../imaging/pipeline.js';
+import { cleanWeatherLabel } from '../lib/weather/caption.js';
 import { renderTarget } from '../device/drivers/index.js';
 
 /** Reject an AI collection config that could never generate, with the reason as the message. */
@@ -201,6 +202,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     showDate?: boolean;
     showLocation?: (typeof locationModes)[number];
     hideHomeCountry?: boolean;
+    weather?: unknown;
     matchOrientation?: boolean;
     enabled?: boolean;
   }
@@ -244,6 +246,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const schedule = isMemories ? MEMORIES_SCHEDULE : b.schedule === undefined ? DEFAULT_SCHEDULE : parseSchedule(b.schedule);
     const window = windowFor(schedule, b.activeFrom, b.activeTo);
     const enabled = b.enabled ?? prev?.enabled ?? true;
+    const weather = cleanWeatherLabel(b.weather);
 
     const nextChange = plannedNextChange(frameId, prev, b.collectionId, schedule, window);
     // Compared at the times it will really run once saved (hourly ones run relative to nextChange).
@@ -260,6 +263,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       // Clients that predate the location options leave them out: keep what was set.
       showLocation: locationModes.includes(b.showLocation!) ? b.showLocation! : (prev?.showLocation ?? 'off'),
       hideHomeCountry: typeof b.hideHomeCountry === 'boolean' ? b.hideHomeCountry : (prev?.hideHomeCountry ?? false),
+      showWeather: weather === undefined ? (prev?.showWeather ?? null) : weather,
       matchOrientation: typeof b.matchOrientation === 'boolean' ? b.matchOrientation : (prev?.matchOrientation ?? false),
       enabled,
     };

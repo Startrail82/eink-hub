@@ -88,6 +88,7 @@ export function assignmentOptions(db: DB, a?: Assignment): DisplayOptions {
     showDate: a.showDate,
     showLocation: a.showLocation,
     hideHomeCountry: a.hideHomeCountry,
+    weather: a.showWeather ?? null,
     ...(c?.type === 'immich_memories' ? { memories: true } : {}),
   };
 }

@@ -71,4 +71,9 @@ export const fr: Catalogue = {
   schedule_conflict: 'Une autre programmation de ce Canvas ({name}) change déjà à {time}',
   invalid_location: 'L’emplacement n’est pas valide : indiquez une latitude entre -90 et 90 et une longitude entre -180 et 180',
   assignment_not_found: 'Programmation {id} introuvable',
+  weather_provider_unknown: 'Source météo inconnue : {provider}',
+  weather_label_range: 'min. {low}°, max. {high}°',
+  weather_label_rain: '{n} % pluie',
+  weather_label_tomorrow: 'Demain',
+  weather_label_on: '{day} : {weather}',
 };

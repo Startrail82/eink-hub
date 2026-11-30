@@ -1,6 +1,7 @@
 import sharp, { type Sharp } from 'sharp';
 import exifReader from 'exif-reader';
 import { AUTO, DEFAULT_PILL, autoPill, type PillStyle } from './pill.js';
+import { iconSvg, splitCaption } from './icons.js';
 import type { FitMode } from '../db/schema.js';
 import type { ImageFormat } from '../device/drivers/types.js';
 import { PALETTES, ditherToPalette, encodeBmp, indicesToRgb } from './dither.js';
@@ -121,15 +122,38 @@ const escapeMarkup = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;
  * label stays white or black instead of a tint.
  */
 async function addCaption(img: Buffer, caption: string, w: number, h: number, style: PillStyle, plain = false): Promise<Buffer> {
-  const textLabel = (size: number, colour: string) =>
+  const textPiece = (text: string, size: number, colour: string) =>
     sharp({
-      text: { text: `<span foreground="${colour}">${escapeMarkup(caption)}</span>`, font: `Inter,Arial,DejaVu Sans,Sans Semi-Bold ${size}`, dpi: 72, rgba: true },
+      text: { text: `<span foreground="${colour}">${escapeMarkup(text)}</span>`, font: `Inter,Arial,DejaVu Sans,Sans Semi-Bold ${size}`, dpi: 72, rgba: true },
     })
       .png()
       .toBuffer({ resolveWithObject: true });
+  const pieces = splitCaption(caption);
+  // Text and icons side by side, centred on one line, a space's width apart.
+  const lineLabel = async (size: number, colour: string) => {
+    if (pieces.length === 1 && 'text' in pieces[0]) return textPiece(pieces[0].text, size, colour);
+    const drawn = await Promise.all(
+      pieces.map((p) =>
+        'text' in p ? textPiece(p.text, size, colour) : sharp(iconSvg(p.icon, Math.round(size * 1.15), colour)).png().toBuffer({ resolveWithObject: true }),
+      ),
+    );
+    const gap = Math.round(size * 0.3);
+    const width = Math.max(1, drawn.reduce((sum, d) => sum + d.info.width, 0) + gap * (drawn.length - 1));
+    const height = Math.max(1, ...drawn.map((d) => d.info.height));
+    let left = 0;
+    const layers = drawn.map((d) => {
+      const layer = { input: d.data, left, top: Math.round((height - d.info.height) / 2) };
+      left += d.info.width + gap;
+      return layer;
+    });
+    return sharp({ create: { width, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite(layers)
+      .png()
+      .toBuffer({ resolveWithObject: true });
+  };
   const margin = Math.round(Math.min(w, h) * 0.04);
   let size = Math.max(14, Math.round(Math.min(w, h) * 0.032));
-  let label = await textLabel(size, style.text);
+  let label = await lineLabel(size, style.text);
   // A long caption (date · city, country) must stay inside the pill: shrink the font to fit,
   // and if it is still too wide at the smallest size, cut the text at the pill's edge.
   const room = (s: number) => w - 2 * margin - 2 * Math.round(s * 0.75);
@@ -137,7 +161,7 @@ async function addCaption(img: Buffer, caption: string, w: number, h: number, st
     const smaller = Math.max(10, Math.floor((size * room(size)) / label.info.width));
     if (smaller < size) {
       size = smaller;
-      label = await textLabel(size, style.text);
+      label = await lineLabel(size, style.text);
     }
   }
   const fit = async (l: typeof label) =>
@@ -156,7 +180,7 @@ async function addCaption(img: Buffer, caption: string, w: number, h: number, st
     // in the colour that goes with it (same size, so the pill doesn't move).
     const { channels } = await sharp(img).extract({ left: margin, top, width: pillW, height: pillH }).removeAlpha().stats();
     ({ bg, text } = autoPill([channels[0].mean, channels[1].mean, channels[2].mean], plain));
-    label = await fit(await textLabel(size, text));
+    label = await fit(await lineLabel(size, text));
   }
   const pill = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${pillW}" height="${pillH}"><rect width="${pillW}" height="${pillH}" rx="${pillH / 2}" fill="${bg}" fill-opacity="${style.opacity / 100}"/></svg>`,

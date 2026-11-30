@@ -20,6 +20,23 @@ export interface Crop {
 
 export type LocationMode = 'off' | 'city' | 'city_country';
 
+/** The weather part of the photo label (apps/server/src/db/schema.ts). */
+export interface WeatherLabel {
+  /** A symbol for the sky at that moment, before the temperatures. */
+  icon?: boolean;
+  highLow: boolean;
+  rain: boolean;
+  /** Hours ahead, 0 to 47. */
+  hours: number;
+}
+
+/** The weather part of the label as a Canvas would get it now (/api/weather/label). */
+export interface WeatherLabelPreview {
+  place: Place | null;
+  text: string | null;
+  error: string | null;
+}
+
 /** A place with coordinates (apps/server/src/lib/location.ts). */
 export interface Place {
   name: string;
@@ -46,6 +63,8 @@ export interface Assignment {
   showDate: boolean;
   showLocation: LocationMode;
   hideHomeCountry: boolean;
+  /** The weather in the label, or null for none. */
+  showWeather: WeatherLabel | null;
   /** Only pick pictures that suit the way the Canvas hangs. */
   matchOrientation: boolean;
   enabled: boolean;
@@ -344,4 +363,35 @@ export interface AiCollectionConfig {
   /** Panel resolution "shortxlong" the pictures are made for, and how that panel hangs. */
   panel: string | null;
   orientation: 'portrait' | 'landscape';
+  /** Hours ahead (0 to 47) the picture is made for: date, time, season and weather of then. 0 = when it is made. */
+  hoursAhead: number;
+}
+
+export interface WeatherProviderInfo {
+  id: string;
+  name: string;
+  /** Whether the service needs an API key: never, may use one, or cannot work without. */
+  key: 'none' | 'optional' | 'required';
+}
+
+export interface WeatherSettings {
+  provider: string;
+  apiKeySet: boolean;
+  providers: WeatherProviderInfo[];
+}
+
+/** The answer of a weather source test (/api/settings/weather/test). */
+export interface WeatherTestResult {
+  ok: boolean;
+  provider: string;
+  place: string;
+  temperature: number | null;
+  error: string | null;
+}
+
+/** The weather at the hub's location right now (/api/weather). */
+export interface WeatherNow {
+  place: Place | null;
+  weather: { temperature: number; high: number | null; low: number | null; rain: number | null } | null;
+  error: string | null;
 }

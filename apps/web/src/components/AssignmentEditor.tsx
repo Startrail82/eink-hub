@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { History, Pause, Play, Trash2 } from 'lucide-react';
-import { api, type FitMode, type Assignment, type Frame, type LocationMode, type OrderMode, type SavedAssignment, type Schedule } from '../lib/api';
+import { api, type FitMode, type Assignment, type Frame, type LocationMode, type OrderMode, type SavedAssignment, type Schedule, type WeatherLabel } from '../lib/api';
 import { useAction, useCollections } from '../lib/hooks';
 import { SchedulePicker } from './SchedulePicker';
 import { useI18n, type MsgKey } from '../i18n';
@@ -9,10 +9,12 @@ import { Button, Chips, Field, Segmented, Toggle, cx, inputClass, useConfirm } f
 import { Select } from './Select';
 import { TimeField } from './TimeField';
 import { panelKey, panelLabel } from '../lib/panels';
+import { DEFAULT_WEATHER_LABEL, WeatherLabelOptions } from './WeatherLabelOptions';
 
 /**
- * The label drawn on the photo: date and/or place (from Immich) as two chips, none = no label.
- * With the place on, "leave out the home country" shows under it.
+ * The label drawn on the photo: date, place (from Immich) and weather as chips, none = no label.
+ * With the place on, "leave out the home country" shows under it; with the weather on, what
+ * it shows and a preview of it for `frameId`.
  */
 export function CaptionOptions({
   showDate,
@@ -21,6 +23,9 @@ export function CaptionOptions({
   onLocation,
   hideHome,
   onHideHome,
+  weather,
+  onWeather,
+  frameId,
   memories,
 }: {
   showDate: boolean;
@@ -29,6 +34,10 @@ export function CaptionOptions({
   onLocation: (m: LocationMode) => void;
   hideHome: boolean;
   onHideHome: (v: boolean) => void;
+  weather: WeatherLabel | null;
+  onWeather: (v: WeatherLabel | null) => void;
+  /** The Canvas the label is for, for the weather preview. */
+  frameId?: number;
   /** "On this day": the date reads "5 years ago today". */
   memories?: boolean;
 }) {
@@ -41,11 +50,17 @@ export function CaptionOptions({
         options={[
           { value: 'date', label: t('assign.caption_date'), on: showDate, onChange: onShowDate },
           { value: 'place', label: t('assign.caption_place'), on: place, onChange: (v) => onLocation(v ? 'city_country' : 'off') },
+          { value: 'weather', label: t('assign.caption_weather'), on: !!weather, onChange: (v) => onWeather(v ? DEFAULT_WEATHER_LABEL : null) },
         ]}
       />
       {place && (
         <div className="mt-3">
           <Toggle nested label={t('assign.hide_home_country')} hint={t('assign.hide_home_country_hint')} checked={hideHome} onChange={onHideHome} />
+        </div>
+      )}
+      {weather && (
+        <div className="mt-3">
+          <WeatherLabelOptions value={weather} onChange={onWeather} frameId={frameId} />
         </div>
       )}
     </Field>
@@ -77,6 +92,7 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
   const [showDate, setShowDate] = useState(a?.showDate ?? false);
   const [showLocation, setShowLocation] = useState<LocationMode>(a?.showLocation ?? 'off');
   const [hideHome, setHideHome] = useState(a?.hideHomeCountry ?? false);
+  const [weather, setWeather] = useState<WeatherLabel | null>(a?.showWeather ?? null);
   const [matchOrientation, setMatchOrientation] = useState(a?.matchOrientation ?? false);
   const [enabled, setEnabled] = useState(a?.enabled ?? true);
 
@@ -112,6 +128,8 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
         showDate,
         showLocation,
         hideHomeCountry: hideHome,
+        // All off shows nothing: saved as no weather.
+        weather: weather && (weather.icon || weather.highLow || weather.rain) ? weather : null,
         matchOrientation,
         enabled,
       };
@@ -239,6 +257,9 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
             onLocation={setShowLocation}
             hideHome={hideHome}
             onHideHome={setHideHome}
+            weather={weather}
+            onWeather={setWeather}
+            frameId={frame?.id}
             memories={isMemories}
           />
 
