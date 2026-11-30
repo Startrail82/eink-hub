@@ -203,7 +203,7 @@ describe('API', () => {
 
   it('lists providers without ever returning the key', async () => {
     const res = (await app.inject({ url: '/api/settings/weather' })).json();
-    expect(res).toMatchObject({ provider: 'open-meteo', apiKeySet: false, providers: [{ id: 'open-meteo', name: 'Open-Meteo', key: 'none' }] });
+    expect(res).toMatchObject({ provider: 'open-meteo', apiKeySet: false, providers: [{ id: 'open-meteo', name: 'Open-Meteo', key: 'none' }, { id: 'openweathermap', name: 'OpenWeatherMap', key: 'required' }] });
     expect(res).not.toHaveProperty('apiKey');
   });
 

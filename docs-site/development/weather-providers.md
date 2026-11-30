@@ -1,6 +1,6 @@
 # Adding a weather provider
 
-The Hub gets its [weather](/guide/weather) through a small interface, so another service can be added without touching the rest of the code. [Open-Meteo](https://open-meteo.com/) is the first provider and the default. The source is chosen under **Settings > Weather**.
+The Hub gets its [weather](/guide/weather) through a small interface, so another service can be added without touching the rest of the code. [Open-Meteo](https://open-meteo.com/) is the first provider and the default; [OpenWeatherMap](https://openweathermap.org/api/one-call-4) (One Call 4.0, with a key) is the second. The source is chosen under **Settings > Weather**.
 
 ## What a provider does
 
@@ -27,7 +27,7 @@ Everything that uses the weather asks for a `WeatherSnapshot`: the forecast at o
 
 ## Steps
 
-1. Add `apps/server/src/lib/weather/<name>.ts` that exports a `WeatherProvider`. `openmeteo.ts` is a complete example, including the function that turns the service's answer into a forecast.
+1. Add `apps/server/src/lib/weather/<name>.ts` that exports a `WeatherProvider`. `openmeteo.ts` is a complete example, including the function that turns the service's answer into a forecast. `openweathermap.ts` shows a service that needs a key, answers in several calls (with pages), gives times as Unix timestamps with a time zone offset, and has its own condition codes to convert to WMO.
 2. Add the provider to the `weatherProviders` list in `apps/server/src/lib/weather/index.ts`. Settings lists it from there, and shows the key field when `key` is not `'none'`.
 3. Add tests that turn a sample answer of the service into a forecast (see `apps/server/test/weather.test.ts`). Do not call the real service in tests.
 

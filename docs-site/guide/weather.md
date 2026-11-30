@@ -4,7 +4,14 @@ The Hub can fetch the weather for a place and use it wherever a picture, a label
 
 ## Where it comes from
 
-Under **Settings > Weather** you choose the weather source for the whole Hub. [Open-Meteo](https://open-meteo.com/) is the default: it is free and needs no account. A source that needs an API key shows a field for it. The key is saved on the Hub, never sent back to the browser, and forgotten when you choose another source.
+Under **Settings > Weather** you choose the weather source for the whole Hub. There are two:
+
+| Source | Account | Notes |
+| --- | --- | --- |
+| [Open-Meteo](https://open-meteo.com/) (default) | None | Free, no key. |
+| [OpenWeatherMap](https://openweathermap.org/api/one-call-4) | API key with the **One Call API** subscription | 1,000 calls a day free, pay per call above that. One forecast takes about five calls (now, three pages of hours, the days), and the Hub keeps it 15 minutes per place: about 480 calls a day for one place. Set a daily limit in your OpenWeatherMap account so it never charges. |
+
+A source that needs an API key shows a field for it. The key is saved on the Hub, never sent back to the browser, and forgotten when you choose another source.
 
 Below the choice the Hub shows the weather it gets for your hub location right now, so you can see at once that the source works. If nothing shows, check that a location is set under **Settings > Location**.
 

@@ -1,5 +1,6 @@
 import { getSetting, setSetting, type DB } from '../../db/index.js';
 import { openMeteo } from './openmeteo.js';
+import { openWeatherMap } from './openweathermap.js';
 import { snapshotAt, WeatherError } from './provider.js';
 import type { WeatherForecast, WeatherProvider, WeatherSnapshot } from './provider.js';
 
@@ -7,7 +8,7 @@ export { cleanOffset, MAX_OFFSET_HOURS, snapshotAt, WeatherError } from './provi
 export type { WeatherDay, WeatherForecast, WeatherHour, WeatherNow, WeatherProvider, WeatherRequest, WeatherSnapshot } from './provider.js';
 
 /** Every weather source the hub knows. To add one, write a WeatherProvider and list it here. */
-export const weatherProviders: WeatherProvider[] = [openMeteo];
+export const weatherProviders: WeatherProvider[] = [openMeteo, openWeatherMap];
 
 export const DEFAULT_WEATHER_PROVIDER = openMeteo.id;
 
