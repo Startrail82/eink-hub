@@ -6,7 +6,7 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR | Feature | Branch |
 | --- | --- | --- |
 | FR1 | Photo location in the Immich caption (merged upstream) | `feat/photo-location` |
-| FR2 | AI image collections (OpenAI-compatible and ComfyUI) | `feat/ai-collections` |
+| FR2 | AI image collections (merged upstream) | `feat/ai-collections` |
 | FR3 | Several schedules per Canvas, with a weekly overview (merged upstream) | `feat/multiple-schedules` |
 | FR4 | Weather as a source, behind a provider interface | `feat/weather-source` |
 | FR5 | Weather bar on weather pictures | `feat/ai-weather-bar` |
