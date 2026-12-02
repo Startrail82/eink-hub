@@ -636,7 +636,7 @@ export const eu: Messages = {
   'ai.size_hint': 'Aukerakoa, adibidez 1024x1536. Hutsik utziz Canvasari egokitzen zaion tamaina aukeratzen da. Idatzi none tamainarik onartzen ez duten zerbitzuetarako.',
   'ai.advanced': 'Aukera aurreratuak',
   'ai.workflow': 'Workflow-a (API formatua)',
-  'ai.workflow_hint': 'Esportatu ComfyUI-n «Save (API Format)» erabiliz. Jarri {{prompt}} testua doan tokian. {{seed}}, {{width}} eta {{height}} ere ordezkatzen dira.',
+  'ai.workflow_hint': 'Esportatu ComfyUI-n «Save (API Format)» erabiliz. Jarri {{prompt}} testua doan tokian. {{negative}} prompt negatiboa da. {{seed}}, {{width}} eta {{height}} ere ordezkatzen dira.',
   'ai.test': 'Konexioa probatu',
   'ai.connected': '{server}(e)ra konektatuta',
   'ai.connected_models': '{server} zerbitzarira konektatuta. {count} irudi-eredu erabilgarri.',

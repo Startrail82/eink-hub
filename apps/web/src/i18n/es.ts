@@ -635,7 +635,7 @@ export const es = {
   'ai.size_hint': 'Opcional, por ejemplo 1024x1536. Vacío elige un tamaño que encaje con el Canvas. Escribe none para servicios que no aceptan tamaño.',
   'ai.advanced': 'Opciones avanzadas',
   'ai.workflow': 'Flujo de trabajo (formato API)',
-  'ai.workflow_hint': 'Expórtalo en ComfyUI con «Save (API Format)». Pon {{prompt}} donde va el texto. {{seed}}, {{width}} y {{height}} también se rellenan.',
+  'ai.workflow_hint': 'Expórtalo en ComfyUI con «Save (API Format)». Pon {{prompt}} donde va el texto. {{negative}} es el prompt negativo. {{seed}}, {{width}} y {{height}} también se rellenan.',
   'ai.test': 'Probar conexión',
   'ai.connected': 'Conectado a {server}',
   'ai.connected_models': 'Conectado a {server}. {count} modelos de imagen disponibles.',

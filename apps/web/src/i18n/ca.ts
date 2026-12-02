@@ -636,7 +636,7 @@ export const ca: Catalogue = {
   'ai.size_hint': 'Opcional, per exemple 1024x1536. Buit tria una mida que encaixi amb el Canvas. Escriu none per a serveis que no accepten mida.',
   'ai.advanced': 'Opcions avançades',
   'ai.workflow': 'Workflow (format API)',
-  'ai.workflow_hint': 'Exporta’l a ComfyUI amb «Save (API Format)». Posa {{prompt}} on va el text. {{seed}}, {{width}} i {{height}} també s’omplen.',
+  'ai.workflow_hint': 'Exporta’l a ComfyUI amb «Save (API Format)». Posa {{prompt}} on va el text. {{negative}} és el prompt negatiu. {{seed}}, {{width}} i {{height}} també s’omplen.',
   'ai.test': 'Prova la connexió',
   'ai.connected': 'Connectat a {server}',
   'ai.connected_models': 'Connectat a {server}. {count} models d’imatge disponibles.',

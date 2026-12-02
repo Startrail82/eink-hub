@@ -636,7 +636,7 @@ export const ko: Catalogue = {
   'ai.size_hint': '선택 사항입니다. 예: 1024x1536. 비워 두면 Canvas에 맞는 크기가 선택됩니다. 크기를 받지 않는 서비스는 none 을 입력하세요.',
   'ai.advanced': '고급 옵션',
   'ai.workflow': '워크플로(API 형식)',
-  'ai.workflow_hint': 'ComfyUI의 “Save (API Format)”로 내보내고, 텍스트가 들어갈 곳에 {{prompt}}를 넣으세요. {{seed}}, {{width}}, {{height}}도 대체됩니다.',
+  'ai.workflow_hint': 'ComfyUI의 “Save (API Format)”로 내보내고, 텍스트가 들어갈 곳에 {{prompt}}를 넣으세요. {{negative}}는 네거티브 프롬프트입니다. {{seed}}, {{width}}, {{height}}도 대체됩니다.',
   'ai.test': '연결 테스트',
   'ai.connected': '{server}에 연결됨',
   'ai.connected_models': '{server}에 연결되었습니다. 이미지 모델 {count}개를 쓸 수 있습니다.',

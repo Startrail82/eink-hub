@@ -636,7 +636,7 @@ export const ja: Catalogue = {
   'ai.size_hint': '省略可。例: 1024x1536。空欄の場合は Canvas に合うサイズが選ばれます。サイズを受け付けないサービスでは none と入力します。',
   'ai.advanced': '詳細オプション',
   'ai.workflow': 'ワークフロー（API形式）',
-  'ai.workflow_hint': 'ComfyUI の「Save (API Format)」で書き出し、テキストを入れる場所に {{prompt}} を置きます。{{seed}}、{{width}}、{{height}} も置き換えられます。',
+  'ai.workflow_hint': 'ComfyUI の「Save (API Format)」で書き出し、テキストを入れる場所に {{prompt}} を置きます。{{negative}} はネガティブプロンプトです。{{seed}}、{{width}}、{{height}} も置き換えられます。',
   'ai.test': '接続をテスト',
   'ai.connected': '{server} に接続しました',
   'ai.connected_models': '{server} に接続しました。画像モデル {count} 件が利用できます。',

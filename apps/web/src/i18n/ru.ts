@@ -652,7 +652,7 @@ export const ru: Catalogue = {
   'ai.size_hint': 'Необязательно, например 1024x1536. Пусто — размер подбирается под Canvas. Введите none для сервисов, не принимающих размер.',
   'ai.advanced': 'Дополнительные настройки',
   'ai.workflow': 'Workflow (формат API)',
-  'ai.workflow_hint': 'Экспортируйте его в ComfyUI через «Save (API Format)». Вставьте {{prompt}} там, где должен быть текст. {{seed}}, {{width}} и {{height}} тоже подставляются.',
+  'ai.workflow_hint': 'Экспортируйте его в ComfyUI через «Save (API Format)». Вставьте {{prompt}} там, где должен быть текст. {{negative}} — негативный промпт. {{seed}}, {{width}} и {{height}} тоже подставляются.',
   'ai.test': 'Проверить подключение',
   'ai.connected': 'Подключено к {server}',
   'ai.connected_models': 'Подключено к {server}. Доступно моделей изображений: {count}.',

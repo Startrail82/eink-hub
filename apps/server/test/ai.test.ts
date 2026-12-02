@@ -292,6 +292,26 @@ describe('collections end to end', () => {
     expect(aiState(db, col.id).lastGenerated).not.toBeNull();
   });
 
+  it('sends the negative prompt of the collection to ComfyUI, as typed', async () => {
+    setSetting(db, 'ai.provider', 'comfyui');
+    setSetting(db, 'ai.url', 'http://comfy:8188');
+    setSetting(db, 'ai.workflow', JSON.stringify({ '6': { inputs: { text: '{{prompt}}' } }, '7': { inputs: { text: '{{negative}}' } } }));
+    const sent: { '6': { inputs: { text: string } }; '7': { inputs: { text: string } } }[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/prompt')) {
+        sent.push(JSON.parse(String(init?.body)).prompt);
+        return jsonRes({ prompt_id: 'n' });
+      }
+      if (url.includes('/history/n')) return jsonRes({ n: { status: { completed: true }, outputs: { '9': { images: [{ filename: 'o.png', subfolder: '', type: 'output' }] } } } });
+      if (url.includes('/view?')) return new Response(png);
+      throw new Error(`unexpected ${url}`);
+    });
+    const col = addCollection({ source: 'prompt', prompt: 'A fox for $$ and $&', negative: 'costs $$ and $& more' });
+    expect(await generateFor({ db, log }, col.id)).toBe(true);
+    expect(sent[0]['6'].inputs.text).toBe('A fox for $$ and $&');
+    expect(sent[0]['7'].inputs.text).toBe('costs $$ and $& more');
+  }, 15000);
+
   it('illustrates each feed item once', async () => {
     const feed = `<rss><channel><item><title>New</title><guid>n</guid><pubDate>Tue, 03 Nov 2026 10:00:00 GMT</pubDate></item><item><title>Old</title><guid>o</guid><pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>`;
     vi.stubGlobal('fetch', async () => new Response(feed));
@@ -462,6 +482,13 @@ describe('settings API', () => {
     expect((await app.inject({ url: '/api/settings' })).json().aiConfigured).toBe(false);
     await app.inject({ method: 'PUT', url: '/api/settings/ai', payload: { provider: 'gemini', apiKey: 'g' } });
     expect((await app.inject({ url: '/api/settings' })).json().aiConfigured).toBe(true);
+  });
+
+  it('tells every user which service it is, so the form shows that service\'s fields', async () => {
+    await app.inject({ method: 'PUT', url: '/api/settings/ai', payload: { provider: 'comfyui' } });
+    expect((await app.inject({ url: '/api/settings' })).json().aiProvider).toBe('comfyui');
+    await app.inject({ method: 'PUT', url: '/api/settings/ai', payload: { provider: 'gemini', apiKey: 'g' } });
+    expect((await app.inject({ url: '/api/settings' })).json().aiProvider).toBe('gemini');
   });
 
   it('removes the whole configuration', async () => {

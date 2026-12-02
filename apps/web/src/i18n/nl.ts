@@ -636,7 +636,7 @@ export const nl: Catalogue = {
   'ai.size_hint': 'Optioneel, bijvoorbeeld 1024x1536. Leeg kiest een formaat dat bij het Canvas past. Vul none in voor diensten die geen formaat accepteren.',
   'ai.advanced': 'Geavanceerde opties',
   'ai.workflow': 'Workflow (API-formaat)',
-  'ai.workflow_hint': 'Exporteer hem in ComfyUI met “Save (API Format)”. Zet {{prompt}} waar de tekst moet komen. {{seed}}, {{width}} en {{height}} worden ook ingevuld.',
+  'ai.workflow_hint': 'Exporteer hem in ComfyUI met “Save (API Format)”. Zet {{prompt}} waar de tekst moet komen. {{negative}} is de negatieve prompt. {{seed}}, {{width}} en {{height}} worden ook ingevuld.',
   'ai.test': 'Verbinding testen',
   'ai.connected': 'Verbonden met {server}',
   'ai.connected_models': 'Verbonden met {server}. {count} beeldmodellen beschikbaar.',

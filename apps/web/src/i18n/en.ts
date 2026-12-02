@@ -636,7 +636,7 @@ export const en: Messages = {
   'ai.size_hint': 'Optional, for example 1024x1536. Empty picks a size that fits the Canvas. Enter none for services that do not accept a size.',
   'ai.advanced': 'Advanced options',
   'ai.workflow': 'Workflow (API format)',
-  'ai.workflow_hint': 'Export it in ComfyUI with “Save (API Format)”. Put {{prompt}} where the text goes. {{seed}}, {{width}} and {{height}} are filled in too.',
+  'ai.workflow_hint': 'Export it in ComfyUI with “Save (API Format)”. Put {{prompt}} where the text goes. {{negative}} is the negative prompt. {{seed}}, {{width}} and {{height}} are filled in too.',
   'ai.test': 'Test connection',
   'ai.connected': 'Connected to {server}',
   'ai.connected_models': 'Connected to {server}. {count} image models available.',

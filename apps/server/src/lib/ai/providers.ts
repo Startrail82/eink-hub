@@ -142,8 +142,11 @@ export function fillWorkflow(workflow: string, prompt: string, opts: GenerateOpt
     throw new AiError('The ComfyUI workflow is not valid JSON');
   }
   const numbers: Record<string, number> = { '{{seed}}': seed, '{{width}}': opts.width, '{{height}}': opts.height };
+  // One pass with a replacer function: a "$&" in a text stays as typed, and a "{{negative}}" typed
+  // inside the prompt is not filled in a second time.
+  const texts: Record<string, string> = { prompt, negative: opts.negative ?? '' };
   const walk = (v: unknown): unknown => {
-    if (typeof v === 'string') return v in numbers ? numbers[v] : v.replaceAll('{{prompt}}', prompt).replaceAll('{{negative}}', opts.negative ?? '');
+    if (typeof v === 'string') return v in numbers ? numbers[v] : v.replace(/\{\{(prompt|negative)\}\}/g, (_, k: string) => texts[k]);
     if (Array.isArray(v)) return v.map(walk);
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
     return v;

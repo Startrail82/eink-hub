@@ -636,7 +636,7 @@ export const gl: Catalogue = {
   'ai.size_hint': 'Opcional, por exemplo 1024x1536. Baleiro escolle un tamaño que encaixe co Canvas. Escribe none para servizos que non aceptan tamaño.',
   'ai.advanced': 'Opcións avanzadas',
   'ai.workflow': 'Workflow (formato API)',
-  'ai.workflow_hint': 'Expórtao en ComfyUI con «Save (API Format)». Pon {{prompt}} onde vai o texto. {{seed}}, {{width}} e {{height}} tamén se enchen.',
+  'ai.workflow_hint': 'Expórtao en ComfyUI con «Save (API Format)». Pon {{prompt}} onde vai o texto. {{negative}} é o prompt negativo. {{seed}}, {{width}} e {{height}} tamén se enchen.',
   'ai.test': 'Probar conexión',
   'ai.connected': 'Conectado a {server}',
   'ai.connected_models': 'Conectado a {server}. {count} modelos de imaxe dispoñibles.',

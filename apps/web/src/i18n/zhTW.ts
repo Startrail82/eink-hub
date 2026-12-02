@@ -636,7 +636,7 @@ export const zhTW: Catalogue = {
   'ai.size_hint': '選填，例如 1024x1536。留空則選擇適合 Canvas 的尺寸。對不接受尺寸的服務，請輸入 none。',
   'ai.advanced': '進階選項',
   'ai.workflow': '工作流程（API 格式）',
-  'ai.workflow_hint': '在 ComfyUI 中用「Save (API Format)」匯出，並在文字位置放入 {{prompt}}。{{seed}}、{{width}} 和 {{height}} 也會被取代。',
+  'ai.workflow_hint': '在 ComfyUI 中用「Save (API Format)」匯出，並在文字位置放入 {{prompt}}。{{negative}} 是反向提示詞。{{seed}}、{{width}} 和 {{height}} 也會被取代。',
   'ai.test': '測試連線',
   'ai.connected': '已連線到 {server}',
   'ai.connected_models': '已連線到 {server}。可用圖像模型 {count} 個。',

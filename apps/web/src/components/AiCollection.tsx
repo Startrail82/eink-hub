@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { api, type AiCollectionConfig, type AiSource, type Collection } from '../lib/api';
-import { useAction, useFrames } from '../lib/hooks';
+import { useAction, useFrames, useSettings } from '../lib/hooks';
 import { DEFAULT_PANEL, panelKey, panelOptions } from '../lib/panels';
 import { useI18n, type MsgKey } from '../i18n';
 import { Button, Field, Modal, Segmented, cx, inputClass } from './ui';
 import { Select } from './Select';
-import { useAiSettings } from './AiSettings';
 
 const DEFAULT_KEEP = 20;
 
@@ -105,7 +104,7 @@ function configOf(c?: Collection): AiCollectionConfig {
 /** Create an AI collection, or change the settings of an existing one. */
 export function AiCollectionDialog({ open, onClose, collection, onCreated }: { open: boolean; onClose: () => void; collection?: Collection; onCreated?: (c: Collection) => void }) {
   const { t } = useI18n();
-  const ai = useAiSettings();
+  const settings = useSettings();
   const frames = useFrames();
   const [name, setName] = useState('');
   const [cfg, setCfg] = useState<AiCollectionConfig>(configOf());
@@ -172,7 +171,7 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
   return (
     <Modal open={open} onClose={onClose} title={collection ? t('ai.collection_edit') : t('library.new_ai')}>
       <div className="space-y-4">
-        {ai.data && !ai.data.configured && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{t('ai.setup_needed')}</p>}
+        {settings.data && !settings.data.aiConfigured && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{t('ai.setup_needed')}</p>}
         <Field label={t('common.name')}>
           <input className={inputClass} autoFocus={!collection} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
         </Field>
@@ -223,7 +222,7 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
             </label>
           )}
         </Field>
-        {ai.data?.provider === 'comfyui' && (
+        {settings.data?.aiProvider === 'comfyui' && (
           <Field label={t('ai.negative')} hint={t('ai.negative_hint')}>
             <textarea className={`${inputClass} h-20 resize-y py-3`} value={cfg.negative} onChange={(e) => set('negative', e.target.value)} />
           </Field>

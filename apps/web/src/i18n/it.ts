@@ -636,7 +636,7 @@ export const it: Catalogue = {
   'ai.size_hint': 'Facoltativo, ad esempio 1024x1536. Vuoto sceglie una dimensione adatta al Canvas. Scrivi none per i servizi che non accettano una dimensione.',
   'ai.advanced': 'Opzioni avanzate',
   'ai.workflow': 'Workflow (formato API)',
-  'ai.workflow_hint': 'Esportalo in ComfyUI con «Save (API Format)». Metti {{prompt}} dove va il testo. Anche {{seed}}, {{width}} e {{height}} vengono sostituiti.',
+  'ai.workflow_hint': 'Esportalo in ComfyUI con «Save (API Format)». Metti {{prompt}} dove va il testo. {{negative}} è il prompt negativo. Anche {{seed}}, {{width}} e {{height}} vengono sostituiti.',
   'ai.test': 'Prova connessione',
   'ai.connected': 'Connesso a {server}',
   'ai.connected_models': 'Connesso a {server}. {count} modelli di immagine disponibili.',

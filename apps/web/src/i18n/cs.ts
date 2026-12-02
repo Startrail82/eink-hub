@@ -652,7 +652,7 @@ export const cs: Catalogue = {
   'ai.size_hint': 'Volitelné, např. 1024x1536. Prázdné zvolí velikost, která sedí na Canvas. Pro služby, které velikost nepřijímají, zadej none.',
   'ai.advanced': 'Pokročilé možnosti',
   'ai.workflow': 'Workflow (formát API)',
-  'ai.workflow_hint': 'Exportuj ho v ComfyUI přes „Save (API Format)“. Na místo textu vlož {{prompt}}. Nahrazují se i {{seed}}, {{width}} a {{height}}.',
+  'ai.workflow_hint': 'Exportuj ho v ComfyUI přes „Save (API Format)“. Na místo textu vlož {{prompt}}. {{negative}} je negativní prompt. Nahrazují se i {{seed}}, {{width}} a {{height}}.',
   'ai.test': 'Otestovat připojení',
   'ai.connected': 'Připojeno k {server}',
   'ai.connected_models': 'Připojeno k {server}. Dostupných obrazových modelů: {count}.',

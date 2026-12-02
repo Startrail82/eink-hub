@@ -636,7 +636,7 @@ export const de: Catalogue = {
   'ai.size_hint': 'Optional, z. B. 1024x1536. Leer wählt eine Größe, die zum Canvas passt. Gib none ein für Dienste, die keine Größe akzeptieren.',
   'ai.advanced': 'Erweiterte Optionen',
   'ai.workflow': 'Workflow (API-Format)',
-  'ai.workflow_hint': 'Exportiere ihn in ComfyUI mit „Save (API Format)“. Setze {{prompt}} dorthin, wo der Text hingehört. {{seed}}, {{width}} und {{height}} werden ebenfalls ersetzt.',
+  'ai.workflow_hint': 'Exportiere ihn in ComfyUI mit „Save (API Format)“. Setze {{prompt}} dorthin, wo der Text hingehört. {{negative}} ist der negative Prompt. {{seed}}, {{width}} und {{height}} werden ebenfalls ersetzt.',
   'ai.test': 'Verbindung testen',
   'ai.connected': 'Verbunden mit {server}',
   'ai.connected_models': 'Verbunden mit {server}. {count} Bildmodelle verfügbar.',
