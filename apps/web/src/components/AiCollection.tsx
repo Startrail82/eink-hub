@@ -28,6 +28,9 @@ const TAGS: Record<AiSource, TagGroup[]> = {
   rss: [PICK_TAGS, FEED_TAGS, TIME_TAGS, WEATHER_TAGS],
 };
 
+/** How a placeholder is written: the random choice needs its options. */
+const tagText = (tag: string) => (tag === 'pick' ? '{pick: … | …}' : `{${tag}}`);
+
 /** What each placeholder becomes, shown next to it. */
 const TAG_HINT: Record<string, MsgKey> = {
   pick: 'ai.pick_hint',
@@ -57,7 +60,7 @@ function TagGroups({ groups, onPick }: { groups: TagGroup[]; onPick: (tag: strin
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-ink-2">
             <span className="min-w-0">
               {t(g.title)}
-              <span className="ml-2 font-mono font-normal text-muted">{g.tags.map((tag) => `{${tag}}`).join(' ')}</span>
+              <span className="ml-2 font-mono font-normal text-muted">{g.tags.map(tagText).join(' ')}</span>
             </span>
             <ChevronDown className="size-4 shrink-0 text-muted transition group-open:rotate-180" />
           </summary>
@@ -81,7 +84,7 @@ function TagChips({ tags, onPick }: { tags: string[]; onPick: (tag: string) => v
             className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
             onClick={() => onPick(tag === 'pick' ? '{pick: one | two | three}' : `{${tag}}`)}
           >
-            {tag === 'pick' ? '{pick: … | …}' : `{${tag}}`}
+            {tagText(tag)}
           </button>
           {t(TAG_HINT[tag])}
         </li>
