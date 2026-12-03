@@ -25,6 +25,8 @@ The hub (Linux host with BlueZ) or your phone (Chrome/Edge over HTTPS) can wake 
 
 The **On the Canvas** tab manages the frame's own galleries and playlists. **Settings** changes its sleep time and idle timeout. Pictures the hub pushes go to a `hub` gallery that is trimmed to the latest 20.
 
+Open a gallery to see its pictures as thumbnails. Only pictures this hub put there have one: the Canvas can't send its files back, so anything uploaded by another hub, the BLOOMIN8 app or another service shows a plain tile with its file name. Tapping a picture opens a preview in the browser; nothing changes on the frame until you press **Show on the Canvas**. From there you can also delete it from the Canvas.
+
 ## Pictures
 
 The hub sends baseline JPEGs at the panel's native resolution (portrait buffer; landscape pictures are rotated 90° or 270° into it) and lets the Canvas dither them itself.

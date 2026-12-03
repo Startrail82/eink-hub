@@ -945,7 +945,24 @@ paths:
           description: Galleries
           content:
             application/json:
-              schema: { type: array, items: { type: object, properties: { name: { type: string }, total: { type: integer }, images: { type: array, items: { type: object } } } } }
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    total: { type: integer }
+                    images:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          name: { type: string }
+                          size: { type: integer }
+                          time: { type: integer, description: Unix seconds }
+                          imageId:
+                            type: [integer, 'null']
+                            description: The library picture this file is, when this hub put it there (its render is still cached and the picture still exists); null for anything else, such as files from another hub or app.
         '400': { description: Not a BLOOMIN8 }
 
   /api/frames/{id}/galleries/{name}:

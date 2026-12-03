@@ -12,6 +12,7 @@ import { discover } from '../device/discovery.js';
 import { inferDiagonal } from '../device/sizes.js';
 import { HttpError, cloudUrlSetting, detectLocalUrl, localUrlSetting, qrUrl, type Ctx } from '../lib/context.js';
 import { prepareCollection } from '../lib/collections.js';
+import { ownImageIds } from '../lib/images.js';
 import { assignmentOptions, chooseNextImage, deliverQueued, displayImage, getAssignment, getAssignments, getFrame, markOnline, pushWelcome, requeueWelcome } from '../lib/display.js';
 import { wakeFrame, withWake } from '../lib/wake.js';
 import { nextRun, parseSchedule } from '../lib/schedule.js';
@@ -486,12 +487,15 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get<{ Params: { id: string } }>('/api/frames/:id/galleries', async (req) => {
     const c = client(+req.params.id);
     const list = (await c.galleryList()) ?? [];
-    return Promise.all(
+    const galleries = await Promise.all(
       list.map(async (g) => {
         const content = await c.gallery(g.name, 0, 200).catch(() => null);
         return { name: g.name, total: content?.total ?? 0, images: content?.data ?? [] };
       }),
     );
+    // Which of these files this hub put there, to show their thumbnails.
+    const own = await ownImageIds(db, galleries.flatMap((g) => g.images.map((i) => i.name)));
+    return galleries.map((g) => ({ ...g, images: g.images.map((i) => ({ ...i, imageId: own.get(i.name) ?? null })) }));
   });
   app.delete<{ Params: { id: string; name: string } }>('/api/frames/:id/galleries/:name', async (req) => {
     await client(+req.params.id).deleteGallery(req.params.name);
