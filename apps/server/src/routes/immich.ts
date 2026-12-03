@@ -146,6 +146,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       statsEnabled: statsEnabled(db),
       // Whether an AI image service is set up: everyone may read it, to offer AI collections.
       aiConfigured: aiConfigured(aiConfig(db)),
+      // Which service it is, so the collection form can show the fields that service has (GET /api/settings/ai is admin-only).
+      aiProvider: aiConfig(db).provider,
     };
   });
 

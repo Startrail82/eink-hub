@@ -122,6 +122,14 @@ describe('ComfyUI workflow', () => {
     const out = fillWorkflow(wf, 'a "quoted" fox', { width: 768, height: 1024 }, 42) as { '6': { inputs: Record<string, unknown> } };
     expect(out['6'].inputs).toEqual({ text: 'cartoon: a "quoted" fox, bold', seed: 42, w: 768, h: 1024 });
   });
+  it('fills the negative prompt, or nothing when the collection has none', () => {
+    const neg = JSON.stringify({ '7': { inputs: { text: '{{negative}}' } }, '8': { inputs: { text: 'blurry, {{negative}}' } } });
+    expect(fillWorkflow(neg, 'x', { width: 8, height: 8, negative: 'cartoon, 3d render' })).toEqual({
+      '7': { inputs: { text: 'cartoon, 3d render' } },
+      '8': { inputs: { text: 'blurry, cartoon, 3d render' } },
+    });
+    expect(fillWorkflow(neg, 'x', { width: 8, height: 8 })).toEqual({ '7': { inputs: { text: '' } }, '8': { inputs: { text: 'blurry, ' } } });
+  });
   it('rejects broken JSON', () => {
     expect(() => fillWorkflow('{nope', 'x', { width: 1, height: 1 })).toThrow(AiError);
   });
@@ -283,6 +291,26 @@ describe('collections end to end', () => {
     expect(row.syncError).toBeNull();
     expect(aiState(db, col.id).lastGenerated).not.toBeNull();
   });
+
+  it('sends the negative prompt of the collection to ComfyUI, as typed', async () => {
+    setSetting(db, 'ai.provider', 'comfyui');
+    setSetting(db, 'ai.url', 'http://comfy:8188');
+    setSetting(db, 'ai.workflow', JSON.stringify({ '6': { inputs: { text: '{{prompt}}' } }, '7': { inputs: { text: '{{negative}}' } } }));
+    const sent: { '6': { inputs: { text: string } }; '7': { inputs: { text: string } } }[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/prompt')) {
+        sent.push(JSON.parse(String(init?.body)).prompt);
+        return jsonRes({ prompt_id: 'n' });
+      }
+      if (url.includes('/history/n')) return jsonRes({ n: { status: { completed: true }, outputs: { '9': { images: [{ filename: 'o.png', subfolder: '', type: 'output' }] } } } });
+      if (url.includes('/view?')) return new Response(png);
+      throw new Error(`unexpected ${url}`);
+    });
+    const col = addCollection({ source: 'prompt', prompt: 'A fox for $$ and $&', negative: 'costs $$ and $& more' });
+    expect(await generateFor({ db, log }, col.id)).toBe(true);
+    expect(sent[0]['6'].inputs.text).toBe('A fox for $$ and $&');
+    expect(sent[0]['7'].inputs.text).toBe('costs $$ and $& more');
+  }, 15000);
 
   it('illustrates each feed item once', async () => {
     const feed = `<rss><channel><item><title>New</title><guid>n</guid><pubDate>Tue, 03 Nov 2026 10:00:00 GMT</pubDate></item><item><title>Old</title><guid>o</guid><pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>`;
@@ -454,6 +482,13 @@ describe('settings API', () => {
     expect((await app.inject({ url: '/api/settings' })).json().aiConfigured).toBe(false);
     await app.inject({ method: 'PUT', url: '/api/settings/ai', payload: { provider: 'gemini', apiKey: 'g' } });
     expect((await app.inject({ url: '/api/settings' })).json().aiConfigured).toBe(true);
+  });
+
+  it('tells every user which service it is, so the form shows that service\'s fields', async () => {
+    await app.inject({ method: 'PUT', url: '/api/settings/ai', payload: { provider: 'comfyui' } });
+    expect((await app.inject({ url: '/api/settings' })).json().aiProvider).toBe('comfyui');
+    await app.inject({ method: 'PUT', url: '/api/settings/ai', payload: { provider: 'gemini', apiKey: 'g' } });
+    expect((await app.inject({ url: '/api/settings' })).json().aiProvider).toBe('gemini');
   });
 
   it('removes the whole configuration', async () => {

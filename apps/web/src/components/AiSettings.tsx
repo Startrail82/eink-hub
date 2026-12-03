@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, XCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, type AiProvider, type AiProviderField, type AiSettings as AiSettingsData, type AiTestResult } from '../lib/api';
 import { useAction } from '../lib/hooks';
-import { useI18n } from '../i18n';
+import { useI18n, type MsgKey } from '../i18n';
 import { Button, Card, Field, inputClass, useConfirm } from './ui';
 import { Select } from './Select';
+import { TagChip } from './AiCollection';
 
 export const useAiSettings = () => useQuery({ queryKey: ['settings', 'ai'], queryFn: () => api.get<AiSettingsData>('/api/settings/ai') });
 
@@ -13,6 +14,18 @@ type Values = { url: string; username: string; model: string; size: string; work
 
 /** "Another model…" in the model list: switches to typing the name. */
 const OTHER = '__other__';
+
+/**
+ * The placeholders of a ComfyUI workflow (see the server's fillWorkflow), with what each one becomes.
+ * Text ones go inside a text value; number ones replace a whole value, written as a string.
+ */
+const WORKFLOW_TAGS: { tag: string; hint: MsgKey; number?: boolean }[] = [
+  { tag: 'prompt', hint: 'ai.wf_tag_prompt' },
+  { tag: 'negative', hint: 'ai.wf_tag_negative' },
+  { tag: 'seed', hint: 'ai.wf_tag_seed', number: true },
+  { tag: 'width', hint: 'ai.wf_tag_width', number: true },
+  { tag: 'height', hint: 'ai.wf_tag_height', number: true },
+];
 
 /** The hub-wide connection to the service that draws the pictures of AI collections. */
 export function AiSettings() {
@@ -51,6 +64,35 @@ export function AiSettings() {
   }, [saved, savedModels.data]);
 
   const set = (k: keyof Values, v: string) => setValues((x) => ({ ...x, [k]: v }));
+
+  const workflowRef = useRef<HTMLTextAreaElement>(null);
+  /** Where the cursor was in the workflow; clicking a placeholder takes the focus away. Null: at the end. */
+  const caret = useRef<{ start: number; end: number } | null>(null);
+  /**
+   * Put a placeholder where the cursor is (or over the selection). A number one needs quotes around
+   * it, so they are added unless the cursor is already between quotes: selecting 12345 in
+   * "seed": 12345 gives "seed": "{{seed}}".
+   */
+  const insertWorkflowTag = (tag: string, number?: boolean) => {
+    const at = caret.current;
+    setValues((x) => {
+      const text = x.workflow;
+      const start = Math.min(at?.start ?? text.length, text.length);
+      const end = Math.min(at?.end ?? start, text.length);
+      const quoted = text[start - 1] === '"' && text[end] === '"';
+      const piece = number && !quoted ? `"{{${tag}}}"` : `{{${tag}}}`;
+      const pos = start + piece.length;
+      caret.current = { start: pos, end: pos };
+      return { ...x, workflow: text.slice(0, start) + piece + text.slice(end) };
+    });
+    requestAnimationFrame(() => {
+      const el = workflowRef.current;
+      const pos = caret.current?.start;
+      if (!el || pos === undefined) return;
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    });
+  };
   const form = () => ({ provider, ...values, ...(key ? { apiKey: key } : {}) });
   const save = useAction(() => api.put('/api/settings/ai', form()), {
     success: t('ai.saved'),
@@ -87,6 +129,27 @@ export function AiSettings() {
   };
 
   const input = (f: AiProviderField) => {
+    if (f.key === 'workflow')
+      return (
+        <>
+          <textarea
+            ref={workflowRef}
+            aria-label={label(f)}
+            className={`${inputClass} h-56 resize-y py-3 font-mono text-xs`}
+            spellCheck={false}
+            placeholder={f.placeholder}
+            value={values.workflow}
+            onChange={(e) => set('workflow', e.target.value)}
+            // Remember where the cursor is, since clicking a placeholder takes the focus away.
+            onSelect={(e) => (caret.current = { start: e.currentTarget.selectionStart, end: e.currentTarget.selectionEnd })}
+          />
+          <ul className="mt-2 space-y-1.5 rounded-2xl bg-surface-2/60 px-4 py-3">
+            {WORKFLOW_TAGS.map((w) => (
+              <TagChip key={w.tag} text={`{{${w.tag}}}`} hint={t(w.hint)} title={t('ai.wf_tag_insert')} onPick={() => insertWorkflowTag(w.tag, w.number)} />
+            ))}
+          </ul>
+        </>
+      );
     if (f.type === 'textarea')
       return (
         <textarea
@@ -135,7 +198,7 @@ export function AiSettings() {
   };
 
   const field = (f: AiProviderField) => (
-    <Field key={f.key} label={label(f)} hint={hintOf(f)} hintFirst group={f.key === 'model' && !!models?.length && !typing}>
+    <Field key={f.key} label={label(f)} hint={hintOf(f)} hintFirst group={f.key === 'workflow' || (f.key === 'model' && !!models?.length && !typing)}>
       {input(f)}
     </Field>
   );
