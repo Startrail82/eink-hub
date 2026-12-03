@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Bluetooth, CircleDot, Copy, Download, Eraser, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bluetooth, CircleDot, Copy, Download, Eraser, Image as ImageIcon, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2 } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { FRAME_COLORS, FRAME_STYLES, KNOWN_DIAGONALS, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
@@ -326,31 +326,44 @@ function HistoryTab({ frame }: { frame: Frame }) {
   if (!history.data) return <Spinner />;
   if (!history.data.length) return <p className="text-sm text-muted">{t('history.empty')}</p>;
   return (
-    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+    <PhotoGrid>
       {history.data.map((h) => (
-        <div key={h.id}>
-          <button
-            type="button"
-            className="group relative block w-full rounded-2xl"
-            aria-label={t('send.send_to', { name: frame.name })}
-            title={t('send.send_to', { name: frame.name })}
-            onClick={() => setResendId(h.imageId)}
-          >
-            <img src={thumbUrl(h.imageId)} alt="" className="aspect-[3/4] w-full rounded-2xl object-cover transition group-hover:brightness-90" loading="lazy" />
-            {/* Says it can be sent again: on hover with a mouse, always on a touch screen. */}
-            <span className="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-ink/80 text-paper transition pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-visible:opacity-100">
-              <Send className="size-3.5" />
-            </span>
-          </button>
-          <p className="mt-1 text-[11px] font-semibold text-ink-2">{relativeTime(h.shownAt)}</p>
-          <p className="text-[11px] text-muted">
-            {h.method}
-            {h.success === false ? ` · ${t('history.failed')}` : ''}
-            {h.battery != null ? ` · ${h.battery}%` : ''}
-          </p>
-        </div>
+        <PhotoTile
+          key={h.id}
+          label={t('send.send_to', { name: frame.name })}
+          onClick={() => setResendId(h.imageId)}
+          thumb={<img src={thumbUrl(h.imageId)} alt="" className={tileThumb} loading="lazy" />}
+          when={relativeTime(h.shownAt)}
+          detail={`${h.method}${h.success === false ? ` · ${t('history.failed')}` : ''}${h.battery != null ? ` · ${h.battery}%` : ''}`}
+        />
       ))}
       <SendDialog imageId={resendId} open={resendId !== null} onClose={() => setResendId(null)} defaultFrameId={frame.id} />
+    </PhotoGrid>
+  );
+}
+
+/** Pictures in a Canvas tab (History, its galleries). Sized by the card, not the window: on a wide screen these tabs sit in a narrow column. */
+function PhotoGrid({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3">{children}</div>;
+}
+
+const tileThumb = 'aspect-[3/4] w-full rounded-2xl object-cover transition group-hover:brightness-90';
+
+/** A picture that can go to the Canvas. Tapping it opens a dialog first: nothing is sent from here. */
+function PhotoTile({ label, onClick, thumb, when, detail }: { label: string; onClick: () => void; thumb: React.ReactNode; when: string; detail: string }) {
+  return (
+    <div className="min-w-0">
+      <button type="button" className="group relative block w-full rounded-2xl" aria-label={label} title={label} onClick={onClick}>
+        {thumb}
+        {/* Says it can be sent: on hover with a mouse, always on a touch screen. */}
+        <span className="absolute right-1.5 bottom-1.5 flex size-7 items-center justify-center rounded-full bg-ink/80 text-paper transition pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-visible:opacity-100">
+          <Send className="size-3.5" />
+        </span>
+      </button>
+      <p className="mt-1 truncate text-[11px] font-semibold text-ink-2">{when}</p>
+      <p className="truncate text-[11px] text-muted" title={detail}>
+        {detail}
+      </p>
     </div>
   );
 }
@@ -362,7 +375,7 @@ function DeviceTab({ frame }: { frame: Frame }) {
   const confirm = useConfirm();
   const galleries = useQuery({
     queryKey: ['device-galleries', frame.id],
-    queryFn: () => api.get<{ name: string; total: number; images: { name: string; time: number }[] }[]>(`/api/frames/${frame.id}/galleries`),
+    queryFn: () => api.get<{ name: string; total: number; images: { name: string; time: number; imageId: number | null }[] }[]>(`/api/frames/${frame.id}/galleries`),
     retry: false,
   });
   const playlists = useQuery({
@@ -378,8 +391,14 @@ function DeviceTab({ frame }: { frame: Frame }) {
     invalidate: [['device-galleries', frame.id]],
   });
 
+  const delImage = useAction(
+    (i: { gallery: string; name: string }) => api.post(`/api/frames/${frame.id}/galleries/${encodeURIComponent(i.gallery)}/delete-image`, { image: i.name }),
+    { success: t('device.image_deleted'), invalidate: [['device-galleries', frame.id]] },
+  );
+
   // The firmware's built-in "default" gallery is rarely useful, so it starts hidden.
   const [showDefault, setShowDefault] = useState(false);
+  const [openImage, setOpenImage] = useState<{ gallery: string; name: string; imageId: number | null } | null>(null);
 
   if (galleries.isError) return <p className="text-sm text-muted">{t('device.unreachable')}</p>;
   if (!galleries.data) return <Spinner />;
@@ -397,7 +416,13 @@ function DeviceTab({ frame }: { frame: Frame }) {
                   {g.name} <span className="text-sm font-normal text-muted">· {tn('common.photos', g.total)}</span>
                 </span>
                 <span className="flex shrink-0 gap-1" onClick={(e) => e.preventDefault()}>
-                  <Button size="sm" icon={<Play className="size-3.5" />} onClick={() => play.mutate({ gallery: g.name })}>
+                  <Button
+                    size="sm"
+                    icon={<Play className="size-3.5" />}
+                    title={t('device.play_on_canvas')}
+                    aria-label={t('device.play_on_canvas')}
+                    onClick={() => play.mutate({ gallery: g.name })}
+                  >
                     {t('device.play')}
                   </Button>
                   <Button
@@ -412,16 +437,21 @@ function DeviceTab({ frame }: { frame: Frame }) {
                   </Button>
                 </span>
               </summary>
-              <ul className="mt-2 divide-y divide-line text-sm">
-                {g.images.map((i) => (
-                  <li key={i.name} className="flex items-center justify-between gap-2 py-1.5">
-                    <span className="truncate">{i.name}</span>
-                    <button className="shrink-0 text-xs font-semibold text-accent" onClick={() => play.mutate({ gallery: g.name, image: i.name })}>
-                      {t('device.show')}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              {/* Tapping a picture previews it here; only the dialog's button changes the Canvas. */}
+              <div className="mt-3">
+                <PhotoGrid>
+                  {g.images.map((i) => (
+                    <PhotoTile
+                      key={i.name}
+                      label={t('device.show')}
+                      onClick={() => setOpenImage({ gallery: g.name, name: i.name, imageId: i.imageId })}
+                      thumb={<GalleryThumb id={i.imageId} className={tileThumb} />}
+                      when={i.time ? relativeTime(i.time * 1000) : ''}
+                      detail={i.name}
+                    />
+                  ))}
+                </PhotoGrid>
+              </div>
             </details>
           ))}
         </div>
@@ -450,6 +480,60 @@ function DeviceTab({ frame }: { frame: Frame }) {
           <p className="text-sm text-muted">{t('device.no_playlists')}</p>
         )}
       </div>
+      {openImage && (
+        <Modal open onClose={() => setOpenImage(null)} title={openImage.name} wide="sm">
+          <GalleryThumb
+            id={openImage.imageId}
+            large
+            // Without a thumbnail a short tile is enough, and keeps the buttons in view on a phone.
+            className={cx(
+              'mx-auto w-full rounded-2xl',
+              openImage.imageId == null ? 'aspect-[2/1]' : /_L\.\w+$/.test(openImage.name) ? 'aspect-[4/3]' : 'aspect-[3/4] max-w-xs',
+            )}
+          />
+          <p className="mt-2 text-center text-xs text-muted">{t('device.in_gallery', { name: openImage.gallery })}</p>
+          <div className="mt-5 flex gap-2">
+            <Button
+              variant="primary"
+              className="flex-1"
+              icon={<Send className="size-4" />}
+              loading={play.isPending}
+              onClick={() => play.mutate({ gallery: openImage.gallery, image: openImage.name }, { onSuccess: () => setOpenImage(null) })}
+            >
+              {t('device.show')}
+            </Button>
+            <Button
+              variant="danger"
+              aria-label={t('device.delete_image')}
+              title={t('device.delete_image')}
+              loading={delImage.isPending}
+              onClick={async () =>
+                (await confirm({ title: t('device.delete_image'), message: t('device.confirm_delete_image', { name: openImage.name }) })) &&
+                delImage.mutate(openImage, { onSuccess: () => setOpenImage(null) })
+              }
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A picture in a Canvas gallery. The Canvas can't send its files back (and is mostly asleep),
+ * so only pictures the server recognises as this hub's own (`imageId`) get a thumbnail; one put
+ * there by another hub or app, or since deleted from the library, shows a plain tile.
+ */
+function GalleryThumb({ id, className, large }: { id: number | null; className?: string; large?: boolean }) {
+  const { t } = useI18n();
+  const [failed, setFailed] = useState(false);
+  if (id != null && !failed) return <img src={thumbUrl(id)} alt="" loading="lazy" className={cx('object-cover', className)} onError={() => setFailed(true)} />;
+  return (
+    <div className={cx('flex flex-col items-center justify-center gap-2 bg-surface px-2 text-center text-muted', className)}>
+      <ImageIcon className={large ? 'size-10' : 'size-6'} />
+      {large && <p className="text-xs">{t('device.no_preview')}</p>}
     </div>
   );
 }

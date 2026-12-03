@@ -428,6 +428,24 @@ export async function renderFor(ctx: Ctx, img: Image, frame: Frame, opts: Displa
   return { hash, file, deviceName, ext, buf };
 }
 
+/**
+ * For files found on a Canvas: the library picture each one is, when this hub made it.
+ * Another hub (or service) may use the same `h{id}_{hash}` naming, so the id alone is not
+ * proof: the file is ours only if a render whose hash starts with that prefix is in our cache
+ * and the picture is still in the library. Anything else maps to null (no thumbnail).
+ */
+export async function ownImageIds(db: DB, names: string[]): Promise<Map<string, number | null>> {
+  const parsed = names.map((n) => ({ n, m: /^h(\d+)_([a-f0-9]{10})_[PL]\.\w+$/.exec(n) }));
+  const out = new Map<string, number | null>(names.map((n) => [n, null]));
+  if (!parsed.some((p) => p.m)) return out;
+  const cached = new Set((await fs.readdir(config.cacheDir).catch(() => [] as string[])).filter((f) => /^[a-f0-9]{40}\./.test(f)).map((f) => f.slice(0, 10)));
+  const ids = [...new Set(parsed.flatMap((p) => (p.m && cached.has(p.m[2]) ? [Number(p.m[1])] : [])))];
+  if (!ids.length) return out;
+  const known = new Set(db.select({ id: schema.images.id }).from(schema.images).where(inArray(schema.images.id, ids)).all().map((r) => r.id));
+  for (const { n, m } of parsed) if (m && cached.has(m[2]) && known.has(Number(m[1]))) out.set(n, Number(m[1]));
+  return out;
+}
+
 /** A cached render by hash, whatever format it was made in. */
 export async function readRender(hash: string): Promise<{ buf: Buffer; ext: string } | null> {
   for (const ext of ['jpg', 'png', 'bmp']) {
