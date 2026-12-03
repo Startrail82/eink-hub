@@ -1,6 +1,7 @@
 # Fork features (deploy branch)
 
 The `deploy` branch of this fork combines the features below on top of the upstream release.
+Since v0.11.0 every feature so far is merged upstream: `deploy` is upstream plus the fork files (this file, `compose.yaml`, `apps/web/src/lib/fork.ts`).
 The version in the bottom left shows `FR<n>`: the highest feature number included.
 
 | FR | Feature | Branch |
@@ -11,8 +12,8 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR4 | Weather as a source, behind a provider interface (merged upstream) | `feat/weather` (branch deleted) |
 | FR5 | Weather bar on weather pictures (dropped: upstream has the weather label on photos) | branch deleted |
 | FR6 | Weather of a later hour (dropped: upstream has the hours-ahead setting) | branch deleted |
-| FR7 | Negative prompt per ComfyUI collection | `feat/ai-negative-prompt` |
-| FR8 | Random choices in prompts | `feat/ai-random-choice` |
+| FR7 | Negative prompt per ComfyUI collection (merged upstream, v0.11.0) | `feat/ai-negative-prompt` (branch deleted) |
+| FR8 | Random choices in prompts (merged upstream, v0.11.0) | `feat/ai-random-choice` (branch deleted) |
 | FR9 | Only pick pictures that suit the Canvas (merged upstream) | `feat/match-orientation` |
 
 When a feature is merged into `deploy`, raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts`.
