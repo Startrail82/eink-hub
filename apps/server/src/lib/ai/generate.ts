@@ -197,7 +197,10 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     const saved = collectionConfig(c);
     validateCollectionConfig(saved);
     // Choose the {pick: …} options first: a tag in an option that was not chosen needs no location or weather.
-    const cfg = { ...saved, prompt: choosePicks(saved.prompt) };
+    // From the template, so an empty option in a feed collection's own prompt does not fall back to the default one.
+    const template = choosePicks(promptTemplate(saved));
+    if (!template.trim()) throw new AiError('The prompt came out empty');
+    const cfg = { ...saved, prompt: template };
     const state = aiState(ctx.db, c.id);
     const frame = framesOf(ctx.db, c.id)[0];
     const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptLocationVars(ctx.db, cfg, frame));

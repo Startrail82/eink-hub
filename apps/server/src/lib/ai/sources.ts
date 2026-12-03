@@ -6,7 +6,8 @@ export type PromptVars = Record<string, string>;
  * Choose one option of every {pick: a | b | c}, at random for every picture. An option can hold {name}
  * tags and other picks (the innermost is chosen first), and an empty option means "nothing"
  * ({pick: | with a cat}). The tag may be written {Pick : a | b} too; whatever still looks like a pick
- * after that (no colon, never closed) is dropped, so it never reaches the generator as typed.
+ * after that is dropped, so it never reaches the generator as typed: one without a colon as a whole,
+ * one never closed from "{pick" up to the next tag or the end of the line.
  */
 export function choosePicks(template: string, random: () => number = Math.random): string {
   const pick = /\{\s*pick\s*:((?:[^{}]|\{\w+\})*)\}/gi;
@@ -19,7 +20,7 @@ export function choosePicks(template: string, random: () => number = Math.random
     if (next === out) break;
     out = next;
   }
-  return out.replace(/\{\s*pick\b[^{}]*\}/gi, '');
+  return out.replace(/\{\s*pick\b[^{}]*\}/gi, '').replace(/\{\s*pick\b[^{}\n]*/gi, '');
 }
 
 /**

@@ -56,7 +56,9 @@ describe('random choices that go wrong', () => {
     expect(fillTemplate('{Pick: a | b} {pick : c | d}', {}, () => 0)).toBe('a c');
   });
   it('drops a pick that cannot be read instead of sending it on', () => {
-    expect(fillTemplate('x {pick a | b} y {pick} z {pick: a | b', {}, () => 0)).toBe('x y z {pick: a | b');
+    expect(fillTemplate('x {pick a | b} y {pick} z {pick: a | b', {}, () => 0)).toBe('x y z');
+    // One never closed goes up to the next tag or the end of the line; what follows stays.
+    expect(fillTemplate('a {pick: b | c {season} d\nnext', { season: 'autumn' }, () => 0)).toBe('a autumn d\nnext');
   });
 });
 
@@ -355,6 +357,16 @@ describe('collections end to end', () => {
     expect(await generateFor({ db, log }, col.id)).toBe(false);
     expect(calls).toBe(0);
     expect(db.select().from(schema.collections).all().find((c) => c.id === col.id)!.syncError).toMatch(/empty/);
+    // A feed collection's own prompt that comes out empty does not fall back to the default cartoon.
+    const feed = addCollection({ source: 'rss', feedUrl: 'http://f/rss', prompt: '{pick: | Watercolour of {title}}' });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      expect(await generateFor({ db, log }, feed.id)).toBe(false);
+    } finally {
+      random.mockRestore();
+    }
+    expect(calls).toBe(0);
+    expect(db.select().from(schema.collections).all().find((c) => c.id === feed.id)!.syncError).toMatch(/empty/);
   });
 
   it('sends the negative prompt of the collection to ComfyUI, as typed', async () => {
