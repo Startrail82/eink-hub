@@ -41,7 +41,7 @@ Under **Advanced options**, for Gemini, OpenAI and other compatible services. Le
 | Username and password | Only when ComfyUI sits behind a login, for example an Authentik proxy. The Hub then signs in with HTTP Basic. With Authentik, use a service account and its app password. Leave empty for a plain ComfyUI. |
 | Workflow | Your workflow in **API format** (see below). |
 
-In ComfyUI, build a workflow you are happy with, then use **Save (API Format)** (enable *Dev mode options* in the settings if the entry is missing) and paste the JSON into the Hub. Then put placeholders where the Hub should fill something in:
+In ComfyUI, build a workflow you are happy with, then use **Save (API Format)** (enable *Dev mode options* in the settings if the entry is missing) and paste the JSON into the Hub. Then put placeholders where the Hub should fill something in. They are listed under the field: click one to add it where the cursor is (a number one gets its quotes when needed, so selecting `12345` in `"seed": 12345` gives `"seed": "{{seed}}"`).
 
 | Placeholder | Replaced by |
 | --- | --- |

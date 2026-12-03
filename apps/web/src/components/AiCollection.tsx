@@ -65,23 +65,30 @@ function TagGroups({ groups, onPick }: { groups: TagGroup[]; onPick: (tag: strin
   );
 }
 
+/** A placeholder to click, with what it becomes next to it; also used for the ComfyUI workflow in Settings. */
+export function TagChip({ text, hint, title, onPick }: { text: string; hint: string; title: string; onPick: () => void }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <button
+        type="button"
+        title={title}
+        className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
+        onClick={onPick}
+      >
+        {text}
+      </button>
+      {hint}
+    </li>
+  );
+}
+
 /** The placeholders of one group with what each one becomes. */
 function TagChips({ tags, onPick }: { tags: string[]; onPick: (tag: string) => void }) {
   const { t } = useI18n();
   return (
     <ul className="mt-2.5 space-y-1.5">
       {tags.map((tag) => (
-        <li key={tag} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          <button
-            type="button"
-            title={t('ai.tag_insert')}
-            className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
-            onClick={() => onPick(`{${tag}}`)}
-          >
-            {`{${tag}}`}
-          </button>
-          {t(TAG_HINT[tag])}
-        </li>
+        <TagChip key={tag} text={`{${tag}}`} hint={t(TAG_HINT[tag])} title={t('ai.tag_insert')} onPick={() => onPick(`{${tag}}`)} />
       ))}
     </ul>
   );
