@@ -41,7 +41,8 @@ const MAX_ROWS = 500;
 export function recordServiceError(db: DB, err: unknown, where: ServiceErrorWhere, now = Date.now()) {
   const service = err instanceof ServiceError ? err.service : where.service;
   if (!service) return;
-  if (err instanceof DeviceError && err.offline && err.service === 'canvas') return;
+  // Asleep or offline is normal for a frame (a SwitchBot one says so through its cloud); an unreachable cloud is not.
+  if (err instanceof DeviceError && err.offline && (err.service === 'canvas' || err.key === 'canvas_offline')) return;
   const error = storeError(err);
   const what = err instanceof ServiceError && err.key ? `${err.key}:${JSON.stringify(err.vars ?? {})}` : error;
   const fingerprint = [service, where.action, where.context ?? '', where.frameId ?? '', where.collectionId ?? '', what].join('|');

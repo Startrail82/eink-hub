@@ -252,11 +252,9 @@ function ConnectionTab({ frame }: { frame: Frame }) {
   );
 
   if (frame.kind === 'switchbot') {
-    const external = settings.data?.cloudUrlEffective ?? '';
     return (
       <div className="space-y-5">
         <p className="text-sm text-muted">{t('connection.switchbot_intro')}</p>
-        {!external.startsWith('https://') && <p className="rounded-2xl bg-accent/10 p-4 text-sm text-ink-2">{t('connection.switchbot_no_url')}</p>}
         <CopyField label={t('connection.device_id')} value={frame.config.deviceId ?? ''} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Token" hint={t('connection.secret_keep')}>

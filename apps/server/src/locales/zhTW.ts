@@ -66,7 +66,7 @@ export const zhTW: Catalogue = {
   unsupported_for_kind: '此類型的相框不支援該操作',
   unknown_kind: '未知的相框類型',
   switchbot_not_configured: '缺少 SwitchBot 的權杖、密鑰或裝置',
-  switchbot_public_url: 'SwitchBot 透過網際網路下載照片：請在設定中指定公開的 https 位址（外部位址，或雲端相框專用位址）',
+  switchbot_album_full: 'SwitchBot 相框的相簿已滿，且無法騰出空間：請在 SwitchBot App 中刪除一些照片',
   trmnl_mac_missing: '缺少 TRMNL 裝置的 MAC 位址',
   service_unreachable: '無法連線到 {service}',
   service_timeout: '{service} 未及時回應',

@@ -11,7 +11,7 @@ What frames call. They don't use the web session: each frame authenticates with 
 | `GET /of/v1/display`, `POST /of/v1/log` | DIY frames | [Open Frame protocol](/diy/protocol) |
 | `GET /api/setup`, `GET /api/display`, `POST /api/log` | TRMNL firmware | [TRMNL](/devices/trmnl) |
 | `GET /eink_pull`, `GET /eink_signal` | BLOOMIN8 in pull mode | [BLOOMIN8](/devices/bloomin8) |
-| `GET /u/img/{token}/{file}` | Picture downloads (pull frames, SwitchBot's cloud) | |
+| `GET /u/img/{token}/{file}` | Picture downloads (pull frames) | |
 
 These are versioned (`/of/v1/`) or follow the device makers' protocols, so firmware you write against them keeps working.
 

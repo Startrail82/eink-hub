@@ -73,8 +73,3 @@ export interface FrameDriver {
   /** Best effort: tell an always-on frame there is something new so it polls now. */
   nudge?(): Promise<void>;
 }
-
-export interface DriverContext {
-  /** Public address of the hub, for clouds that download the image themselves. */
-  publicUrl: string;
-}

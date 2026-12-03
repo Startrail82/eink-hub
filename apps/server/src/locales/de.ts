@@ -66,7 +66,7 @@ export const de: Catalogue = {
   unsupported_for_kind: 'Diese Art von Rahmen unterstützt das nicht',
   unknown_kind: 'Unbekannte Rahmenart',
   switchbot_not_configured: 'Token, Secret oder Gerät von SwitchBot fehlen',
-  switchbot_public_url: 'SwitchBot lädt das Foto über das Internet herunter: Lege in den Einstellungen eine öffentliche https-Adresse fest (extern oder die für Cloud-Rahmen)',
+  switchbot_album_full: 'Das Album des SwitchBot-Rahmens ist voll und es konnte kein Platz geschaffen werden: Lösche Fotos in der SwitchBot-App',
   trmnl_mac_missing: 'Die MAC-Adresse des TRMNL-Geräts fehlt',
   service_unreachable: 'Keine Verbindung zu {service} möglich',
   service_timeout: '{service} hat nicht rechtzeitig geantwortet',
