@@ -147,12 +147,23 @@ for (const file of ['apps/server/src/version.ts', 'apps/web/src/lib/version.ts']
 
 // Inserted by hand below the header, keeping what is already written (the 0.1.0
 // entry was written by hand). Not --prepend: it would repeat the header too.
+// A hand-written "## [Unreleased]" section (upgrade notes, removals…) goes into the new
+// release after the entries generated from commits, and no Unreleased section is left behind.
 const changelogPath = join(ROOT, 'CHANGELOG.md')
-const changelog = readFileSync(changelogPath, 'utf8')
+let changelog = readFileSync(changelogPath, 'utf8')
+const eol = changelog.includes('\r\n') ? '\r\n' : '\n'
+let handWritten = ''
+const unreleased = changelog.indexOf('\n## [Unreleased]')
+if (unreleased !== -1) {
+  const end = changelog.indexOf('\n## [', unreleased + 1)
+  const block = end === -1 ? changelog.slice(unreleased + 1) : changelog.slice(unreleased + 1, end + 1)
+  handWritten = block.replace(/^## \[Unreleased\][^\n]*\n/, '').trim()
+  changelog = changelog.slice(0, unreleased + 1) + changelog.slice(unreleased + 1 + block.length)
+}
 const firstRelease = changelog.indexOf('\n## [')
 if (firstRelease === -1) abort('No "## [x.y.z]" section found in CHANGELOG.md. Has the format changed?')
-const eol = changelog.includes('\r\n') ? '\r\n' : '\n'
-const section = cliff(`--unreleased --tag v${version} --strip header`).replace(/\r?\n/g, eol)
+const generated = cliff(`--unreleased --tag v${version} --strip header`).replace(/\r?\n/g, eol).trimEnd()
+const section = handWritten ? generated + eol + eol + handWritten : generated
 writeFileSync(changelogPath, changelog.slice(0, firstRelease + 1) + section + eol + eol + changelog.slice(firstRelease + 1))
 
 // --- 5. Review before touching history ----------------------------------------

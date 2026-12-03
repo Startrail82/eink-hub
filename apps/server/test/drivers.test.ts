@@ -14,7 +14,7 @@ const { openDb, schema, setSetting } = await import('../src/db/index.js');
 const { buildApp } = await import('../src/app.js');
 const { saveLocalUpload } = await import('../src/lib/images.js');
 const { ditherToPalette, encodeBmp, PALETTES } = await import('../src/imaging/dither.js');
-const { signHeaders } = await import('../src/device/drivers/switchbot.js');
+const { signHeaders, SwitchBotDriver } = await import('../src/device/drivers/switchbot.js');
 const { TRMNL_PATHS, batteryPercent } = await import('../src/upstream/trmnl.js');
 
 ensureDirs();
@@ -281,6 +281,20 @@ describe('SwitchBot', () => {
     const before = db.select().from(schema.serviceErrors).all().length;
     expect((await app.inject({ method: 'POST', url: `/api/frames/${f.id}/refresh` })).json().online).toBe(false);
     expect(db.select().from(schema.serviceErrors).all().length).toBe(before);
+  });
+
+  it('logs what SwitchBot answers to an upload, for hardware reports', async () => {
+    let full = 1;
+    fakeCloud((command) =>
+      command === 'uploadImage' && full-- > 0 ? { statusCode: 402 } : { statusCode: 100, body: command === 'deleteImage' ? { deletedImageIndex: 3, remainingCount: 9 } : { ok: 1 } },
+    );
+    const lines: { obj: Record<string, unknown>; msg: string }[] = [];
+    const driver = new SwitchBotDriver({ id: 7, config: { token: 't', secret: 's', deviceId: 'X' } }, { info: (obj, msg) => lines.push({ obj, msg }) });
+    const buf = Buffer.from([0xff, 0xd8, 1, 2, 3]);
+    await driver.show({ buf, hash: 'h', file: 'h.jpg', deviceName: 'h_L.jpg', ext: 'jpg' });
+    expect(lines.map((l) => l.msg)).toEqual([expect.stringMatching(/deleteImage/), expect.stringMatching(/uploadImage/)]);
+    expect(lines[0].obj).toMatchObject({ frame: 7, answer: { deletedImageIndex: 3, remainingCount: 9 } });
+    expect(lines[1].obj).toMatchObject({ frame: 7, bytes: 5, base64Bytes: 8, answer: { ok: 1 } });
   });
 
   it('finds Art Frame 2 frames too', async () => {

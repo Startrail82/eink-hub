@@ -56,6 +56,11 @@ export type BufferLayout = 'portrait' | 'as-hung';
 /** Actions a driver may implement; anything else is handled by the hub. */
 export type DeviceAction = 'next' | 'sleep' | 'reboot' | 'identify';
 
+/** Where a driver writes what is worth reading in Settings → Server logs (the hub's logger). */
+export interface DriverLog {
+  info(obj: Record<string, unknown>, msg: string): void;
+}
+
 export interface FrameDriver {
   readonly kind: FrameKind;
   readonly capabilities: Capabilities;

@@ -119,7 +119,7 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
 /** Put a picture on screen now (frame must be awake, or behind a cloud that queues it). */
 export async function pushImage(ctx: Ctx, frame: Frame, img: Image, opts: DisplayOptions) {
   const rendered = await renderFor(ctx, img, frame, opts);
-  const driver = driverFor(ctx.db, frame);
+  const driver = driverFor(ctx.db, frame, ctx.log);
   await driver.show!(rendered);
   // A cloud only says it took the order; pollStatus confirms once the frame shows it.
   const success = driver.wakeModel === 'cloud' ? null : true;
@@ -172,7 +172,7 @@ export async function renderWelcomeFor(db: DB, frame: Frame, hubUrl: string): Pr
 /** Upload + show the welcome picture (frame must be awake). */
 export async function pushWelcome(ctx: Ctx, frame: Frame, hubUrl: string) {
   const r = await renderWelcomeFor(ctx.db, frame, hubUrl);
-  await driverFor(ctx.db, frame).show!(r);
+  await driverFor(ctx.db, frame, ctx.log).show!(r);
   markOnline(ctx.db, frame.id, true, { welcomeShown: true, currentImageId: null, currentRender: r.hash });
   ctx.log.info({ frame: frame.id }, `welcome picture shown on ${frame.name}`);
 }

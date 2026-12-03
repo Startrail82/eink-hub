@@ -3,7 +3,7 @@ import type { Frame, FrameConfig } from '../../db/schema.js';
 import { HttpError } from '../../lib/context.js';
 import type { Rendered } from '../../lib/images.js';
 import { DeviceError } from '../client.js';
-import { JPEG, type DeviceAction, type FrameDriver } from './types.js';
+import { JPEG, type DeviceAction, type DriverLog, type FrameDriver } from './types.js';
 import { badAnswer, httpFailure, networkFailure } from '../../lib/errors.js';
 
 /**
@@ -131,7 +131,10 @@ export class SwitchBotDriver implements FrameDriver {
   private api: SwitchBotApi;
   private deviceId: string;
 
-  constructor(frame: Pick<Frame, 'config'>) {
+  constructor(
+    private frame: Pick<Frame, 'config'> & Partial<Pick<Frame, 'id'>>,
+    private log?: DriverLog,
+  ) {
     const c: FrameConfig = frame.config ?? {};
     if (!c.token || !c.secret || !c.deviceId) throw new HttpError(400, 'switchbot_not_configured');
     this.api = new SwitchBotApi(c.token, c.secret);
@@ -148,14 +151,22 @@ export class SwitchBotDriver implements FrameDriver {
     } satisfies Partial<Frame>;
   }
 
-  /** Uploads the JPEG itself (base64). A full album loses its oldest picture, then one retry. */
+  /**
+   * Uploads the JPEG itself (base64). A full album loses its oldest picture, then one retry.
+   * SwitchBot's answers are logged: its size and album limits are only known from real frames.
+   */
   async show(r: Rendered) {
-    const upload = () => this.api.command(this.deviceId, 'uploadImage', { imageBase64: r.buf.toString('base64') }, UPLOAD_TIMEOUT);
+    const imageBase64 = r.buf.toString('base64');
+    const upload = async () => {
+      const answer = await this.api.command(this.deviceId, 'uploadImage', { imageBase64 }, UPLOAD_TIMEOUT);
+      this.log?.info({ frame: this.frame.id, bytes: r.buf.length, base64Bytes: imageBase64.length, answer }, 'SwitchBot accepted the picture (uploadImage)');
+    };
     try {
       await upload();
     } catch (err) {
       if (!(err instanceof DeviceError) || err.status !== ALBUM_FULL) throw err;
-      await this.api.command(this.deviceId, 'deleteImage', 'oldest');
+      const deleted = await this.api.command(this.deviceId, 'deleteImage', 'oldest');
+      this.log?.info({ frame: this.frame.id, answer: deleted }, 'SwitchBot album full: deleted the oldest picture (deleteImage)');
       try {
         await upload();
       } catch (again) {
