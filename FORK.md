@@ -26,7 +26,7 @@ Goal: smooth flow with as little manual work as possible for the owner. Claude d
 
 For every fix or feature:
 
-1. Make it in its own branch, based on the latest upstream release tag (`git fetch upstream --tags`), one feature per branch.
+1. Make it in its own branch with a clear, descriptive name (`fix/canvas-resolution-from-size`, `feat/weather-bar`): the Conventional Commit type, a slash, and what it does in a few words. Never a random or generated name or code. Base it on the latest upstream release tag (`git fetch upstream --tags`), one feature per branch.
 2. Check it: `npm test`, `npm run build`, and `node scripts/check-commits.mjs <base>..HEAD`. Every commit in the branch is a Conventional Commit (`fix(scope): ...`), because the upstream `commit-messages` check rejects anything else.
 3. Push the branch to the fork and open the PR for the maintainer (head `Startrail82:<branch>`, base `yayitazale:main`), filled in from the upstream PR template. If the branch no longer merges cleanly into upstream `main`, merge `upstream/main` into it.
 4. Merge the same branch into `deploy` right away, so the owner's own server always runs the latest upstream release plus all own work. When upstream publishes a new release, merge it into `deploy` as well. Raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts` and add a row to the table above.
