@@ -26,7 +26,7 @@ The hub detects that address by itself and uses it as its [external URL](/guide/
 Frames keep talking to the hub over your LAN through `LOCAL_URL`. Tailscale is only for you.
 
 ::: warning Funnel publishes the whole hub
-Unraid's **Funnel** option makes the whole hub public on the internet, admin page included. You only need something public for [SwitchBot](/devices/switchbot) frames, and then only the pictures (`/u/img/`). Keep **Serve** here and expose just the pictures as explained in [Hub addresses](/guide/addresses#_3-expose-it-to-the-internet-only-for-switchbot).
+Unraid's **Funnel** option makes the whole hub public on the internet, admin page included. No frame needs that, SwitchBot included: keep **Serve**. See [Hub addresses](/guide/addresses#local-remote-or-exposed).
 :::
 
 ## Network

@@ -14,7 +14,7 @@ const { openDb, schema, setSetting } = await import('../src/db/index.js');
 const { buildApp } = await import('../src/app.js');
 const { saveLocalUpload } = await import('../src/lib/images.js');
 const { ditherToPalette, encodeBmp, PALETTES } = await import('../src/imaging/dither.js');
-const { signHeaders } = await import('../src/device/drivers/switchbot.js');
+const { signHeaders, SwitchBotDriver } = await import('../src/device/drivers/switchbot.js');
 const { TRMNL_PATHS, batteryPercent } = await import('../src/upstream/trmnl.js');
 
 ensureDirs();
@@ -189,10 +189,8 @@ describe('SwitchBot', () => {
     expect(h).toMatchObject({ Authorization: 'tok', t: '1700000000000', nonce: 'n-1' });
   });
 
-  it('needs a public https URL, then uploads through the cloud', async () => {
+  it('adds a frame without sending its secrets back', async () => {
     const payload = { kind: 'switchbot', token: 'tok', secret: 'sec', deviceId: 'ART1', size: '13.3' };
-    expect((await app.inject({ method: 'POST', url: '/api/frames', payload })).statusCode).toBe(400);
-    setSetting(db, 'externalUrl', 'https://hub.example.com');
 
     const calls: { url: string; body?: string }[] = [];
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
@@ -208,13 +206,100 @@ describe('SwitchBot', () => {
     const res = await app.inject({ method: 'POST', url: `/api/frames/${f.id}/display`, payload: { imageId } });
     expect(res.json()).toEqual({ method: 'push' });
     const upload = calls.find((c) => c.url.endsWith('/devices/ART1/commands'))!;
-    const body = JSON.parse(upload.body!);
-    expect(body).toMatchObject({ commandType: 'command', command: 'uploadImage' });
-    expect(body.parameter.imageUrl).toMatch(/^https:\/\/hub\.example\.com\/u\/img\/.+_L\.jpg$/);
+    expect(JSON.parse(upload.body!)).toMatchObject({ commandType: 'command', command: 'uploadImage' });
     const hist = (await app.inject({ url: `/api/frames/${f.id}/history` })).json();
     expect(hist[0].success).toBeNull();
 
     const stored = db.select().from(schema.frames).all().find((x) => x.id === f.id)!;
     expect(stored.config.secret).toBe('sec');
+  });
+
+  /** A fake SwitchBot cloud: `reply(command)` answers each command; status reads come from `status`. */
+  function fakeCloud(reply: (command: string) => { statusCode: number; body?: unknown } = () => ({ statusCode: 100, body: {} })) {
+    const cloud = { status: { battery: 80, imageUrl: 'https://sb.example/old.jpg', onlineStatus: 'online' } as Record<string, unknown>, commands: [] as { command: string; parameter: unknown }[] };
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      if (url.endsWith('/devices')) {
+        const deviceList = ['AI Art Frame', 'AI Art Frame 2', 'Bot'].map((deviceType, i) => ({ deviceId: `D${i}`, deviceName: `n${i}`, deviceType }));
+        return new Response(JSON.stringify({ statusCode: 100, body: { deviceList } }));
+      }
+      if (url.endsWith('/status')) return new Response(JSON.stringify({ statusCode: 100, body: cloud.status }));
+      const body = JSON.parse(init.body as string);
+      cloud.commands.push({ command: body.command, parameter: body.parameter });
+      return new Response(JSON.stringify(reply(body.command)));
+    });
+    return cloud;
+  }
+  let nextDevice = 0;
+  const addSwitchBot = async () =>
+    (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'switchbot', token: 'tok', secret: 'sec', deviceId: `SB${++nextDevice}`, size: '7.3' } })).json();
+  const lastHistory = async (id: number) => (await app.inject({ url: `/api/frames/${id}/history` })).json()[0];
+
+  it('uploads the JPEG as base64, with no public address', async () => {
+    setSetting(db, 'externalUrl', '');
+    const cloud = fakeCloud();
+    const f = await addSwitchBot();
+    expect(f.kind).toBe('switchbot');
+    expect((await app.inject({ method: 'POST', url: `/api/frames/${f.id}/display`, payload: { imageId } })).json()).toEqual({ method: 'push' });
+    const upload = cloud.commands.find((c) => c.command === 'uploadImage')!.parameter as Record<string, string>;
+    expect(upload.imageUrl).toBeUndefined();
+    const jpeg = Buffer.from(upload.imageBase64, 'base64');
+    expect(jpeg.subarray(0, 2).toString('hex')).toBe('ffd8');
+    expect(await sharp(jpeg).metadata()).toMatchObject({ width: 800, height: 480 });
+  });
+
+  it('makes room in a full album by deleting the oldest picture, once', async () => {
+    let full = 1;
+    const cloud = fakeCloud((command) => (command === 'uploadImage' && full-- > 0 ? { statusCode: 402 } : { statusCode: 100, body: {} }));
+    const f = await addSwitchBot();
+    expect((await app.inject({ method: 'POST', url: `/api/frames/${f.id}/display`, payload: { imageId } })).statusCode).toBe(200);
+    expect(cloud.commands.map((c) => c.command)).toEqual(['uploadImage', 'deleteImage', 'uploadImage']);
+    expect(cloud.commands[1].parameter).toBe('oldest');
+
+    full = 2;
+    cloud.commands.length = 0;
+    const res = await app.inject({ method: 'POST', url: `/api/frames/${f.id}/display`, payload: { imageId }, headers: { 'accept-language': 'en' } });
+    expect(res.statusCode).toBe(502);
+    expect(res.json().error).toMatch(/album is full/);
+    expect(cloud.commands.map((c) => c.command)).toEqual(['uploadImage', 'deleteImage', 'uploadImage']);
+  });
+
+  it('confirms a send once the picture on the frame changes', async () => {
+    const cloud = fakeCloud();
+    const f = await addSwitchBot();
+    await app.inject({ method: 'POST', url: `/api/frames/${f.id}/display`, payload: { imageId } });
+    await app.inject({ method: 'POST', url: `/api/frames/${f.id}/refresh` });
+    expect((await lastHistory(f.id)).success).toBeNull();
+    cloud.status = { ...cloud.status, imageUrl: 'https://sb.example/new.jpg' };
+    await app.inject({ method: 'POST', url: `/api/frames/${f.id}/refresh` });
+    expect((await lastHistory(f.id)).success).toBe(true);
+  });
+
+  it('shows an offline frame as offline, not as a service failure', async () => {
+    const cloud = fakeCloud();
+    const f = await addSwitchBot();
+    cloud.status = { ...cloud.status, onlineStatus: 'offline' };
+    const before = db.select().from(schema.serviceErrors).all().length;
+    expect((await app.inject({ method: 'POST', url: `/api/frames/${f.id}/refresh` })).json().online).toBe(false);
+    expect(db.select().from(schema.serviceErrors).all().length).toBe(before);
+  });
+
+  it('logs what SwitchBot answers to an upload, for hardware reports', async () => {
+    let full = 1;
+    fakeCloud((command) =>
+      command === 'uploadImage' && full-- > 0 ? { statusCode: 402 } : { statusCode: 100, body: command === 'deleteImage' ? { deletedImageIndex: 3, remainingCount: 9 } : { ok: 1 } },
+    );
+    const lines: { obj: Record<string, unknown>; msg: string }[] = [];
+    const driver = new SwitchBotDriver({ id: 7, config: { token: 't', secret: 's', deviceId: 'X' } }, { info: (obj, msg) => lines.push({ obj, msg }) });
+    const buf = Buffer.from([0xff, 0xd8, 1, 2, 3]);
+    await driver.show({ buf, hash: 'h', file: 'h.jpg', deviceName: 'h_L.jpg', ext: 'jpg' });
+    expect(lines.map((l) => l.msg)).toEqual([expect.stringMatching(/deleteImage/), expect.stringMatching(/uploadImage/)]);
+    expect(lines[0].obj).toMatchObject({ frame: 7, answer: { deletedImageIndex: 3, remainingCount: 9 } });
+    expect(lines[1].obj).toMatchObject({ frame: 7, bytes: 5, base64Bytes: 8, answer: { ok: 1 } });
+  });
+
+  it('finds Art Frame 2 frames too', async () => {
+    fakeCloud();
+    const found = (await app.inject({ method: 'POST', url: '/api/switchbot/devices', payload: { token: 'tok', secret: 'sec' } })).json();
+    expect(found.map((d: { deviceType: string }) => d.deviceType)).toEqual(['AI Art Frame', 'AI Art Frame 2']);
   });
 });

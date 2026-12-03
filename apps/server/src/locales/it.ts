@@ -66,7 +66,7 @@ export const it: Catalogue = {
   unsupported_for_kind: 'Questo tipo di cornice non supporta questa azione',
   unknown_kind: 'Tipo di cornice sconosciuto',
   switchbot_not_configured: 'Mancano il token, il secret o il dispositivo SwitchBot',
-  switchbot_public_url: 'SwitchBot scarica la foto da Internet: imposta nelle Impostazioni un indirizzo pubblico https (esterno o quello per le cornici cloud)',
+  switchbot_album_full: 'L’album della cornice SwitchBot è pieno e non è stato possibile liberare spazio: elimina qualche foto dall’app SwitchBot',
   trmnl_mac_missing: 'Manca l’indirizzo MAC del dispositivo TRMNL',
   service_unreachable: 'Impossibile connettersi a {service}',
   service_timeout: '{service} non ha risposto in tempo',

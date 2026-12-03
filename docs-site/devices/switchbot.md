@@ -4,32 +4,20 @@
 This integration follows the published protocol and is covered by automated tests, but hasn't been tried on a real device yet. Reports are welcome in the [issues](https://github.com/yayitazale/eink-hub/issues).
 :::
 
-The [SwitchBot AI Art Frame](https://www.switch-bot.com/products/switchbot-ai-art-frame) (7.3″, 13.3″ and 31.5″, E Ink Spectra 6) has no local API. The hub uses SwitchBot's official cloud API ([OpenAPI v1.1](https://github.com/OpenWonderLabs/SwitchBotAPI)), the same one Home Assistant's SwitchBot Cloud integration uses.
+The [SwitchBot AI Art Frame](https://www.switch-bot.com/products/switchbot-ai-art-frame) (7.3″, 13.3″ and 31.5″, E Ink Spectra 6) and the **AI Art Frame 2** work through SwitchBot's official cloud API ([OpenAPI v1.1](https://github.com/OpenWonderLabs/SwitchBotAPI/blob/main/devices/others/ai-art-frame-2.md)), the same one Home Assistant's SwitchBot Cloud integration uses. SwitchBot doesn't publish a LAN API for these frames, so the hub can't talk to them directly.
 
 ## How it works
 
 ```
-hub ──uploadImage(imageUrl)──▶ SwitchBot cloud ──(next check-in)──▶ frame
- ▲                                   │
- └────────── GET imageUrl ───────────┘   (over the internet)
+hub ──uploadImage (JPEG as base64)──▶ SwitchBot cloud ──(next check-in)──▶ frame
 ```
 
 1. The hub renders the photo at the panel's size (JPEG).
-2. It sends the `uploadImage` command with the picture's URL to SwitchBot's cloud.
-3. **SwitchBot's cloud downloads the picture from that URL**, then passes it to the frame the next time the frame checks in.
-4. Every 30 minutes the hub reads the frame's status (battery, current picture) and marks the delivery as confirmed when the frame shows it.
+2. It uploads the picture itself to SwitchBot's cloud with the `uploadImage` command. Nothing on the hub has to be reachable from the internet.
+3. The cloud keeps it and passes it to the frame the next time the frame checks in.
+4. Every 30 minutes the hub reads the frame's status (battery, online, current picture). When the picture the frame shows changes after a send, the delivery is marked as confirmed.
 
 The hub can't wake the frame or make it check in sooner. Each call counts against your account's limit of 10,000 a day, which is far more than the hub uses.
-
-## Public address
-
-Because SwitchBot's servers download the photo, the hub needs an **https address reachable from the internet**. Only `/u/img/` has to be exposed: the UI can stay private. Set it in **Settings** as the **public address for cloud frames** (or use the external URL if that's already public). Some options, explained in [Hub addresses](/guide/addresses#_3-expose-it-to-the-internet-only-for-switchbot):
-
-- [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) on port 8443 for `/u/img` only, no open ports on your router.
-- A reverse proxy (Caddy, Nginx Proxy Manager, Traefik…) with a certificate, forwarding only `/u/img/`.
-- A Cloudflare Tunnel with the same path rule.
-
-Picture URLs carry a long random per-frame token, so nobody can list or guess your photos.
 
 ## Adding it
 
@@ -39,8 +27,15 @@ Picture URLs carry a long random per-frame token, so nobody can list or guess yo
 
 The token and secret are stored on the hub only and never sent back to the browser. You can replace them under **Connection**.
 
+Set the frame to show a **single picture** (not a slideshow) in the SwitchBot app. In slideshow mode the frame also rotates through its album on its own, mixing in pictures the hub didn't choose.
+
+## Full album
+
+Every picture the hub sends is added to the frame's album. When SwitchBot answers that the album is full, the hub deletes the **oldest** picture (never the one on screen) and tries again. If there is still no room, the send fails with a message in **Settings → Server logs**; delete some pictures in the SwitchBot app.
+
 ## Limitations
 
 - No local control. Without internet the frame keeps its last picture.
 - Only **Next** is available as an action; no sleep, reboot or on-device galleries.
-- SwitchBot doesn't document the accepted image formats or sizes. The hub sends JPEGs at the panel's native size, which works.
+- SwitchBot doesn't document the accepted image formats, sizes or how many pictures fit in the album. The hub sends JPEGs at the panel's native size.
+- If someone changes the picture on the frame itself before the hub's picture arrives, the hub may mark the send as confirmed too early.

@@ -290,10 +290,6 @@ export interface Settings {
   /** What is actually used: externalUrl, else the address Tailscale Serve publishes the hub at. */
   externalUrlEffective: string;
   externalUrlSource: 'settings' | 'env' | 'tailscale' | 'none';
-  /** Public https address cloud frames (SwitchBot) download pictures from; empty = externalUrl. */
-  cloudUrl: string;
-  /** What is actually used: cloudUrl, else externalUrl. */
-  cloudUrlEffective: string;
   language: 'es' | 'eu' | 'en' | null;
   /** Where the hub is; null until one is picked. */
   location: Place | null;

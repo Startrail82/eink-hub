@@ -6,8 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/): server and
 web share a single number (see `VERSION` at the repository root).
 
-Generated automatically from commit messages. The 0.1.0 entry is the only
-one written by hand: it summarises everything before the first release.
+Generated automatically from commit messages. The 0.1.0 entry is written by
+hand: it summarises everything before the first release. Notes under
+Unreleased are also written by hand and move into the next release.
+
+## [Unreleased]
+
+### Changed
+
+- **switchbot**: The hub uploads pictures to SwitchBot's cloud itself (base64), so SwitchBot frames no longer need a public https address. Also supports the AI Art Frame 2, makes room in a full album by deleting the oldest picture, and logs SwitchBot's answers in Server logs ([#47](https://github.com/yayitazale/eink-hub/pull/47))
+
+### Removed
+
+- The "public address for cloud frames" setting and `CLOUD_URL`. If you only exposed `/u/img/` to the internet for SwitchBot (Tailscale Funnel, reverse proxy, Cloudflare Tunnel), you can turn that off ([#47](https://github.com/yayitazale/eink-hub/pull/47))
 
 ## [0.11.0] - 2026-12-03
 

@@ -69,7 +69,7 @@ export const pl: Catalogue = {
   unsupported_for_kind: 'Ten rodzaj ramki nie obsługuje tej akcji',
   unknown_kind: 'Nieznany rodzaj ramki',
   switchbot_not_configured: 'Brakuje tokena, secretu lub urządzenia SwitchBot',
-  switchbot_public_url: 'SwitchBot pobiera zdjęcie przez internet: ustaw w Ustawieniach publiczny adres https (zewnętrzny lub dla ramek w chmurze)',
+  switchbot_album_full: 'Album ramki SwitchBot jest pełny i nie udało się zwolnić miejsca: usuń kilka zdjęć w aplikacji SwitchBot',
   trmnl_mac_missing: 'Brakuje adresu MAC urządzenia TRMNL',
   service_unreachable: 'Nie można połączyć się z {service}',
   service_timeout: '{service} nie odpowiedział na czas',

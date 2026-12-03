@@ -66,7 +66,7 @@ export const gl: Catalogue = {
   unsupported_for_kind: 'Este tipo de marco non admite esta acción',
   unknown_kind: 'Tipo de marco descoñecido',
   switchbot_not_configured: 'Faltan o token, o segredo ou o dispositivo de SwitchBot',
-  switchbot_public_url: 'SwitchBot descarga a foto desde Internet: configura en Axustes un enderezo público con https (externo ou para marcos na nube)',
+  switchbot_album_full: 'O álbum do marco SwitchBot está cheo e non se puido liberar espazo: borra algunha foto desde a app de SwitchBot',
   trmnl_mac_missing: 'Falta o enderezo MAC do dispositivo TRMNL',
   service_unreachable: 'Non se puido conectar con {service}',
   service_timeout: '{service} non respondeu a tempo',
