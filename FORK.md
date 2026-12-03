@@ -15,7 +15,7 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR7 | Negative prompt per ComfyUI collection (merged upstream, v0.11.0) | `feat/ai-negative-prompt` (branch deleted) |
 | FR8 | Random choices in prompts (merged upstream, v0.11.0) | `feat/ai-random-choice` (branch deleted) |
 | FR9 | Only pick pictures that suit the Canvas (merged upstream) | `feat/match-orientation` |
-| FR10 | Canvas resolution follows the chosen or detected panel size (28.5" no longer stays 1200x1600) | `fix/canvas-resolution-from-size` |
+| FR10 | Canvas resolution follows the chosen or detected panel size (merged upstream; the maintainer's own implementation in PR #50 replaced the fork version) | `fix/canvas-resolution-from-size` (branch deleted) |
 
 When a feature is merged into `deploy`, raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts`.
 Changes are always made in the feature branch first and then merged into `deploy`, never directly in `deploy`.

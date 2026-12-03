@@ -53,8 +53,11 @@ describe('dithering and encoders', () => {
 describe('Open Frame protocol', () => {
   let token: string;
   let frameId: number;
+  // Every poll says its resolution (required): 800×480, as hung.
   const poll = (q = '') =>
-    app.inject({ url: `/of/v1/display${q}`, headers: { authorization: `Bearer ${token}`, host: 'hub.local:8080' } }).then((r) => r.json());
+    app
+      .inject({ url: `/of/v1/display?w=800&h=480${q.replace(/^\?/, '&')}`, headers: { authorization: `Bearer ${token}`, host: 'hub.local:8080' } })
+      .then((r) => r.json());
 
   it('adds a DIY frame with a token', async () => {
     const res = await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'openframe', name: 'ESP32', width: 800, height: 480 } });
@@ -72,8 +75,16 @@ describe('Open Frame protocol', () => {
     expect(res.statusCode).toBe(401);
   });
 
+  it('refuses a poll that does not say its resolution', async () => {
+    for (const q of ['', '?w=800', '?w=0&h=480', '?w=800&h=5000', '?w=abc&h=480']) {
+      const res = await app.inject({ url: `/of/v1/display${q}`, headers: { authorization: `Bearer ${token}` } });
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toEqual({ error: 'resolution_required' });
+    }
+  });
+
   it('sends the welcome picture first, in the format the frame asks for', async () => {
-    const body = await poll('?w=800&h=480&format=png&palette=spectra6&battery=88&fw=1.0');
+    const body = await poll('?format=png&palette=spectra6&battery=88&fw=1.0');
     expect(body).toMatchObject({ action: 'show', format: 'png', palette: 'spectra6', width: 800, height: 480 });
     expect(body.image_url).toMatch(/^http:\/\/hub\.local:8080\/u\/img\/.+_L\.png$/);
     const img = await app.inject({ url: new URL(body.image_url).pathname });
