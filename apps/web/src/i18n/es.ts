@@ -635,7 +635,13 @@ export const es = {
   'ai.size_hint': 'Opcional, por ejemplo 1024x1536. Vacío elige un tamaño que encaje con el Canvas. Escribe none para servicios que no aceptan tamaño.',
   'ai.advanced': 'Opciones avanzadas',
   'ai.workflow': 'Flujo de trabajo (formato API)',
-  'ai.workflow_hint': 'Expórtalo en ComfyUI con «Save (API Format)». Pon {{prompt}} donde va el texto. {{seed}}, {{width}} y {{height}} también se rellenan.',
+  'ai.workflow_hint': 'Expórtalo en ComfyUI con «Save (API Format)». Pon {{prompt}} donde va el texto. {{negative}} es el prompt negativo. {{seed}}, {{width}} y {{height}} también se rellenan.',
+  'ai.wf_tag_insert': 'Añadir al workflow',
+  'ai.wf_tag_prompt': 'el prompt de la colección, dentro de un texto',
+  'ai.wf_tag_negative': 'el prompt negativo de la colección, dentro de un texto; vacío si no tiene',
+  'ai.wf_tag_seed': 'un número aleatorio para cada imagen',
+  'ai.wf_tag_width': 'el ancho de la imagen, en píxeles',
+  'ai.wf_tag_height': 'el alto de la imagen, en píxeles',
   'ai.test': 'Probar conexión',
   'ai.connected': 'Conectado a {server}',
   'ai.connected_models': 'Conectado a {server}. {count} modelos de imagen disponibles.',
@@ -684,6 +690,8 @@ export const es = {
   'ai.panel_hint': 'Las imágenes se generan para este tipo de pantalla y esta orientación.',
   'ai.mismatch': 'Esta colección crea imágenes para {made}, pero este Canvas es {frame}. Las imágenes se recortarán o escalarán.',
   'ai.pick_hint': 'Elige una opción al azar en cada imagen, por ejemplo {pick: montañas | costa | bosque}.',
+  'ai.negative': 'Prompt negativo',
+  'ai.negative_hint': 'Qué no debe aparecer en la imagen. Pon {{negative}} en el workflow donde va este texto. Vacío no añade nada.',
 };
 
 export type Messages = Record<keyof typeof es, string>;

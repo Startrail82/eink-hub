@@ -41,13 +41,14 @@ Under **Advanced options**, for Gemini, OpenAI and other compatible services. Le
 | Username and password | Only when ComfyUI sits behind a login, for example an Authentik proxy. The Hub then signs in with HTTP Basic. With Authentik, use a service account and its app password. Leave empty for a plain ComfyUI. |
 | Workflow | Your workflow in **API format** (see below). |
 
-In ComfyUI, build a workflow you are happy with, then use **Save (API Format)** (enable *Dev mode options* in the settings if the entry is missing) and paste the JSON into the Hub. Then put placeholders where the Hub should fill something in:
+In ComfyUI, build a workflow you are happy with, then use **Save (API Format)** (enable *Dev mode options* in the settings if the entry is missing) and paste the JSON into the Hub. Then put placeholders where the Hub should fill something in. They are listed under the field: click one to add it where the cursor is (a number one gets its quotes when needed, so selecting `12345` in `"seed": 12345` gives `"seed": "{{seed}}"`).
 
 | Placeholder | Replaced by |
 | --- | --- |
 | `{{prompt}}` | The prompt, inside any text value, for example the `text` of a `CLIPTextEncode` node. Required. |
+| `{{negative}}` | The collection's *Negative prompt* (what the picture should not look like), inside any text value, for example the `text` of the second `CLIPTextEncode` node. Optional: without it, collections have no negative prompt. Empty when the collection has none. |
 | `"{{seed}}"` | A random number. Write it as a string; the Hub turns it into a number. |
-| `"{{width}}"`, `"{{height}}"` | The size for the Canvas, as numbers. |
+| `"{{width}}"`, `"{{height}}"` | The size for the Canvas, as numbers (the longest side is at most 1216 pixels). |
 
 **Test connection** checks the address (and your key) without generating a picture.
 

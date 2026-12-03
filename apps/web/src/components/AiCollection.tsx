@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { api, type AiCollectionConfig, type AiSource, type Collection } from '../lib/api';
-import { useAction, useFrames } from '../lib/hooks';
+import { useAction, useFrames, useSettings } from '../lib/hooks';
 import { DEFAULT_PANEL, panelKey, panelOptions } from '../lib/panels';
 import { useI18n, type MsgKey } from '../i18n';
 import { Button, Field, Modal, Segmented, cx, inputClass } from './ui';
 import { Select } from './Select';
-import { useAiSettings } from './AiSettings';
 
 const DEFAULT_KEEP = 20;
 
@@ -71,23 +70,30 @@ function TagGroups({ groups, onPick }: { groups: TagGroup[]; onPick: (tag: strin
   );
 }
 
+/** A placeholder to click, with what it becomes next to it; also used for the ComfyUI workflow in Settings. */
+export function TagChip({ text, hint, title, onPick }: { text: string; hint: string; title: string; onPick: () => void }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      <button
+        type="button"
+        title={title}
+        className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
+        onClick={onPick}
+      >
+        {text}
+      </button>
+      {hint}
+    </li>
+  );
+}
+
 /** The placeholders of one group with what each one becomes. */
 function TagChips({ tags, onPick }: { tags: string[]; onPick: (tag: string) => void }) {
   const { t } = useI18n();
   return (
     <ul className="mt-2.5 space-y-1.5">
       {tags.map((tag) => (
-        <li key={tag} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          <button
-            type="button"
-            title={t('ai.tag_insert')}
-            className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 font-mono text-xs text-ink-2 transition hover:bg-accent/10 hover:text-accent"
-            onClick={() => onPick(tag === 'pick' ? '{pick: one | two | three}' : `{${tag}}`)}
-          >
-            {tagText(tag)}
-          </button>
-          {t(TAG_HINT[tag])}
-        </li>
+        <TagChip key={tag} text={tagText(tag)} hint={t(TAG_HINT[tag])} title={t('ai.tag_insert')} onPick={() => onPick(tag === 'pick' ? '{pick: one | two | three}' : `{${tag}}`)} />
       ))}
     </ul>
   );
@@ -98,6 +104,7 @@ function configOf(c?: Collection): AiCollectionConfig {
   return {
     source: raw.source ?? 'prompt',
     prompt: raw.prompt ?? '',
+    negative: raw.negative ?? '',
     feedUrl: raw.feedUrl ?? '',
     keep: raw.keep ?? DEFAULT_KEEP,
     panel: raw.panel ?? null,
@@ -109,7 +116,7 @@ function configOf(c?: Collection): AiCollectionConfig {
 /** Create an AI collection, or change the settings of an existing one. */
 export function AiCollectionDialog({ open, onClose, collection, onCreated }: { open: boolean; onClose: () => void; collection?: Collection; onCreated?: (c: Collection) => void }) {
   const { t } = useI18n();
-  const ai = useAiSettings();
+  const settings = useSettings();
   const frames = useFrames();
   const [name, setName] = useState('');
   const [cfg, setCfg] = useState<AiCollectionConfig>(configOf());
@@ -176,7 +183,7 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
   return (
     <Modal open={open} onClose={onClose} title={collection ? t('ai.collection_edit') : t('library.new_ai')}>
       <div className="space-y-4">
-        {ai.data && !ai.data.configured && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{t('ai.setup_needed')}</p>}
+        {settings.data && !settings.data.aiConfigured && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{t('ai.setup_needed')}</p>}
         <Field label={t('common.name')}>
           <input className={inputClass} autoFocus={!collection} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
         </Field>
@@ -227,6 +234,11 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
             </label>
           )}
         </Field>
+        {settings.data?.aiProvider === 'comfyui' && (
+          <Field label={t('ai.negative')} hint={t('ai.negative_hint')}>
+            <textarea className={`${inputClass} h-20 resize-y py-3`} value={cfg.negative} onChange={(e) => set('negative', e.target.value)} />
+          </Field>
+        )}
         <Field label={t('ai.panel')} hint={t('ai.panel_hint')} hintFirst group>
           <div className="space-y-3">
             <Select aria-label={t('ai.panel')} value={cfg.panel ?? DEFAULT_PANEL} onChange={(v) => set('panel', String(v))} options={panelOptions(frames.data)} />

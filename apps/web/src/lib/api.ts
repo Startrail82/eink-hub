@@ -267,6 +267,8 @@ export interface Settings {
   statsEnabled: boolean;
   /** An AI image service is set up (Settings > AI images), so AI collections can be made. */
   aiConfigured: boolean;
+  /** The image service that is set up, e.g. 'comfyui'. */
+  aiProvider: string;
 }
 
 export class ApiError extends Error {
@@ -358,6 +360,7 @@ export type AiSource = 'prompt' | 'rss';
 export interface AiCollectionConfig {
   source: AiSource;
   prompt: string;
+  negative: string;
   feedUrl: string;
   keep: number;
   /** Panel resolution "shortxlong" the pictures are made for, and how that panel hangs. */
