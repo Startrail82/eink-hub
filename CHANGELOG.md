@@ -14,7 +14,7 @@ Unreleased are also written by hand and move into the next release.
 
 ### Added
 
-- **frames**: A frame's resolution can be set when the device doesn't report it. For a BLOOMIN8 whose firmware leaves it out, picking the screen size fills in that panel's resolution, which stays editable, and adding such a Canvas asks for its size right away (a 28.5" Canvas no longer stays at 1200 × 1600). A SwitchBot's follows its size. A resolution the device reports is shown as detected and can't be changed. Thanks to [@Startrail82](https://github.com/Startrail82) for finding and first fixing it in [#48](https://github.com/yayitazale/eink-hub/pull/48) ([#49](https://github.com/yayitazale/eink-hub/issues/49))
+- **frames**: A frame's resolution can be set when the device doesn't report it. For a BLOOMIN8 whose firmware leaves it out, picking the screen size fills in that panel's resolution, which stays editable, and adding such a Canvas asks for its size right away (detected automatically, and locked, when the Canvas reports its panel model) (a 28.5" Canvas no longer stays at 1200 × 1600). A SwitchBot's follows its size. A resolution the device reports is shown as detected and can't be changed. Thanks to [@Startrail82](https://github.com/Startrail82) for finding and first fixing it in [#48](https://github.com/yayitazale/eink-hub/pull/48) ([#49](https://github.com/yayitazale/eink-hub/issues/49))
 
 ### Changed
 

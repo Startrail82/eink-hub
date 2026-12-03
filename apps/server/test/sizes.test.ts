@@ -40,26 +40,38 @@ describe('inferDiagonal', () => {
 });
 
 describe('frame size and appearance', () => {
-  const insert = () =>
+  const insert = (values: Partial<typeof schema.frames.$inferInsert> = {}) =>
     db
       .insert(schema.frames)
-      .values({ name: 'Test', host: '127.0.0.1:1', model: 'EL133UF1', upstreamToken: String(Math.random()), createdAt: Date.now() })
+      .values({ name: 'Test', host: '127.0.0.1:1', model: 'EL133UF1', upstreamToken: String(Math.random()), createdAt: Date.now(), ...values })
       .returning()
       .get();
 
-  it('exposes the inferred size until one is set by hand', async () => {
-    const f = insert();
+  it('guesses the size from the resolution until one is set by hand', async () => {
+    const f = insert({ model: null, width: 480, height: 800 });
     let res = await app.inject({ url: `/api/frames/${f.id}` });
-    expect(res.json()).toMatchObject({ diagonal: 13.3, diagonalInferred: true, appearance: {} });
+    expect(res.json()).toMatchObject({ diagonal: 7.3, diagonalSource: 'guess', appearance: {} });
 
     res = await app.inject({ method: 'PATCH', url: `/api/frames/${f.id}`, payload: { diagonal: 28.54 } });
-    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalInferred: false });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalSource: 'set' });
 
     res = await app.inject({ method: 'PATCH', url: `/api/frames/${f.id}`, payload: { diagonal: 2 } });
     expect(res.statusCode).toBe(400);
 
+    // Cleared: guessed again, now from the resolution 28.5" brought along.
     res = await app.inject({ method: 'PATCH', url: `/api/frames/${f.id}`, payload: { diagonal: null } });
-    expect(res.json()).toMatchObject({ diagonal: 13.3, diagonalInferred: true });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalSource: 'guess', width: 2160, height: 3060 });
+  });
+
+  it('a size the panel part number gives is detected, and stays', async () => {
+    const f = insert({ model: 'EL285QF1' });
+    let res = await app.inject({ url: `/api/frames/${f.id}` });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalSource: 'part' });
+    res = await app.inject({ method: 'PATCH', url: `/api/frames/${f.id}`, payload: { diagonal: 13.3 } });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalSource: 'part' });
+    // Its resolution is still the user's to set, if the Canvas doesn't report it.
+    res = await app.inject({ method: 'PATCH', url: `/api/frames/${f.id}`, payload: { width: 2160, height: 3060 } });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, width: 2160, height: 3060 });
   });
 
   it('merges valid appearance fields and ignores the rest', async () => {
@@ -100,7 +112,7 @@ describe('resolution and size', () => {
   });
 
   it('a BLOOMIN8 that does not report it: the size decides, and a hand-set one is kept', async () => {
-    const f = insert({ model: 'EL285QF1' });
+    const f = insert({ model: null });
     let res = await app.inject({ url: `/api/frames/${f.id}` });
     expect(res.json()).toMatchObject({ width: 1200, height: 1600, resolutionReported: false });
 
@@ -123,9 +135,9 @@ describe('resolution and size', () => {
       expect(res.json().error).toMatch(/100 and 4096/);
     }
 
-    // Back to automatic: the resolution stays as it is.
+    // Size cleared: the resolution stays as it is.
     res = await patch(f.id, { diagonal: null });
-    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalInferred: true, width: 1500, height: 2000 });
+    expect(res.json()).toMatchObject({ diagonal: null, diagonalSource: null, width: 1500, height: 2000 });
 
     // What the card sends: a known size and its resolution, adjusted by hand.
     res = await patch(f.id, { diagonal: 13.3, width: 1240, height: 1600 });
@@ -134,8 +146,9 @@ describe('resolution and size', () => {
 
   it('a BLOOMIN8 that reports it: neither the size nor a typed one changes it', async () => {
     const f = insert({ model: 'EL133UF1', width: 1200, height: 1600, lastInfo: { width: 1200, height: 1600 } });
+    // Both detected: the part number's size and the reported resolution stay.
     let res = await patch(f.id, { diagonal: 28.5 });
-    expect(res.json()).toMatchObject({ diagonal: 28.5, width: 1200, height: 1600, resolutionReported: true });
+    expect(res.json()).toMatchObject({ diagonal: 13.3, diagonalSource: 'part', width: 1200, height: 1600, resolutionReported: true });
     res = await patch(f.id, { width: 2160, height: 3060 });
     expect(res.statusCode).toBe(400);
     expect(JSON.stringify(res.json())).toMatch(/reports its own resolution/);

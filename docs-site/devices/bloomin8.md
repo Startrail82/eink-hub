@@ -31,6 +31,6 @@ Open a gallery to see its pictures as thumbnails. Only pictures this hub put the
 
 The hub sends baseline JPEGs at the panel's native resolution (portrait buffer; landscape pictures are rotated 90° or 270° into it) and lets the Canvas dither them itself.
 
-The resolution comes from the Canvas's `/deviceInfo`. Some firmware doesn't report it: then the hub asks for the **Screen size** right after adding the Canvas, and picking one fills in that panel's resolution (28.5" is 2160 × 3060), which you can still adjust. Until it is set the hub uses 1200 × 1600. You can change both later in the Canvas's **Settings → Frame**.
+The resolution comes from the Canvas's `/deviceInfo`. Some firmware doesn't report it: then the hub asks for the **Screen size** right after adding the Canvas, and that panel's resolution (28.5" is 2160 × 3060) fills in, which you can still adjust. When the Canvas reports its panel model the size is detected automatically and can't be changed, and the resolution is already filled in. Until it is set the hub uses 1200 × 1600. You can change both later in the Canvas's **Settings → Frame**.
 
 References: [BLOOMIN8 API](https://bloomin8.readme.io/), [Home Assistant integration and OpenAPI spec](https://github.com/ARPOBOT-BLOOMIN8/eink_canvas_home_assistant_component).

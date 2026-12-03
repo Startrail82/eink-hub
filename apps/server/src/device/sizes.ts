@@ -16,15 +16,37 @@ const BY_RESOLUTION: Record<string, number> = Object.fromEntries(PANELS.map((p) 
  * or a known resolution. Null when nothing matches; the user can then set it by hand.
  */
 export function inferDiagonal(f: Pick<Frame, 'model' | 'width' | 'height'>): number | null {
+  const part = diagonalFromPart(f.model);
+  if (part != null) return part;
   const model = f.model ?? '';
-  // E Ink part numbers carry tenths of an inch: EL073… = 7.3", EL133… = 13.3", EL285… = 28.5".
-  const part = /EL(\d{3})/i.exec(model);
-  if (part) return Number(part[1]) / 10;
   const inches = /(\d{1,2}(?:\.\d)?)\s*(?:"|''|″|in\b|inch)/i.exec(model);
   if (inches) return Number(inches[1]);
   const short = Math.min(f.width, f.height);
   const long = Math.max(f.width, f.height);
   return BY_RESOLUTION[`${short}x${long}`] ?? null;
+}
+
+/**
+ * The diagonal an E Ink panel part number carries, in tenths of an inch: EL073… = 7.3",
+ * EL133… = 13.3", EL285… = 28.5". Null without one. The only size the hub treats as detected.
+ */
+export function diagonalFromPart(model: string | null | undefined): number | null {
+  const part = /EL(\d{3})/i.exec(model ?? '');
+  return part ? Number(part[1]) / 10 : null;
+}
+
+/**
+ * The frame's screen size and where it comes from:
+ * - part: the panel part number; detected, so nobody changes it.
+ * - set: chosen by the user.
+ * - guess: from the inches in the model name or a known resolution; a starting point to correct.
+ */
+export function frameDiagonal(f: Pick<Frame, 'model' | 'width' | 'height' | 'diagonal'>) {
+  const part = diagonalFromPart(f.model);
+  if (part != null) return { diagonal: part, diagonalSource: 'part' as const };
+  if (f.diagonal != null) return { diagonal: f.diagonal, diagonalSource: 'set' as const };
+  const guess = inferDiagonal(f);
+  return { diagonal: guess, diagonalSource: guess != null ? ('guess' as const) : null };
 }
 
 /** Native resolution (short × long side) of a known panel size, or null for an unknown one. */

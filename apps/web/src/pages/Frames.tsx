@@ -242,7 +242,8 @@ function DiyForm({
  */
 function PanelSizeStep({ frame, onDone }: { frame: Frame; onDone: () => void }) {
   const { t } = useI18n();
-  const panel = usePanelSize(frame);
+  // Nothing typed yet: the resolution starts from the detected size (EL285… = 28.5", 2160 × 3060), to confirm.
+  const panel = usePanelSize(frame, { prefill: true });
   const save = useAction(() => api.patch(`/api/frames/${frame.id}`, panel.payload), { success: t('common.saved') });
   return (
     <div className="space-y-4">

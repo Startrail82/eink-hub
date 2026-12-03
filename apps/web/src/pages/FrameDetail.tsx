@@ -550,7 +550,7 @@ function FrameLookSettings({ frame }: { frame: Frame }) {
     () => api.patch(`/api/frames/${frame.id}`, { appearance: look, ...panel.payload }),
     { success: t('common.saved') },
   );
-  const preview = { ...frame, ...panel.resolution, diagonal: panel.size === '' && frame.diagonalInferred ? frame.diagonal : panel.diagonal };
+  const preview = { ...frame, ...panel.resolution, diagonal: panel.diagonal ?? frame.diagonal };
 
   return (
     <div className="border-t border-line pt-6">

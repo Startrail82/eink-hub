@@ -9,7 +9,7 @@ import { describeKind, driverFor, isFrameKind, palettes, type DeviceAction, type
 import { infoToFrame } from '../device/drivers/bloomin8.js';
 import { SWITCHBOT_SIZES, SwitchBotApi, type SwitchBotSize } from '../device/drivers/switchbot.js';
 import { discover } from '../device/discovery.js';
-import { inferDiagonal, reportedResolution, resolutionForDiagonal } from '../device/sizes.js';
+import { diagonalFromPart, frameDiagonal, reportedResolution, resolutionForDiagonal } from '../device/sizes.js';
 import { HttpError, detectLocalUrl, localUrlSetting, qrUrl, type Ctx } from '../lib/context.js';
 import { prepareCollection } from '../lib/collections.js';
 import { ownImageIds } from '../lib/images.js';
@@ -61,15 +61,13 @@ export function confirmCloudDelivery(ctx: Ctx, frame: Frame, status: Record<stri
 /** What the UI gets for a frame: no secrets, plus what it can do. */
 export function publicFrame(ctx: Ctx, f: Frame) {
   const config = Object.fromEntries(Object.entries(f.config ?? {}).filter(([k]) => !(SECRET_CONFIG_KEYS as readonly string[]).includes(k)));
-  const diagonal = f.diagonal ?? inferDiagonal(f);
   const kind = describeKind(f);
   const online = kind.wakeModel === 'ble' ? stillAwake(f) : f.online;
   return {
     ...f,
     online,
     config,
-    diagonal,
-    diagonalInferred: f.diagonal == null,
+    ...frameDiagonal(f),
     // The device said its resolution on its last contact: nobody can change it here.
     resolutionReported: !!reportedResolution(f),
     ...kind,
@@ -372,7 +370,8 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
         patch.bleMac = mac;
       }
       if (typeof b.bleAutoWake === 'boolean') patch.bleAutoWake = b.bleAutoWake;
-      if (b.diagonal !== undefined) {
+      // A size the panel part number gives is detected: it stays, like a resolution the device reports.
+      if (b.diagonal !== undefined && diagonalFromPart(frame.model) == null) {
         const d = b.diagonal === null ? null : Number(b.diagonal);
         if (d !== null && !(d >= 4 && d <= 60)) throw new HttpError(400, 'diagonal_invalid');
         patch.diagonal = d === null ? null : Math.round(d * 10) / 10;
