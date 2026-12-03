@@ -6,6 +6,7 @@ import { useAction } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { Button, Card, Field, inputClass } from './ui';
 import { Select } from './Select';
+import { ErrorDetail } from './ErrorDetail';
 
 /** Where the weather comes from. One source for the whole Hub. */
 export function WeatherSettings() {
@@ -56,6 +57,7 @@ export function WeatherSettings() {
             </span>
           </p>
         )}
+        {test && !test.ok && <ErrorDetail detail={test.detail} />}
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" loading={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: () => setKey('') })}>
             {t('common.save')}
@@ -73,6 +75,7 @@ export function WeatherSettings() {
               : w
                 ? `${w.low == null || w.high == null ? t('weather.now_simple', { place: now.data.place.name, temp: Math.round(w.temperature) }) : t('weather.now', { place: now.data.place.name, temp: Math.round(w.temperature), low: Math.round(w.low), high: Math.round(w.high) })}${w.rain === null ? '' : ` · ${t('weather.rain', { n: Math.round(w.rain) })}`}`
                 : now.data.error}
+            {!w && <ErrorDetail detail={now.data.detail} className="mt-1" />}
           </p>
         )}
       </div>

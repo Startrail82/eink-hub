@@ -1,3 +1,5 @@
+import { httpFailure, networkFailure, ServiceError, type Translation } from '../lib/errors.js';
+
 /** Minimal Immich REST client (https://api.immich.app). Auth via `x-api-key`. */
 
 export interface ImmichAsset {
@@ -84,12 +86,13 @@ export interface MetadataQuery {
   country?: string;
 }
 
-export class ImmichError extends Error {
+export class ImmichError extends ServiceError {
   constructor(
     message: string,
     readonly status?: number,
+    t?: Translation,
   ) {
-    super(message);
+    super('immich', message, t);
   }
 }
 
@@ -113,11 +116,11 @@ export class ImmichClient {
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
-      throw new ImmichError(`Immich unreachable: ${(err as Error).message}`);
+      throw new ImmichError(`Immich unreachable: ${(err as Error).message}`, undefined, networkFailure('Immich', err));
     }
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      throw new ImmichError(`Immich ${init.method ?? 'GET'} ${path} → HTTP ${res.status} ${body.slice(0, 200)}`, res.status);
+      throw new ImmichError(`Immich ${init.method ?? 'GET'} ${path} → HTTP ${res.status} ${body.slice(0, 200)}`, res.status, httpFailure('Immich', res.status));
     }
     return res;
   }

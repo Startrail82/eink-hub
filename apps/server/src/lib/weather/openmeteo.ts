@@ -1,4 +1,5 @@
 import { WeatherError, type WeatherDay, type WeatherForecast, type WeatherHour, type WeatherProvider } from './provider.js';
+import { badAnswer, httpFailure, networkFailure } from '../errors.js';
 
 interface OpenMeteo {
   current?: { time?: string; temperature_2m?: number | null; weather_code?: number | null; is_day?: number | null; wind_speed_10m?: number | null };
@@ -24,7 +25,7 @@ interface OpenMeteo {
 /** Open-Meteo's answer as the neutral forecast. Its weather codes already are WMO codes. */
 export function forecastFromOpenMeteo(w: OpenMeteo): WeatherForecast {
   const c = w.current;
-  if (!c || c.weather_code == null || c.temperature_2m == null || !c.time) throw new WeatherError('Open-Meteo returned no current weather');
+  if (!c || c.weather_code == null || c.temperature_2m == null || !c.time) throw new WeatherError('Open-Meteo returned no current weather', badAnswer('Open-Meteo'));
   const h = w.hourly;
   const hourly: WeatherHour[] = [];
   for (const [i, time] of (h?.time ?? []).entries()) {
@@ -66,16 +67,16 @@ export const openMeteo: WeatherProvider = {
     try {
       res = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'eink-hub' }, signal: AbortSignal.timeout(15_000) });
     } catch (err) {
-      throw new WeatherError(`Open-Meteo: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`);
+      throw new WeatherError(`Open-Meteo: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`, networkFailure('Open-Meteo', err));
     }
-    if (!res.ok) throw new WeatherError(`Open-Meteo answered ${res.status}`);
+    if (!res.ok) throw new WeatherError(`Open-Meteo answered ${res.status}`, httpFailure('Open-Meteo', res.status));
     const text = await res.text();
-    if (text.length > 500_000) throw new WeatherError('Open-Meteo: the answer is too large');
+    if (text.length > 500_000) throw new WeatherError('Open-Meteo: the answer is too large', badAnswer('Open-Meteo'));
     try {
       return forecastFromOpenMeteo(JSON.parse(text) as OpenMeteo);
     } catch (err) {
       if (err instanceof WeatherError) throw err;
-      throw new WeatherError('Open-Meteo returned something that is not a forecast');
+      throw new WeatherError('Open-Meteo returned something that is not a forecast', badAnswer('Open-Meteo'));
     }
   },
 };

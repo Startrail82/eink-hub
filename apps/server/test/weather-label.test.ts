@@ -171,7 +171,7 @@ describe('on the picture and in schedules', () => {
     expect(await label({ weather: null })).toMatchObject({ text: null, error: null });
     clearWeatherCache();
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 503, text: async () => '' }));
-    expect(await label({ weather })).toMatchObject({ text: null, error: 'Open-Meteo answered 503' });
+    expect(await label({ weather })).toMatchObject({ text: null, error: 'Open-Meteo answered with an error (503)', detail: 'Open-Meteo answered 503' });
     await setHub(null);
     expect(await label({ weather })).toEqual({ place: null, text: null, error: null });
   });

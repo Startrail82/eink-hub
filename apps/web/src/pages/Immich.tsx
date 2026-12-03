@@ -8,6 +8,7 @@ import { useI18n } from '../i18n';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Empty, Modal, SectionTitle, Segmented, Spinner, cx, inputClass } from '../components/ui';
+import { ErrorDetail } from '../components/ErrorDetail';
 
 type Tab = 'albums' | 'people' | 'favorites' | 'memories' | 'search';
 type SearchBody = { kind: 'smart' | 'metadata'; query?: string; albumId?: string; personIds?: string[]; favorites?: boolean; all?: boolean };
@@ -330,6 +331,7 @@ export function Immich() {
         <SectionTitle title="Immich" />
         <Empty icon={<Flower className="size-6" />} title={t(status.data?.configured ? 'immich.cannot_connect' : 'immich.connect')}>
           <p>{status.data?.error ?? t('immich.connect_hint')}</p>
+          <ErrorDetail detail={status.data?.detail} className="mt-2" />
           <Link to="/settings" className="mt-4 inline-block font-semibold text-accent">
             {t('immich.go_settings')} →
           </Link>

@@ -8,6 +8,7 @@ import { getImage, renderFor, type Rendered } from './images.js';
 import { firstRun, isDue, nextRun } from './schedule.js';
 import { inWindow } from './selection.js';
 import { recordBattery } from './stats.js';
+import { recordServiceError } from './servicelog.js';
 
 export interface PullRequest {
   /** URL encoded in the welcome picture's QR code. */
@@ -96,6 +97,7 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     return { rendered, imageId, next };
   } catch (err) {
     ctx.log.error({ err, frame: frame.id, imageId }, 'pull render failed');
+    recordServiceError(ctx.db, err, { action: 'pull', frameId: frame.id });
     return { rendered: null, imageId: null, next };
   }
 }

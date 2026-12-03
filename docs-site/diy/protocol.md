@@ -93,7 +93,7 @@ A picture to show:
 
 ## `POST /of/v1/log`
 
-Optional. Anything the frame wants in the hub's log (download errors, low battery…). It appears under **Settings → Logs** and in the frame's log download.
+Optional. Anything the frame wants in the hub's log (download errors, low battery…). It appears under **Logs → Hub log** and in the frame's log download.
 
 ```http
 POST /of/v1/log HTTP/1.1

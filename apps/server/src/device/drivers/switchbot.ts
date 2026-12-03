@@ -4,6 +4,7 @@ import { HttpError } from '../../lib/context.js';
 import type { Rendered } from '../../lib/images.js';
 import { DeviceError } from '../client.js';
 import { JPEG, type DeviceAction, type DriverContext, type FrameDriver } from './types.js';
+import { badAnswer, httpFailure, networkFailure } from '../../lib/errors.js';
 
 /**
  * SwitchBot AI Art Frame through the SwitchBot OpenAPI v1.1 cloud (there is no local API).
@@ -53,13 +54,22 @@ export class SwitchBotApi {
         signal: AbortSignal.timeout(15_000),
       });
     } catch (err) {
-      throw new DeviceError(`SwitchBot cloud unreachable: ${(err as Error).message}`, true);
+      throw new DeviceError(`SwitchBot cloud unreachable: ${(err as Error).message}`, true, undefined, { service: 'switchbot', t: networkFailure('SwitchBot', err) });
     }
     const text = await res.text();
-    if (!res.ok) throw new DeviceError(`SwitchBot ${method} ${path} → HTTP ${res.status}: ${text.slice(0, 200)}`, false, res.status);
-    const json = JSON.parse(text) as { statusCode: number; message?: string; body: T };
+    if (!res.ok) throw new DeviceError(`SwitchBot ${method} ${path} → HTTP ${res.status}: ${text.slice(0, 200)}`, false, res.status, { service: 'switchbot', t: httpFailure('SwitchBot', res.status) });
+    let json: { statusCode: number; message?: string; body: T };
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new DeviceError(`SwitchBot ${path}: not JSON: ${text.slice(0, 200)}`, false, res.status, { service: 'switchbot', t: badAnswer('SwitchBot') });
+    }
     if (json.statusCode !== 100) {
-      throw new DeviceError(`SwitchBot ${path}: ${json.message ?? 'error'} (${json.statusCode})`, OFFLINE_CODES.has(json.statusCode), json.statusCode);
+      const offline = OFFLINE_CODES.has(json.statusCode);
+      throw new DeviceError(`SwitchBot ${path}: ${json.message ?? 'error'} (${json.statusCode})`, offline, json.statusCode, {
+        service: 'switchbot',
+        t: offline ? { key: 'canvas_offline' } : { key: 'service_http', vars: { service: 'SwitchBot', status: json.statusCode } },
+      });
     }
     return json.body;
   }
@@ -130,7 +140,7 @@ export class SwitchBotDriver implements FrameDriver {
   }
 
   async action(a: DeviceAction) {
-    if (a !== 'next') throw new DeviceError(`SwitchBot frames can't ${a}`, false);
+    if (a !== 'next') throw new DeviceError(`SwitchBot frames can't ${a}`, false, undefined, { service: 'switchbot', t: { key: 'unsupported_for_kind' } });
     await this.api.command(this.deviceId, 'next');
   }
 }

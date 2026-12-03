@@ -7,6 +7,7 @@ import { useI18n, type MsgKey } from '../i18n';
 import { Button, Card, Field, inputClass, useConfirm } from './ui';
 import { Select } from './Select';
 import { TagChip } from './AiCollection';
+import { ErrorDetail } from './ErrorDetail';
 
 export const useAiSettings = () => useQuery({ queryKey: ['settings', 'ai'], queryFn: () => api.get<AiSettingsData>('/api/settings/ai') });
 
@@ -245,6 +246,7 @@ export function AiSettings() {
             </span>
           </p>
         )}
+        {test && !test.ok && <ErrorDetail detail={test.detail} />}
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>
             {t('common.save')}

@@ -10,6 +10,8 @@ import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
 import { aiConfig, aiConfigured } from './settings.js';
 import { choosePicks, commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './sources.js';
+import { storeError } from '../errors.js';
+import { recordServiceError } from '../servicelog.js';
 
 export const aiSources = ['prompt', 'rss'] as const;
 export type AiSource = (typeof aiSources)[number];
@@ -69,8 +71,8 @@ export function sizeFor(cfg: AiCollectionConfig, frame: Pick<Frame, 'width' | 'h
 
 /** What a generation needs from the collection's own settings; throws a readable error when incomplete. */
 export function validateCollectionConfig(cfg: AiCollectionConfig) {
-  if (cfg.source === 'prompt' && !cfg.prompt.trim()) throw new AiError('A prompt is required');
-  if (cfg.source === 'rss' && !/^https?:\/\//i.test(cfg.feedUrl)) throw new AiError('A feed address (http or https) is required');
+  if (cfg.source === 'prompt' && !cfg.prompt.trim()) throw new AiError('A prompt is required', { key: 'ai_prompt_required' });
+  if (cfg.source === 'rss' && !/^https?:\/\//i.test(cfg.feedUrl)) throw new AiError('A feed address (http or https) is required', { key: 'ai_feed_required' });
 }
 
 // --- Per-collection state that must survive edits of the config ---------------------------
@@ -121,13 +123,15 @@ export async function promptLocationVars(db: DB, cfg: AiCollectionConfig, frame:
   const wantsWeather = usesWeather(template);
   if (!wantsPlace && !wantsWeather) return {};
   const place = frameLocation(db, frame);
-  if (!place) throw new AiError('The prompt uses the place or the weather, but there is no location (Settings > Location)');
+  if (!place) throw new AiError('The prompt uses the place or the weather, but there is no location (Settings > Location)', { key: 'ai_no_location' });
   const vars: PromptVars = wantsPlace ? { place: placeText(place) } : {};
   if (!wantsWeather) return vars;
   try {
     return { ...vars, ...(await weatherPromptVars(db, place, cfg.hoursAhead)) };
   } catch (err) {
-    throw new AiError(`No weather for the prompt: ${err instanceof WeatherError ? err.message : (err as Error).message}`);
+    // The weather source's own reason is what the user can act on.
+    const t = err instanceof WeatherError && err.key ? { key: err.key, vars: err.vars } : undefined;
+    throw new AiError(`No weather for the prompt: ${(err as Error).message}`, t);
   }
 }
 
@@ -193,18 +197,18 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
     if (!c || c.type !== 'ai') return false;
     const provider = aiConfig(ctx.db);
-    if (!aiConfigured(provider)) throw new AiError('No AI image service is set up yet (Settings > AI images)');
+    if (!aiConfigured(provider)) throw new AiError('No AI image service is set up yet (Settings > AI images)', { key: 'ai_not_configured' });
     const saved = collectionConfig(c);
     validateCollectionConfig(saved);
     // Choose the {pick: …} options first: a tag in an option that was not chosen needs no location or weather.
     // From the template, so an empty option in a feed collection's own prompt does not fall back to the default one.
     const template = choosePicks(promptTemplate(saved));
-    if (!template.trim()) throw new AiError('The prompt came out empty');
+    if (!template.trim()) throw new AiError('The prompt came out empty', { key: 'ai_prompt_empty' });
     const cfg = { ...saved, prompt: template };
     const state = aiState(ctx.db, c.id);
     const frame = framesOf(ctx.db, c.id)[0];
     const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptLocationVars(ctx.db, cfg, frame));
-    if (!prompt) throw new AiError('The prompt came out empty');
+    if (!prompt) throw new AiError('The prompt came out empty', { key: 'ai_prompt_empty' });
     const buf = await generateImage(provider, prompt, { ...sizeFor(cfg, frame), negative: cfg.negative });
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`);
@@ -215,9 +219,9 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     await prune(ctx.db, c.id, cfg.keep);
     return true;
   } catch (err) {
-    const message = err instanceof AiError ? err.message : (err as Error).message;
     ctx.log.warn({ err, collection: collectionId }, 'AI generation failed');
-    setStatus(ctx.db, collectionId, message);
+    setStatus(ctx.db, collectionId, storeError(err));
+    recordServiceError(ctx.db, err, { action: 'ai_generation', collectionId, service: 'ai' });
     return false;
   } finally {
     running.delete(collectionId);

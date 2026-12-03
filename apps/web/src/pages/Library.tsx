@@ -203,7 +203,11 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
           <span className="flex flex-wrap items-center gap-2">
             {t(`collectionType.${collection.type}`)} · {tn('common.photos', collection.itemCount)}
             {collection.lastSync && <span>· {t('library.synced_ago', { when: relativeTime(collection.lastSync) })}</span>}
-            {collection.syncError && <Pill tone="warn">{collection.syncError}</Pill>}
+            {collection.syncError && (
+              <span title={collection.syncErrorDetail ?? undefined}>
+                <Pill tone="warn">{collection.syncError}</Pill>
+              </span>
+            )}
           </span>
         }
         action={

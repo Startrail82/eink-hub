@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CheckCircle2, Flower, ScrollText, Sparkles, ShieldCheck, SlidersHorizontal, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Flower, Sparkles, ShieldCheck, SlidersHorizontal, Users, XCircle } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Place } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
@@ -7,7 +7,6 @@ import { WeatherSettings } from '../components/WeatherSettings';
 import { useAction, useSettings } from '../lib/hooks';
 import { AboutLinks, UpdateNotice } from '../components/About';
 import { languages, useI18n, type Lang, type MsgKey } from '../i18n';
-import { ServerLogs } from '../components/ServerLogs';
 import { AiSettings } from '../components/AiSettings';
 import { AccountSettings, PasskeySettings, UsersSettings } from '../components/Accounts';
 import { useIsAdmin, useMe } from '../lib/me';
@@ -15,8 +14,9 @@ import { useIsAdmin, useMe } from '../lib/me';
 const IMMICH_PERMISSIONS_URL = 'https://yayitazale.github.io/eink-hub/guide/immich#api-key-permissions';
 import { Button, Card, Field, SectionTitle, Segmented, Spinner, Toggle, cx, fieldWidth, inputClass, useConfirm, useToast } from '../components/ui';
 import { Select } from '../components/Select';
+import { ErrorDetail } from '../components/ErrorDetail';
 
-type Tab = 'general' | 'immich' | 'ai' | 'security' | 'users' | 'logs';
+type Tab = 'general' | 'immich' | 'ai' | 'security' | 'users';
 
 function LanguageSettings() {
   const { t, lang, setLang } = useI18n();
@@ -73,7 +73,7 @@ function ImmichSettings() {
   const settings = useSettings();
   const [url, setUrl] = useState('');
   const [key, setKey] = useState('');
-  const [test, setTest] = useState<{ ok: boolean; user?: string; error?: string } | null>(null);
+  const [test, setTest] = useState<{ ok: boolean; user?: string; error?: string; detail?: string } | null>(null);
 
   useEffect(() => {
     if (settings.data) setUrl(settings.data.immichUrl);
@@ -123,6 +123,7 @@ function ImmichSettings() {
             <span className="min-w-0 [overflow-wrap:anywhere]">{test.ok ? t('settings.immich_connected', { user: test.user ?? '' }) : test.error}</span>
           </p>
         )}
+        {test && !test.ok && <ErrorDetail detail={test.detail} />}
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" loading={save.isPending} onClick={() => save.mutate()}>
             {t('common.save')}
@@ -241,7 +242,6 @@ export function SettingsPage() {
           ...(admin ? [{ value: 'ai' as const, label: label(<Sparkles className="size-3.5" />, t('settings.tab_ai')) }] : []),
           ...(accounts ? [{ value: 'security' as const, label: label(<ShieldCheck className="size-3.5" />, t('settings.tab_security')) }] : []),
           ...(admin && accounts ? [{ value: 'users' as const, label: label(<Users className="size-3.5" />, t('settings.tab_users')) }] : []),
-          ...(admin ? [{ value: 'logs' as const, label: label(<ScrollText className="size-3.5" />, t('settings.tab_logs')) }] : []),
         ]}
       />
       {tab === 'general' && (
@@ -283,7 +283,6 @@ export function SettingsPage() {
           <UsersSettings />
         </div>
       )}
-      {tab === 'logs' && admin && <ServerLogs />}
     </>
   );
 }

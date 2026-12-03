@@ -15,15 +15,23 @@ import { deleteImage, frameAspect, getCrop, getImage, imageThumbnail, loadSource
 import { formatMime, thumbnail } from '../imaging/pipeline.js';
 import { cleanWeatherLabel } from '../lib/weather/caption.js';
 import { renderTarget } from '../device/drivers/index.js';
+import { readStoredError, userMessage } from '../lib/errors.js';
+import type { Collection } from '../db/schema.js';
 
 /** Reject an AI collection config that could never generate, with the reason as the message. */
-function checkAiConfig(config: Record<string, unknown>) {
+function checkAiConfig(config: Record<string, unknown>, lang: Lang) {
   try {
     validateCollectionConfig(collectionConfig({ config } as never));
   } catch (err) {
-    if (err instanceof AiError) throw new HttpError(400, 'ai_config_invalid', { reason: err.message });
+    if (err instanceof AiError) throw new HttpError(400, 'ai_config_invalid', { reason: userMessage(lang, err) });
     throw err;
   }
+}
+
+/** A collection for the UI: its last sync failure in the reader's language, with the technical text apart. */
+function presentCollection<C extends Collection>(c: C, lang: Lang) {
+  const e = readStoredError(lang, c.syncError);
+  return { ...c, syncError: e?.error ?? null, syncErrorDetail: e?.detail ?? null };
 }
 
 export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
@@ -116,7 +124,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   });
 
   // --- Collections ------------------------------------------------------------------------
-  app.get('/api/collections', async () => {
+  app.get('/api/collections', async (req) => {
     const cols = db.select().from(schema.collections).orderBy(schema.collections.name).all();
     const covers = db
       .select({ collectionId: schema.collectionItems.collectionId, imageId: sql<number>`MIN(${schema.collectionItems.imageId})` })
@@ -124,7 +132,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .groupBy(schema.collectionItems.collectionId)
       .all();
     const coverOf = new Map(covers.map((c) => [c.collectionId, c.imageId]));
-    return cols.map((c) => ({ ...c, coverImageId: coverOf.get(c.id) ?? null, generating: isGenerating(c.id) }));
+    const lang = requestLang(req, db);
+    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: isGenerating(c.id) }));
   });
 
   app.post<{ Body: { name: string; type: CollectionType; config?: Record<string, unknown>; imageIds?: number[] } }>(
@@ -133,24 +142,26 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       const { name, type, config = {}, imageIds = [] } = req.body ?? ({} as never);
       if (!name?.trim()) throw new HttpError(400, 'name_missing');
       if (!collectionTypes.includes(type)) throw new HttpError(400, 'collection_type_invalid');
-      if (type === 'ai') checkAiConfig(config);
+      const lang = requestLang(req, db);
+      if (type === 'ai') checkAiConfig(config, lang);
       const col = db.insert(schema.collections).values({ name: name.trim(), type, config, createdAt: Date.now() }).returning().get();
       if (imageIds.length) addItems(db, col.id, imageIds);
-      return type === 'manual' ? getCollection(db, col.id) : syncCollection(ctx, col);
+      return presentCollection(type === 'manual' ? getCollection(db, col.id) : await syncCollection(ctx, col), lang);
     },
   );
 
   app.patch<{ Params: { id: string }; Body: { name?: string; config?: Record<string, unknown> } }>('/api/collections/:id', async (req) => {
     const col = getCollection(db, +req.params.id);
     const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-    if (col.type === 'ai' && req.body.config) checkAiConfig(req.body.config);
+    const lang = requestLang(req, db);
+    if (col.type === 'ai' && req.body.config) checkAiConfig(req.body.config, lang);
     db.update(schema.collections)
       .set({ ...(name ? { name } : {}), ...(req.body.config ? { config: req.body.config } : {}) })
       .where(eq(schema.collections.id, col.id))
       .run();
     const updated = getCollection(db, col.id);
     // Editing an AI collection must not cost an image generation; "Generate now" does that.
-    return req.body.config && updated.type !== 'manual' && updated.type !== 'ai' ? syncCollection(ctx, updated) : updated;
+    return presentCollection(req.body.config && updated.type !== 'manual' && updated.type !== 'ai' ? await syncCollection(ctx, updated) : updated, lang);
   });
 
   app.delete<{ Params: { id: string } }>('/api/collections/:id', async (req) => {
@@ -171,13 +182,15 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     return { ok: true, running: true };
   });
 
-  app.post<{ Params: { id: string } }>('/api/collections/:id/sync', async (req) => syncCollection(ctx, getCollection(db, +req.params.id)));
+  app.post<{ Params: { id: string } }>('/api/collections/:id/sync', async (req) =>
+    presentCollection(await syncCollection(ctx, getCollection(db, +req.params.id)), requestLang(req, db)),
+  );
 
   app.post<{ Params: { id: string }; Body: { imageIds: number[] } }>('/api/collections/:id/items', async (req) => {
     const col = getCollection(db, +req.params.id);
     if (col.type !== 'manual') throw new HttpError(400, 'manual_only');
     addItems(db, col.id, req.body.imageIds ?? []);
-    return getCollection(db, col.id);
+    return presentCollection(getCollection(db, col.id), requestLang(req, db));
   });
   app.delete<{ Params: { id: string }; Body: { imageIds: number[] } }>('/api/collections/:id/items', async (req) => {
     const col = getCollection(db, +req.params.id);
@@ -185,7 +198,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .where(and(eq(schema.collectionItems.collectionId, col.id), inArray(schema.collectionItems.imageId, req.body.imageIds ?? [])))
       .run();
     refreshCount(db, col.id);
-    return getCollection(db, col.id);
+    return presentCollection(getCollection(db, col.id), requestLang(req, db));
   });
 
   // --- Assignments (collection → frame rotation) -----------------------------------------

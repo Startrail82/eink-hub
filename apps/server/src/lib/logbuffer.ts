@@ -106,3 +106,8 @@ export function queryLogs(opts: { level?: LogLevel; frame?: number; q?: string; 
   );
   return opts.limit ? out.slice(-opts.limit) : out;
 }
+
+/** Empty the lines kept in memory (the Logs page's "Clear"). hub.log on disk keeps them for troubleshooting. */
+export function clearLogs() {
+  entries.length = 0;
+}

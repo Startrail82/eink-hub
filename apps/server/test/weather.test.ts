@@ -220,7 +220,7 @@ describe('API', () => {
     vi.stubGlobal('fetch', async () => reply(openMeteoAnswer('2026-11-23T06:50')));
     // No location yet: Greenwich.
     expect(await test({ provider: 'open-meteo' })).toEqual({ ok: true, provider: 'Open-Meteo', place: 'Greenwich', temperature: 5, error: null });
-    expect(await test({ provider: 'openweathermap' })).toMatchObject({ ok: false, error: 'OpenWeatherMap needs an API key' });
+    expect(await test({ provider: 'openweathermap' })).toMatchObject({ ok: false, error: 'OpenWeatherMap needs an API key (Settings > Weather)', detail: 'OpenWeatherMap needs an API key' });
     const keys: (string | null)[] = [];
     vi.stubGlobal('fetch', async (url: URL) => {
       keys.push(new URL(String(url)).searchParams.get('appid'));
@@ -231,7 +231,7 @@ describe('API', () => {
     // A key saved for another source is not sent.
     keys.length = 0;
     saveWeatherConfig(db, { provider: 'open-meteo', apiKey: 'meteo-key' });
-    expect(await test({ provider: 'openweathermap' })).toMatchObject({ ok: false, error: 'OpenWeatherMap needs an API key' });
+    expect(await test({ provider: 'openweathermap' })).toMatchObject({ ok: false, error: 'OpenWeatherMap needs an API key (Settings > Weather)' });
     expect(keys).toEqual([]);
     saveWeatherConfig(db, { apiKey: '' });
     expect((await app.inject({ method: 'POST', url: '/api/settings/weather/test', payload: { provider: 'nonsense' } })).statusCode).toBe(400);
@@ -244,6 +244,6 @@ describe('API', () => {
     expect((await app.inject({ url: '/api/weather' })).json()).toMatchObject({ place: { name: 'Boechout' }, weather: { temperature: 5, high: 9.6, low: 2.1, rain: 80 }, error: null });
     clearWeatherCache();
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 503, text: async () => '' }));
-    expect((await app.inject({ url: '/api/weather' })).json()).toMatchObject({ weather: null, error: 'Open-Meteo answered 503' });
+    expect((await app.inject({ url: '/api/weather' })).json()).toMatchObject({ weather: null, error: 'Open-Meteo answered with an error (503)', detail: 'Open-Meteo answered 503' });
   });
 });

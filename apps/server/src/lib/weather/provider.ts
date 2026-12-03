@@ -1,3 +1,5 @@
+import { ServiceError, type Translation } from '../errors.js';
+
 /**
  * What the hub needs from a weather source, whatever service it comes from. A provider turns
  * its own answer into a neutral forecast; everything that uses the weather is built from that
@@ -71,7 +73,11 @@ export interface WeatherProvider {
 }
 
 /** A failure the user can read: no answer, a bad key, no forecast for that hour. */
-export class WeatherError extends Error {}
+export class WeatherError extends ServiceError {
+  constructor(message: string, t?: Translation) {
+    super('weather', message, t);
+  }
+}
 
 /**
  * The weather at one moment, with the figures of that day: this is what the rest of the hub
@@ -115,15 +121,15 @@ export function snapshotAt(f: WeatherForecast, hours = 0): WeatherSnapshot {
   let time = now.time;
   if (offset) {
     const base = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/.exec(now.time)?.[1];
-    if (!base) throw new WeatherError('The weather source gave no local time');
+    if (!base) throw new WeatherError('The weather source gave no local time', { key: 'weather_no_forecast' });
     const t = new Date(Date.parse(`${base}:00Z`) + offset * 3600_000);
     t.setUTCMinutes(Math.round((t.getUTCMinutes() + t.getUTCSeconds() / 60) / 60) * 60, 0, 0);
     time = t.toISOString().slice(0, 16);
     hour = f.hourly.find((h) => h.time === time);
-    if (!hour) throw new WeatherError('The weather source returned no forecast for that hour');
+    if (!hour) throw new WeatherError('The weather source returned no forecast for that hour', { key: 'weather_no_forecast' });
   }
   const day = f.daily.find((d) => d.date === time.slice(0, 10));
-  if (offset && !day) throw new WeatherError('The weather source returned no forecast for that day');
+  if (offset && !day) throw new WeatherError('The weather source returned no forecast for that day', { key: 'weather_no_forecast' });
   return {
     code: hour?.code ?? now.code,
     temperature: hour?.temperature ?? now.temperature,

@@ -13,6 +13,7 @@ import { isDue, nextRun } from '../lib/schedule.js';
 import { pruneBatterySamples } from '../lib/stats.js';
 import { withWake } from '../lib/wake.js';
 import { refreshFrame } from '../routes/frames.js';
+import { recordServiceError } from '../lib/servicelog.js';
 
 /**
  * Push-mode rotation + housekeeping. Pull-mode frames are driven by their own wake-ups
@@ -54,6 +55,7 @@ export async function tick(ctx: Ctx, now = new Date()) {
     } catch (err) {
       if (err instanceof DeviceError && err.offline) markOnline(ctx.db, frame.id, false);
       else ctx.log.warn({ err, frame: frame.id }, 'push rotation failed');
+      recordServiceError(ctx.db, err, { action: 'schedule', frameId: frame.id });
     }
   }
 }

@@ -1,8 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import { setSetting } from '../db/index.js';
 import { HttpError, type Ctx } from '../lib/context.js';
-import { aiProviderIds, AiError, imageProviders, testConnection } from '../lib/ai/providers.js';
+import { aiProviderIds, imageProviders, testConnection } from '../lib/ai/providers.js';
 import { aiConfig, aiConfigured, clearAiConfig, saveAiConfig, type AiConfig } from '../lib/ai/settings.js';
+import { errorBody } from '../lib/errors.js';
+import { requestLang } from '../i18n.js';
+import { recordServiceError } from '../lib/servicelog.js';
 
 /** Hub-wide connection to the AI image generator. The key is never sent back, only whether one is set. */
 export function aiRoutes(app: FastifyInstance, ctx: Ctx) {
@@ -44,7 +47,8 @@ export function aiRoutes(app: FastifyInstance, ctx: Ctx) {
     try {
       return { ok: true, ...(await testConnection(cfg)) };
     } catch (err) {
-      return { ok: false, error: err instanceof AiError ? err.message : (err as Error).message };
+      recordServiceError(db, err, { action: 'ai_test', service: 'ai' });
+      return { ok: false, ...errorBody(requestLang(req, db), err) };
     }
   });
 

@@ -1,4 +1,5 @@
 import { AiError } from './providers.js';
+import { badAnswer, httpFailure, networkFailure } from '../errors.js';
 
 export type PromptVars = Record<string, string>;
 
@@ -55,11 +56,12 @@ async function fetchText(url: string, accept: string, limit: number): Promise<st
   try {
     res = await fetch(url, { headers: { accept, 'user-agent': 'eink-hub' }, signal: AbortSignal.timeout(15_000), redirect: 'follow' });
   } catch (err) {
-    throw new AiError(`${new URL(url).host}: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`);
+    const host = new URL(url).host;
+    throw new AiError(`${host}: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`, networkFailure(host, err));
   }
-  if (!res.ok) throw new AiError(`${new URL(url).host} answered ${res.status}`);
+  if (!res.ok) throw new AiError(`${new URL(url).host} answered ${res.status}`, httpFailure(new URL(url).host, res.status));
   // Stop reading as soon as the limit is passed, instead of loading a huge answer first.
-  const tooLarge = () => new AiError(`${new URL(url).host}: the answer is too large`);
+  const tooLarge = () => new AiError(`${new URL(url).host}: the answer is too large`, badAnswer(new URL(url).host));
   if (Number(res.headers.get('content-length')) > limit) throw tooLarge();
   const reader = res.body?.getReader();
   if (!reader) return '';
@@ -137,7 +139,7 @@ export function parseFeed(xml: string): FeedItem[] {
 /** The feed's items, newest first (feeds that list oldest first are reordered by date). */
 export async function fetchFeed(url: string): Promise<FeedItem[]> {
   const items = parseFeed(await fetchText(url, 'application/rss+xml, application/atom+xml, application/xml, text/xml', 3_000_000));
-  if (!items.length) throw new AiError('No items found in the feed');
+  if (!items.length) throw new AiError('No items found in the feed', { key: 'ai_feed_empty' });
   return items.every((i) => i.published !== null) ? [...items].sort((a, b) => b.published! - a.published!) : items;
 }
 
