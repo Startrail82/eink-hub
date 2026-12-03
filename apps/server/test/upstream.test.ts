@@ -16,6 +16,7 @@ const { openDb, schema } = await import('../src/db/index.js');
 const { buildApp } = await import('../src/app.js');
 const { saveLocalUpload } = await import('../src/lib/images.js');
 const { isBaselineJpeg } = await import('../src/imaging/pipeline.js');
+const { startSimulator } = await import('../src/device/simulator.js');
 
 ensureDirs();
 const db = openDb(config.dbPath);
@@ -211,6 +212,66 @@ describe('upstream pull protocol', () => {
     const pull = await app.inject({ url: '/eink_pull?pull_id=t', headers: { 'x-access-token': 'turn-token' } }).then((r) => r.json());
     expect(pull.status).toBe(200);
     expect(pull.data.image_url).toMatch(/_L\.jpg$/);
+  });
+
+  it('hands a picture queued while a pull Canvas slept to it as soon as the hub finds it awake', async () => {
+    // A test Canvas in pull mode, asleep between pulls (next one far away).
+    const sim = await startSimulator({
+      port: 0,
+      host: '127.0.0.1',
+      name: 'Sleeper',
+      logger: app.log,
+      pull: { upstream_url: 'http://hub.invalid', token: 'sleep-token', next_cron_time: Math.floor(Date.now() / 1000) + 86400 },
+    });
+    try {
+      expect(sim.awake()).toBe(false);
+      const id = db
+        .insert(schema.frames)
+        .values({ name: 'Sleeper', host: `127.0.0.1:${sim.port}`, upstreamToken: 'sleep-token', mode: 'pull', createdAt: Date.now(), welcomeShown: true })
+        .returning()
+        .get().id;
+      const queued = await app.inject({ method: 'POST', url: `/api/frames/${id}/display`, payload: { imageId, fit: 'contain' } });
+      expect(queued.json()).toEqual({ method: 'queued' });
+
+      // Its button: it wakes without calling /eink_pull and without telling the hub.
+      sim.wake();
+      expect(sim.current()).toBeNull();
+      const frame = (await app.inject({ method: 'POST', url: `/api/frames/${id}/refresh` })).json();
+      expect(sim.current()).not.toBeNull();
+      expect(frame.pendingImageId).toBeNull();
+      expect(frame.currentImageId).toBe(imageId);
+      // Nothing is left for the next pull to show again.
+      const pull = (await app.inject({ url: '/eink_pull?pull_id=s', headers: { 'x-access-token': 'sleep-token' } })).json();
+      expect(pull.status).toBe(204);
+    } finally {
+      await sim.close();
+    }
+  });
+
+  it('a test Canvas sleeps like the real one: silent asleep, woken by its button without pulling', async () => {
+    const pulls: string[] = [];
+    const hub = Fastify();
+    hub.get('/eink_pull', async (req) => {
+      pulls.push(req.url);
+      return { status: 204, data: { next_cron_time: new Date(Date.now() + 86400_000).toISOString() } };
+    });
+    const hubAddr = await hub.listen({ port: 0, host: '127.0.0.1' });
+    const sim = await startSimulator({ port: 0, host: '127.0.0.1', logger: app.log, pull: { upstream_url: hubAddr, token: 't', next_cron_time: Math.floor(Date.now() / 1000) + 86400 } });
+    const info = () => fetch(`http://127.0.0.1:${sim.port}/deviceInfo`, { signal: AbortSignal.timeout(2000) });
+    try {
+      await expect(info()).rejects.toThrow();
+      // The simulator's own controls still answer while asleep.
+      expect((await fetch(`http://127.0.0.1:${sim.port}/_sim/wake`, { method: 'POST' })).ok).toBe(true);
+      expect((await info()).ok).toBe(true);
+      expect(pulls).toHaveLength(0);
+      // "Sleep" from the hub: it answers, then drops off.
+      expect((await fetch(`http://127.0.0.1:${sim.port}/sleep`, { method: 'POST' })).ok).toBe(true);
+      await vi.waitFor(() => expect(sim.awake()).toBe(false));
+      await expect(info()).rejects.toThrow();
+    } finally {
+      await sim.close();
+      await hub.close();
+    }
   });
 
   it('rejects schedules more frequent than hourly', async () => {

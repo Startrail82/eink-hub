@@ -5,6 +5,12 @@
  * cron_time, calls /eink_pull, downloads the image (checking it is baseline JPEG
  * at native resolution), reports /eink_signal and schedules the next wake.
  * GET /current.jpg returns what is "on screen".
+ *
+ * Like the real one it sleeps: asleep, its local API does not answer at all. In pull mode it
+ * sleeps between pulls (waking at cron_time only to pull); POST /sleep puts it to sleep too.
+ * `wake()` (or POST /_sim/wake, which answers even asleep) is the button or a Bluetooth pulse:
+ * it wakes WITHOUT pulling, stays up while it is being talked to, and goes back to sleep after
+ * `max_idle` seconds of silence.
  */
 import crypto from 'node:crypto';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
@@ -30,12 +36,19 @@ export interface SimulatorOptions {
   pull?: { upstream_url: string; token: string; next_cron_time: number };
   /** Log through this logger (e.g. the hub's) instead of a new one. */
   logger?: FastifyBaseLogger;
+  /** Start asleep (a pull Canvas restored after a restart is between pulls). Default: asleep in pull mode. */
+  asleep?: boolean;
 }
 
 export interface Simulator {
   app: FastifyInstance;
   port: number;
   current: () => Buffer | null;
+  /** Whether its local API answers right now. */
+  awake: () => boolean;
+  /** The button / a Bluetooth pulse: wake up without pulling. */
+  wake: (via?: string) => void;
+  sleep: () => void;
   close: () => Promise<void>;
 }
 
@@ -56,11 +69,49 @@ export async function startSimulator(o: SimulatorOptions = {}): Promise<Simulato
     pull: o.pull ? { upstream_on: true, ...o.pull } : { upstream_on: false, upstream_url: '', token: '', next_cron_time: 0 },
   };
   let pullTimer: NodeJS.Timeout | undefined;
+  let idleTimer: NodeJS.Timeout | undefined;
+  let asleep = o.asleep ?? !!o.pull;
+  // A push-mode simulator stays always on (as before) until it is first put to sleep.
+  let sleepy = asleep;
+  /** Requests that still answer asleep: the simulator's own controls, and the "screen". */
+  const alwaysOn = (url: string) => url.startsWith('/_sim/') || url.startsWith('/current.jpg');
+
+  function sleep() {
+    clearTimeout(idleTimer);
+    if (!asleep) app.log.info({ canvas: state.name }, '😴 asleep');
+    asleep = sleepy = true;
+  }
+  /** Back to sleep after max_idle seconds without a request (the fast mode compresses it). */
+  function armIdle() {
+    clearTimeout(idleTimer);
+    if (!sleepy && !state.pull.upstream_on) return;
+    idleTimer = setTimeout(sleep, o.fast ? 30_000 : Math.max(10, state.max_idle) * 1000);
+  }
+  function wake(via = 'button') {
+    if (asleep) app.log.info({ canvas: state.name, via }, '☀ awake');
+    asleep = false;
+    armIdle();
+  }
 
   const app: FastifyInstance = o.logger
     ? Fastify({ loggerInstance: o.logger, disableRequestLogging: true })
     : Fastify({ logger: { level: 'info' } });
   await app.register(multipart);
+
+  // Asleep: no answer at all, as when the real Canvas has its Wi-Fi off.
+  app.addHook('onRequest', async (req, reply) => {
+    if (alwaysOn(req.url)) return;
+    if (asleep) {
+      reply.hijack();
+      req.raw.socket.destroy();
+      return;
+    }
+    armIdle();
+  });
+  app.post<{ Querystring: { via?: string } }>('/_sim/wake', async (req) => {
+    wake(req.query.via);
+    return { status: 100 };
+  });
 
   /** URL to fetch, redirected to the hub's local origin when one is given. */
   const viaHub = (url: string) => {
@@ -106,7 +157,12 @@ export async function startSimulator(o: SimulatorOptions = {}): Promise<Simulato
   }));
   app.get('/state', async () => ({ status: 0, msg: 'idle' }));
   app.get('/whistle', async () => ({ status: 100 }));
-  for (const p of ['/showNext', '/sleep', '/reboot', '/clearScreen']) app.post(p, async () => ({ status: 100 }));
+  for (const p of ['/showNext', '/reboot', '/clearScreen']) app.post(p, async () => ({ status: 100 }));
+  app.post('/sleep', async (_req, reply) => {
+    // Answer first, then drop off the network.
+    reply.raw.once('finish', sleep);
+    return { status: 100 };
+  });
   app.post<{ Body: Record<string, number | string> }>('/settings', async (req) => {
     Object.assign(state, req.body);
     return { status: 100 };
@@ -175,6 +231,8 @@ export async function startSimulator(o: SimulatorOptions = {}): Promise<Simulato
       next_cron_time: b.cron_time ? Math.floor(Date.parse(b.cron_time) / 1000) : 0,
     };
     schedulePull();
+    // With pull on, the Canvas goes back to sleep once the hub is done configuring it.
+    if (state.pull.upstream_on) armIdle();
     return { status: 100 };
   });
 
@@ -191,6 +249,9 @@ export async function startSimulator(o: SimulatorOptions = {}): Promise<Simulato
   }
 
   async function doPull() {
+    // The cron wake: up only for the pull, then straight back to sleep if it was asleep.
+    const wasAsleep = asleep;
+    asleep = false;
     const pullId = crypto.randomUUID();
     const headers = { 'X-Access-Token': state.pull.token };
     const q = new URLSearchParams({
@@ -218,6 +279,7 @@ export async function startSimulator(o: SimulatorOptions = {}): Promise<Simulato
       app.log.error({ err }, 'pull failed; retrying in 10 min');
       state.pull.next_cron_time = Math.floor(Date.now() / 1000) + 600;
     }
+    if (wasAsleep) sleep();
     schedulePull();
   }
 
@@ -229,8 +291,12 @@ export async function startSimulator(o: SimulatorOptions = {}): Promise<Simulato
     app,
     port,
     current: () => state.current,
+    awake: () => !asleep,
+    wake,
+    sleep,
     close: async () => {
       clearTimeout(pullTimer);
+      clearTimeout(idleTimer);
       await app.close();
     },
   };

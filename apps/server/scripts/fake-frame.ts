@@ -19,3 +19,4 @@ const sim = await startSimulator({
   fast: !!process.env.FAKE_FAST,
 });
 sim.app.log.info(`Fake BLOOMIN8 canvas ${width}x${height} on http://127.0.0.1:${sim.port}`);
+sim.app.log.info(`Press its button (wake without pulling): curl -X POST http://127.0.0.1:${sim.port}/_sim/wake`);

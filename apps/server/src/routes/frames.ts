@@ -18,7 +18,7 @@ import { nextRun, parseSchedule } from '../lib/schedule.js';
 import { requestLang, tr } from '../i18n.js';
 import { isDefaultPill, resolvePill, type PillStyle } from '../imaging/pill.js';
 import { parsePlace } from '../lib/location.js';
-import { forgetTestCanvas, isSimulated, remember, startTestCanvas } from '../lib/simulators.js';
+import { forgetTestCanvas, isSimulated, remember, startTestCanvas, wakeTestCanvas } from '../lib/simulators.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
 export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
@@ -282,6 +282,14 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
     });
     remember(ctx, frame.id, sim, name);
     return publicFrame(ctx, getFrame(db, frame.id));
+  });
+
+  // Press the button of a test Canvas: it wakes without pulling and without telling the hub,
+  // like the real one, so "what happens when it is woken from elsewhere" can be tried.
+  app.post<{ Params: { id: string } }>('/api/frames/:id/test/button', async (req) => {
+    const frame = getFrame(db, +req.params.id);
+    if (!isSimulated(db, frame.id) || !wakeTestCanvas(frame.id)) throw new HttpError(400, 'unsupported_for_kind');
+    return { ok: true };
   });
 
 

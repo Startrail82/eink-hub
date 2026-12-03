@@ -48,6 +48,16 @@ export function remember(ctx: Ctx, frameId: number, sim: Simulator, name: string
   save(ctx.db, [...records(ctx.db).filter((r) => r.frameId !== frameId), { frameId, port: sim.port, name }]);
 }
 
+/**
+ * The button of a test Canvas, or a Bluetooth pulse to it: it wakes up without pulling and
+ * without telling the hub, as the real one does. False when it is not running.
+ */
+export function wakeTestCanvas(frameId: number, via = 'button') {
+  const sim = running.get(frameId);
+  sim?.wake(via);
+  return !!sim;
+}
+
 export async function forgetTestCanvas(db: DB, frameId: number) {
   await running.get(frameId)?.close();
   running.delete(frameId);
