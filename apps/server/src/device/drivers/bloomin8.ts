@@ -2,6 +2,7 @@ import type { Frame } from '../../db/schema.js';
 import type { Rendered } from '../../lib/images.js';
 import { normalizeMac } from '../ble.js';
 import { FrameClient, type DeviceInfo } from '../client.js';
+import { inferDiagonal, resolutionForDiagonal } from '../sizes.js';
 import { JPEG, type DeviceAction, type FrameDriver } from './types.js';
 
 /** Gallery on the Canvas where the hub drops what it pushes; trimmed to the latest few. */
@@ -12,13 +13,17 @@ export function infoToFrame(info: DeviceInfo): Partial<Frame> {
   const w = Number(info.width) || undefined;
   const h = Number(info.height) || undefined;
   const bleMac = normalizeMac(info.bt_mac);
+  const model = info.screen_model ?? info.board_model ?? null;
+  // Some firmware doesn't report its resolution: fall back to what the panel part number implies
+  // (EL285... = 28.5") instead of leaving the 1200x1600 default in place.
+  const fromModel = w && h ? null : resolutionForDiagonal(inferDiagonal({ model, width: 0, height: 0 }));
   return {
-    model: info.screen_model ?? info.board_model ?? null,
+    model,
     firmware: info.version ?? null,
     battery: typeof info.battery === 'number' ? info.battery : null,
     lastInfo: info,
     // Store native resolution portrait-first regardless of how the device reports it.
-    ...(w && h ? { width: Math.min(w, h), height: Math.max(w, h) } : {}),
+    ...(w && h ? { width: Math.min(w, h), height: Math.max(w, h) } : (fromModel ?? {})),
     ...(bleMac ? { bleMac } : {}),
   };
 }
