@@ -22,8 +22,18 @@ Changes are always made in the feature branch first and then merged into `deploy
 
 ## Working agreement
 
-- Every fix and feature is applied cumulatively to `deploy`, so all additions stay usable whatever the maintainer does with the upstream PRs.
-- Each feature also gets its own branch, based on `upstream/main`, and its own PR for the maintainer. Never mix features in one upstream PR.
+Goal: smooth flow with as little manual work as possible for the owner. Claude does the git and PR work end to end.
+
+For every fix or feature:
+
+1. Make it in its own branch, based on the latest upstream release tag (`git fetch upstream --tags`), one feature per branch.
+2. Check it: `npm test`, `npm run build`, and `node scripts/check-commits.mjs <base>..HEAD`. Every commit in the branch is a Conventional Commit (`fix(scope): ...`), because the upstream `commit-messages` check rejects anything else.
+3. Push the branch to the fork and open the PR for the maintainer (head `Startrail82:<branch>`, base `yayitazale:main`), filled in from the upstream PR template. If the branch no longer merges cleanly into upstream `main`, merge `upstream/main` into it.
+4. Merge the same branch into `deploy` right away, so the owner's own server always runs the latest upstream release plus all own work. When upstream publishes a new release, merge it into `deploy` as well. Raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts` and add a row to the table above.
+5. Merges into `deploy` are normal merges (no force-push). Never rewrite `deploy`.
+6. Tell the owner what was done and what is left. Only what a session cannot do is left to the owner.
+
+Known limits of a Claude session: it cannot push to or open PRs in `yayitazale/eink-hub` when the fork is attached (same repository name), and it cannot delete remote branches. For the upstream PR, start a session with `yayitazale/eink-hub` as source, or open the compare link by hand.
 
 ## Database migrations
 
