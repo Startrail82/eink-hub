@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Bluetooth, Copy, Download, Eraser, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bluetooth, CircleDot, Copy, Download, Eraser, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2 } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { FRAME_COLORS, FRAME_STYLES, KNOWN_DIAGONALS, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
@@ -830,6 +830,8 @@ export function FrameDetail() {
     },
   );
   const refresh = useAction(() => api.post(`/api/frames/${id}/refresh`), {});
+  // Test Canvas only: its button wakes it without pulling and without telling the hub.
+  const press = useAction(() => api.post(`/api/frames/${id}/test/button`), { success: t('detail.test_button_done') });
   const ble = useBleStatus();
   const settings = useSettings();
   const wake = useAction(() => api.post(`/api/frames/${id}/actions/wake`), { success: t('detail.woken') });
@@ -927,6 +929,11 @@ export function FrameDetail() {
               </div>
             </div>
             <div className="flex gap-1">
+              {f.simulated && (
+                <Button size="sm" variant="ghost" icon={<CircleDot className="size-4" />} title={t('detail.test_button_hint')} loading={press.isPending} onClick={() => press.mutate(undefined)}>
+                  {t('detail.test_button')}
+                </Button>
+              )}
               <Button size="sm" variant="ghost" icon={<Download className="size-4" />} title={t('detail.download_log_hint')} onClick={() => (window.location.href = `/api/frames/${id}/log`)}>
                 {t('detail.download_log')}
               </Button>

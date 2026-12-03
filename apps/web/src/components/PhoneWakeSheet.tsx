@@ -28,7 +28,11 @@ export function PhoneWakeSheet({ frame, open, onClose }: { frame: Frame; open: b
   const run = async () => {
     setStep('picking');
     try {
-      await (frame.simulated ? simulateWake : wakeWithThisDevice)(() => setStep('connecting'));
+      if (frame.simulated) {
+        // No radio: the "pulse" goes to the simulator, which then really wakes up.
+        await simulateWake(() => setStep('connecting'));
+        await api.post(`/api/frames/${frame.id}/test/button`);
+      } else await wakeWithThisDevice(() => setStep('connecting'));
     } catch (err) {
       if (isPickerCancelled(err)) return setStep('ready');
       setError('phoneWake.ble_error');
