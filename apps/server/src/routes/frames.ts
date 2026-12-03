@@ -9,7 +9,7 @@ import { describeKind, driverFor, isFrameKind, palettes, type DeviceAction, type
 import { infoToFrame } from '../device/drivers/bloomin8.js';
 import { SWITCHBOT_SIZES, SwitchBotApi, type SwitchBotSize } from '../device/drivers/switchbot.js';
 import { discover } from '../device/discovery.js';
-import { inferDiagonal } from '../device/sizes.js';
+import { inferDiagonal, resolutionForDiagonal } from '../device/sizes.js';
 import { HttpError, cloudUrlSetting, detectLocalUrl, localUrlSetting, qrUrl, type Ctx } from '../lib/context.js';
 import { prepareCollection } from '../lib/collections.js';
 import { ownImageIds } from '../lib/images.js';
@@ -347,6 +347,10 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
         const d = b.diagonal === null ? null : Number(b.diagonal);
         if (d !== null && !(d >= 4 && d <= 60)) throw new HttpError(400, 'diagonal_invalid');
         patch.diagonal = d === null ? null : Math.round(d * 10) / 10;
+        // A device that reports its own resolution keeps it; otherwise the chosen size decides.
+        const reported = frame.lastInfo as { width?: unknown; height?: unknown } | null;
+        const res = resolutionForDiagonal(patch.diagonal);
+        if (res && !(b.width && b.height) && !(Number(reported?.width) && Number(reported?.height))) Object.assign(patch, res);
       }
       if (b.appearance) {
         const a = b.appearance;
