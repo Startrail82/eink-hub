@@ -201,15 +201,17 @@ export async function requeueWelcome(ctx: Ctx, frame: Frame, hubUrl: string): Pr
 const delivering = new Map<number, Promise<boolean>>();
 
 /**
- * Hand a push-mode frame what is waiting for it (queued photo, else the welcome picture).
- * Called whenever the hub finds it awake, so a Canvas woken from elsewhere (phone, button)
- * gets it straight away instead of on the next scheduler tick. One delivery per frame at a time.
+ * Hand an awake frame what is waiting for it (queued photo, else the welcome picture).
+ * Called whenever the hub finds it awake, so a Canvas woken from elsewhere (phone, button,
+ * Bluetooth) gets it straight away instead of on the next scheduler tick. A Canvas in pull mode
+ * only calls /eink_pull at its cron time, not on these wakes, so it is pushed to as well, as
+ * displayImage does when it is awake. One delivery per frame at a time.
  * `run` wraps the device call (the scheduler passes its auto-wake). True when something was sent.
  */
 export function deliverQueued(ctx: Ctx, frame: Frame, run = (fn: () => Promise<void>) => fn()): Promise<boolean> {
   const busy = delivering.get(frame.id);
   if (busy) return busy;
-  if (frame.mode !== 'push' || !driverFor(ctx.db, frame).capabilities.push) return Promise.resolve(false);
+  if (!driverFor(ctx.db, frame).capabilities.push) return Promise.resolve(false);
   const p = (async () => {
     // Re-read: another delivery may just have emptied the queue.
     const f = getFrame(ctx.db, frame.id);
