@@ -24,3 +24,15 @@ export function inferDiagonal(f: Pick<Frame, 'model' | 'width' | 'height'>): num
   const long = Math.max(f.width, f.height);
   return BY_RESOLUTION[`${short}x${long}`] ?? null;
 }
+
+/** Native resolution (short x long side) of a known panel size, or null for an unknown one. */
+export function resolutionForDiagonal(d: number | null | undefined): { width: number; height: number } | null {
+  if (d == null) return null;
+  for (const [key, diag] of Object.entries(BY_RESOLUTION)) {
+    if (Math.abs(diag - d) < 0.05) {
+      const [width, height] = key.split('x').map(Number);
+      return { width, height };
+    }
+  }
+  return null;
+}

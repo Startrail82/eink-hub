@@ -71,3 +71,18 @@ describe('frame size and appearance', () => {
     expect(res.json().appearance).toEqual({ color: 'walnut', style: 'classic', mat: false });
   });
 });
+
+describe('resolution follows the size', () => {
+  it('maps a known diagonal to its native resolution', async () => {
+    const { resolutionForDiagonal } = await import('../src/device/sizes.js');
+    expect(resolutionForDiagonal(28.5)).toEqual({ width: 2160, height: 3060 });
+    expect(resolutionForDiagonal(13.3)).toEqual({ width: 1200, height: 1600 });
+    expect(resolutionForDiagonal(10)).toBeNull();
+  });
+
+  it('uses the panel part number when the device reports no resolution', async () => {
+    const { infoToFrame } = await import('../src/device/drivers/bloomin8.js');
+    expect(infoToFrame({ screen_model: 'EL285QF1' } as never)).toMatchObject({ width: 2160, height: 3060 });
+    expect(infoToFrame({ screen_model: 'EL285QF1', width: 1200, height: 1600 } as never)).toMatchObject({ width: 1200, height: 1600 });
+  });
+});
