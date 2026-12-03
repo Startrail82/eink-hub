@@ -8,6 +8,10 @@ import { JPEG, type DeviceAction, type FrameDriver } from './types.js';
 export const HUB_GALLERY = 'hub';
 const HUB_GALLERY_KEEP = 20;
 
+/**
+ * What a /deviceInfo answer says about the Canvas, as a patch for its row. Some firmware leaves the
+ * resolution out: then the row keeps the one it has, set from the screen size or by hand.
+ */
 export function infoToFrame(info: DeviceInfo): Partial<Frame> {
   const w = Number(info.width) || undefined;
   const h = Number(info.height) || undefined;

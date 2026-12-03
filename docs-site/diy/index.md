@@ -16,7 +16,7 @@ You have two options:
 Every wake-up is the same loop:
 
 1. **Connect to Wi-Fi.**
-2. **Ask the hub** `GET {hub}/of/v1/display` with `Authorization: Bearer <token>`. Optionally say how it is: battery, resolution, format it wants.
+2. **Ask the hub** `GET {hub}/of/v1/display` with `Authorization: Bearer <token>`. Say its resolution (`w`, `h`, required) and, optionally, how it is: battery, format it wants.
 3. If the answer is `"action": "show"`: **download `image_url`** and **draw it**. Remember its `id`.
 4. **Sleep `next_poll_s` seconds** (deep sleep on an ESP32), then go back to 1.
 

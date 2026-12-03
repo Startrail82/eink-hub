@@ -63,7 +63,12 @@ export function trmnlRoutes(app: FastifyInstance, ctx: Ctx) {
       ...(w > 0 && h > 0 ? { width: Math.min(w, h), height: Math.max(w, h) } : {}),
       ...(w > 0 && h > 0 && !frame.lastSeen ? { orientation: w > h ? ('landscape' as const) : ('portrait' as const) } : {}),
       ...(header(req, 'Model') ? { model: `TRMNL ${header(req, 'Model')}` } : {}),
-      lastInfo: { rssi: Number(header(req, 'RSSI')) || null, voltage: Number(header(req, 'Battery-Voltage')) || null },
+      lastInfo: {
+        rssi: Number(header(req, 'RSSI')) || null,
+        voltage: Number(header(req, 'Battery-Voltage')) || null,
+        // Same keys as a BLOOMIN8's /deviceInfo: the hub then knows the resolution came from the device.
+        ...(w > 0 && h > 0 ? { width: w, height: h } : {}),
+      },
     };
     const updated = { ...frame, ...seen };
     const { rendered, next } = await servePull(ctx, updated, { qrUrl: qrUrl(ctx.db, req), battery: batteryPercent(header(req, 'Battery-Voltage')), seen, now });

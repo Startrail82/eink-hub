@@ -47,17 +47,22 @@ export function frameByToken(ctx: Ctx, token: string, kind: Frame['kind']) {
     .get();
 }
 
+/** The panel resolution the frame sends as hung (`w` × `h`), or null when it is missing or out of range. */
+function panelSize(q: DisplayQuery) {
+  const w = Number(q.w);
+  const h = Number(q.h);
+  return Number.isInteger(w) && Number.isInteger(h) && w > 0 && h > 0 && w <= 4096 && h <= 4096 ? { w, h } : null;
+}
+
 /** What the frame says about itself, as a patch for its row. */
 function selfDescription(frame: Frame, q: DisplayQuery): Partial<Frame> {
   const patch: Partial<Frame> = {};
   const config: FrameConfig = { ...frame.config };
-  const w = Number(q.w);
-  const h = Number(q.h);
-  if (w > 0 && h > 0 && w <= 4096 && h <= 4096) {
-    Object.assign(patch, { width: Math.min(w, h), height: Math.max(w, h) });
-    // First contact decides how it hangs; afterwards that's the user's call.
-    if (!frame.lastSeen) patch.orientation = w > h ? 'landscape' : 'portrait';
-  }
+  // Required: the route refuses a poll without a valid resolution before getting here.
+  const { w, h } = panelSize(q)!;
+  Object.assign(patch, { width: Math.min(w, h), height: Math.max(w, h) });
+  // First contact decides how it hangs; afterwards that's the user's call.
+  if (!frame.lastSeen) patch.orientation = w > h ? 'landscape' : 'portrait';
   if (q.format && ['jpeg', 'png', 'bmp'].includes(q.format)) {
     const format: ImageFormat = { type: q.format as ImageFormat['type'] };
     if (q.palette && palettes.includes(q.palette as Palette)) format.palette = q.palette as Palette;
@@ -68,7 +73,7 @@ function selfDescription(frame: Frame, q: DisplayQuery): Partial<Frame> {
   if (q.fw) patch.firmware = q.fw.slice(0, 40);
   // Same keys a BLOOMIN8 reports, so the Canvas page reads them the same way for every frame.
   const bytes = (v?: string) => (v !== undefined && Number(v) >= 0 && Number.isFinite(Number(v)) ? Number(v) : undefined);
-  const info: Record<string, unknown> = { ...(frame.lastInfo ?? {}), rssi: q.rssi !== undefined ? Number(q.rssi) : undefined, w, h };
+  const info: Record<string, unknown> = { ...(frame.lastInfo ?? {}), rssi: q.rssi !== undefined ? Number(q.rssi) : undefined, width: w, height: h, w: undefined, h: undefined };
   if (q.ssid !== undefined) info.sta_ssid = q.ssid.slice(0, 64) || undefined;
   if (q.ip !== undefined) info.sta_ip = /^[0-9a-fA-F:.]{2,45}$/.test(q.ip) ? q.ip : undefined;
   if (q.storage_free !== undefined) info.free_size = bytes(q.storage_free);
@@ -81,6 +86,8 @@ export function openFrameRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get<{ Querystring: DisplayQuery }>('/of/v1/display', async (req, reply) => {
     const frame = frameByToken(ctx, bearer(req), 'openframe');
     if (!frame) return reply.code(401).send({ error: 'unknown token' });
+    // The hub renders at the frame's own resolution, so it must say what it is on every poll.
+    if (!panelSize(req.query)) return reply.code(400).send({ error: 'resolution_required' });
     const now = new Date();
     const battery = req.query.battery !== undefined ? Number(req.query.battery) : null;
     const seen = selfDescription(frame, req.query);
