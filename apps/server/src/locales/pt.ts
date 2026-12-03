@@ -66,7 +66,7 @@ export const pt: Catalogue = {
   unsupported_for_kind: 'Este tipo de moldura não suporta esta ação',
   unknown_kind: 'Tipo de moldura desconhecido',
   switchbot_not_configured: 'Faltam o token, o segredo ou o dispositivo do SwitchBot',
-  switchbot_public_url: 'O SwitchBot transfere a foto pela Internet: defina nas Definições um endereço público https (externo ou o das molduras na nuvem)',
+  switchbot_album_full: 'O álbum da moldura SwitchBot está cheio e não foi possível libertar espaço: apague algumas fotos na app SwitchBot',
   trmnl_mac_missing: 'Falta o endereço MAC do dispositivo TRMNL',
   service_unreachable: 'Não foi possível ligar a {service}',
   service_timeout: '{service} não respondeu a tempo',

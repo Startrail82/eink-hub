@@ -69,7 +69,7 @@ export const cs: Catalogue = {
   unsupported_for_kind: 'Tento druh rámečku tuto akci nepodporuje',
   unknown_kind: 'Neznámý druh rámečku',
   switchbot_not_configured: 'Chybí token, secret nebo zařízení SwitchBot',
-  switchbot_public_url: 'SwitchBot stahuje fotku přes internet: nastavte v Nastavení veřejnou adresu https (externí, nebo tu pro cloudové rámečky)',
+  switchbot_album_full: 'Album rámečku SwitchBot je plné a nepodařilo se uvolnit místo: smažte některé fotky v aplikaci SwitchBot',
   trmnl_mac_missing: 'Chybí adresa MAC zařízení TRMNL',
   service_unreachable: 'Nelze se připojit k {service}',
   service_timeout: '{service} neodpověděl včas',

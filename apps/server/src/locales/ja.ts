@@ -66,7 +66,7 @@ export const ja: Catalogue = {
   unsupported_for_kind: 'この種類のフレームはこの操作に対応していません',
   unknown_kind: '不明なフレームの種類です',
   switchbot_not_configured: 'SwitchBotのトークン、シークレット、またはデバイスがありません',
-  switchbot_public_url: 'SwitchBotはインターネット経由で写真をダウンロードします。設定で公開httpsアドレス（外部用、またはクラウドフレーム用）を設定してください',
+  switchbot_album_full: 'SwitchBotフレームのアルバムがいっぱいで、空きを作れませんでした。SwitchBotアプリで写真を削除してください',
   trmnl_mac_missing: 'TRMNLデバイスのMACアドレスがありません',
   service_unreachable: '{service} に接続できませんでした',
   service_timeout: '{service} が時間内に応答しませんでした',

@@ -66,7 +66,7 @@ export const ca: Catalogue = {
   unsupported_for_kind: 'Aquest tipus de marc no admet aquesta acció',
   unknown_kind: 'Tipus de marc desconegut',
   switchbot_not_configured: 'Falten el token, el secret o el dispositiu de SwitchBot',
-  switchbot_public_url: 'SwitchBot baixa la foto des d’Internet: configura a Configuració una adreça pública amb https (externa o per a marcs al núvol)',
+  switchbot_album_full: 'L’àlbum del marc SwitchBot és ple i no s’ha pogut alliberar espai: esborra alguna foto des de l’app de SwitchBot',
   trmnl_mac_missing: 'Falta l’adreça MAC del dispositiu TRMNL',
   service_unreachable: 'No s’ha pogut connectar amb {service}',
   service_timeout: '{service} no ha respost a temps',

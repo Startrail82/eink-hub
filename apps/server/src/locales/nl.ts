@@ -66,7 +66,7 @@ export const nl: Catalogue = {
   unsupported_for_kind: 'Dit soort lijst ondersteunt dat niet',
   unknown_kind: 'Onbekend soort lijst',
   switchbot_not_configured: 'Het token, de secret of het apparaat van SwitchBot ontbreekt',
-  switchbot_public_url: 'SwitchBot downloadt de foto via internet: stel bij Instellingen een openbaar https-adres in (extern, of dat voor cloudlijsten)',
+  switchbot_album_full: 'Het album van de SwitchBot-lijst is vol en er kon geen ruimte worden gemaakt: verwijder foto’s in de SwitchBot-app',
   trmnl_mac_missing: 'Het MAC-adres van het TRMNL-apparaat ontbreekt',
   service_unreachable: 'Kan geen verbinding maken met {service}',
   service_timeout: '{service} antwoordde niet op tijd',

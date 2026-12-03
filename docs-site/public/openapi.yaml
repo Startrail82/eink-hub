@@ -519,8 +519,6 @@ paths:
                   externalUrl: { type: string, description: Only what is configured }
                   externalUrlEffective: { type: string }
                   externalUrlSource: { type: string }
-                  cloudUrl: { type: string }
-                  cloudUrlEffective: { type: string }
                   language: { type: [string, 'null'] }
                   location: { oneOf: [{ $ref: '#/components/schemas/Place' }, { type: 'null' }] }
                   homeCountry: { type: string, description: The country of `location`, or the one chosen before locations existed }
@@ -541,7 +539,6 @@ paths:
                 immichApiKey: { type: string }
                 localUrl: { type: string }
                 externalUrl: { type: string }
-                cloudUrl: { type: string }
                 defaultFit: { $ref: '#/components/schemas/Fit' }
                 language: { type: string, example: es }
                 location:

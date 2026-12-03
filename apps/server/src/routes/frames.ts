@@ -10,7 +10,7 @@ import { infoToFrame } from '../device/drivers/bloomin8.js';
 import { SWITCHBOT_SIZES, SwitchBotApi, type SwitchBotSize } from '../device/drivers/switchbot.js';
 import { discover } from '../device/discovery.js';
 import { inferDiagonal, resolutionForDiagonal } from '../device/sizes.js';
-import { HttpError, cloudUrlSetting, detectLocalUrl, localUrlSetting, qrUrl, type Ctx } from '../lib/context.js';
+import { HttpError, detectLocalUrl, localUrlSetting, qrUrl, type Ctx } from '../lib/context.js';
 import { prepareCollection } from '../lib/collections.js';
 import { ownImageIds } from '../lib/images.js';
 import { assignmentOptions, chooseNextImage, deliverQueued, displayImage, getAssignment, getAssignments, getFrame, markOnline, pushWelcome, requeueWelcome } from '../lib/display.js';
@@ -43,10 +43,17 @@ export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
   return getFrame(ctx.db, frame.id);
 }
 
-/** A cloud frame reports the URL it shows: once it is our latest render, that push really landed. */
-function confirmCloudDelivery(ctx: Ctx, frame: Frame, status: Record<string, unknown> | null | undefined) {
+/**
+ * A cloud frame reports the URL of what it shows. Pictures are uploaded as base64, so that URL is
+ * SwitchBot's own: once it changes after a push, the frame picked up the picture we sent.
+ * (A URL with our render's hash in it, from when the cloud downloaded it from the hub, counts too.)
+ * `frame` is the row before this status read, so its lastInfo holds the previous URL.
+ */
+export function confirmCloudDelivery(ctx: Ctx, frame: Frame, status: Record<string, unknown> | null | undefined) {
   const url = typeof status?.imageUrl === 'string' ? status.imageUrl : '';
-  if (!frame.currentRender || !url.includes(frame.currentRender)) return;
+  const before = typeof frame.lastInfo?.imageUrl === 'string' ? frame.lastInfo.imageUrl : '';
+  const ours = !!frame.currentRender && url.includes(frame.currentRender);
+  if (!url || (!ours && url === before)) return;
   const last = ctx.db.select().from(schema.history).where(eq(schema.history.frameId, frame.id)).orderBy(desc(schema.history.shownAt)).limit(1).get();
   if (last && last.success === null) ctx.db.update(schema.history).set({ success: true }).where(eq(schema.history.id, last.id)).run();
 }
@@ -145,7 +152,6 @@ async function addOtherFrame(ctx: Ctx, req: FastifyRequest, b: AddFrameBody & { 
   let values: typeof schema.frames.$inferInsert;
   if (b.kind === 'switchbot') {
     if (!b.token?.trim() || !b.secret?.trim() || !b.deviceId?.trim()) throw new HttpError(400, 'switchbot_not_configured');
-    if (!/^https:\/\//.test(cloudUrlSetting(db))) throw new HttpError(400, 'switchbot_public_url');
     const dup = all.find((f) => f.kind === 'switchbot' && f.config?.deviceId === b.deviceId);
     if (dup) throw new HttpError(409, 'canvas_already_added', { name: dup.name });
     const config: FrameConfig = { token: b.token.trim(), secret: b.secret.trim(), deviceId: b.deviceId.trim() };

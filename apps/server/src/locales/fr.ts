@@ -66,7 +66,7 @@ export const fr: Catalogue = {
   unsupported_for_kind: 'Ce type de cadre ne prend pas en charge cette action',
   unknown_kind: 'Type de cadre inconnu',
   switchbot_not_configured: 'Le token, le secret ou l’appareil SwitchBot est manquant',
-  switchbot_public_url: 'SwitchBot télécharge la photo via Internet : définissez dans les Réglages une adresse publique en https (externe, ou celle des cadres cloud)',
+  switchbot_album_full: 'L’album du cadre SwitchBot est plein et aucune place n’a pu être libérée : supprimez des photos dans l’app SwitchBot',
   trmnl_mac_missing: 'L’adresse MAC de l’appareil TRMNL est manquante',
   service_unreachable: 'Impossible de se connecter à {service}',
   service_timeout: '{service} n’a pas répondu à temps',

@@ -1,20 +1,19 @@
 import type { DB } from '../../db/index.js';
 import type { Frame } from '../../db/schema.js';
-import { cloudUrlSetting } from '../../lib/context.js';
 import { Bloomin8Driver } from './bloomin8.js';
 import { OpenFrameDriver, TrmnlDriver } from './pull.js';
 import { SWITCHBOT_CAPABILITIES, SwitchBotDriver } from './switchbot.js';
-import { JPEG, frameKinds, type FrameDriver, type FrameKind, type ImageFormat } from './types.js';
+import { JPEG, frameKinds, type DriverLog, type FrameDriver, type FrameKind, type ImageFormat } from './types.js';
 
 export * from './types.js';
 
 export const isFrameKind = (v: unknown): v is FrameKind => frameKinds.includes(v as FrameKind);
 
-/** The driver that talks to this frame. Cheap to build: make one per operation. */
-export function driverFor(db: DB, frame: Frame): FrameDriver {
+/** The driver that talks to this frame. Cheap to build: make one per operation. `log` gets what the device answered, where a driver has something worth keeping. */
+export function driverFor(db: DB, frame: Frame, log?: DriverLog): FrameDriver {
   switch (frame.kind) {
     case 'switchbot':
-      return new SwitchBotDriver(frame, { publicUrl: cloudUrlSetting(db) });
+      return new SwitchBotDriver(frame, log);
     case 'openframe':
       return new OpenFrameDriver(frame);
     case 'trmnl':

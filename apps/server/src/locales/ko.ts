@@ -66,7 +66,7 @@ export const ko: Catalogue = {
   unsupported_for_kind: '이 유형의 프레임은 이 동작을 지원하지 않습니다',
   unknown_kind: '알 수 없는 프레임 유형입니다',
   switchbot_not_configured: 'SwitchBot 토큰, 시크릿 또는 기기가 없습니다',
-  switchbot_public_url: 'SwitchBot은 인터넷으로 사진을 내려받습니다. 설정에서 공개 https 주소(외부용 또는 클라우드 프레임용)를 지정하세요',
+  switchbot_album_full: 'SwitchBot 액자의 앨범이 가득 차서 공간을 확보하지 못했습니다. SwitchBot 앱에서 사진을 삭제하세요',
   trmnl_mac_missing: 'TRMNL 기기의 MAC 주소가 없습니다',
   service_unreachable: '{service}에 연결할 수 없습니다',
   service_timeout: '{service}이(가) 제시간에 응답하지 않았습니다',

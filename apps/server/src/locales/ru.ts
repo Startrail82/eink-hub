@@ -69,7 +69,7 @@ export const ru: Catalogue = {
   unsupported_for_kind: 'Этот тип рамки не поддерживает это действие',
   unknown_kind: 'Неизвестный тип рамки',
   switchbot_not_configured: 'Не указан токен, секрет или устройство SwitchBot',
-  switchbot_public_url: 'SwitchBot скачивает фото через интернет: задайте в Настройках публичный адрес https (внешний или для облачных рамок)',
+  switchbot_album_full: 'Альбом рамки SwitchBot заполнен, освободить место не удалось: удалите несколько фото в приложении SwitchBot',
   trmnl_mac_missing: 'Не указан MAC-адрес устройства TRMNL',
   service_unreachable: 'Не удалось подключиться к {service}',
   service_timeout: '{service} не ответил вовремя',

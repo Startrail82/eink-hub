@@ -166,6 +166,10 @@ script **inserts** the new section above the previous ones without
 regenerating the rest, so what has already been published — including the
 hand-written `0.1.0` entry — never changes.
 
+Notes that commit messages can't carry (upgrade steps, removed settings) go by
+hand under `## [Unreleased]` at the top. On release the script moves them into
+the new version's section, after the generated entries.
+
 Nothing needs installing: the script calls `npx git-cliff@2`.
 
 ### Contributor credits
