@@ -71,3 +71,101 @@ describe('frame size and appearance', () => {
     expect(res.json().appearance).toEqual({ color: 'walnut', style: 'classic', mat: false });
   });
 });
+
+describe('resolution and size', () => {
+  const insert = (values: Partial<typeof schema.frames.$inferInsert> = {}) =>
+    db
+      .insert(schema.frames)
+      .values({ name: 'Res', host: '127.0.0.1:1', upstreamToken: String(Math.random()), createdAt: Date.now(), ...values })
+      .returning()
+      .get();
+  const patch = (id: number, payload: Record<string, unknown>) => app.inject({ method: 'PATCH', url: `/api/frames/${id}`, payload });
+
+  it('maps known sizes to their resolution, and reads what the device reported', async () => {
+    const { resolutionForDiagonal, reportedResolution } = await import('../src/device/sizes.js');
+    expect(resolutionForDiagonal(28.5)).toEqual({ width: 2160, height: 3060 });
+    expect(resolutionForDiagonal(13.3)).toEqual({ width: 1200, height: 1600 });
+    expect(resolutionForDiagonal(10)).toBeNull();
+    expect(resolutionForDiagonal(null)).toBeNull();
+    expect(reportedResolution({ lastInfo: { width: 1600, height: 1200 } })).toEqual({ width: 1200, height: 1600 });
+    expect(reportedResolution({ lastInfo: { battery: 80 } })).toBeNull();
+    expect(reportedResolution({ lastInfo: null })).toBeNull();
+  });
+
+  it('a sync keeps the resolution unless the Canvas reports one', async () => {
+    const { infoToFrame } = await import('../src/device/drivers/bloomin8.js');
+    // The part number doesn't decide it: the size or the user does.
+    expect(infoToFrame({ screen_model: 'EL285QF1' } as never)).not.toHaveProperty('width');
+    expect(infoToFrame({ screen_model: 'EL285QF1', width: 1600, height: 1200 } as never)).toMatchObject({ width: 1200, height: 1600 });
+  });
+
+  it('a BLOOMIN8 that does not report it: the size decides, and a hand-set one is kept', async () => {
+    const f = insert({ model: 'EL285QF1' });
+    let res = await app.inject({ url: `/api/frames/${f.id}` });
+    expect(res.json()).toMatchObject({ width: 1200, height: 1600, resolutionReported: false });
+
+    res = await patch(f.id, { diagonal: 28.5 });
+    expect(res.json()).toMatchObject({ width: 2160, height: 3060 });
+
+    // "Other": a size and a resolution typed in.
+    res = await patch(f.id, { diagonal: 25, width: 2000, height: 1500 });
+    expect(res.json()).toMatchObject({ diagonal: 25, width: 1500, height: 2000 });
+    // Saving the frame's look again sends the same size: the typed resolution stays.
+    res = await patch(f.id, { diagonal: 25, appearance: { color: 'oak' } });
+    expect(res.json()).toMatchObject({ width: 1500, height: 2000 });
+    // An unknown size alone doesn't change it either.
+    res = await patch(f.id, { diagonal: 20 });
+    expect(res.json()).toMatchObject({ width: 1500, height: 2000 });
+
+    for (const bad of [{ width: 50, height: 1600 }, { width: 1200 }, { width: 1200.5, height: 1600 }, { width: 5000, height: 1600 }]) {
+      res = await patch(f.id, bad);
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error).toMatch(/100 and 4096/);
+    }
+
+    // Back to automatic: the resolution stays as it is.
+    res = await patch(f.id, { diagonal: null });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, diagonalInferred: true, width: 1500, height: 2000 });
+
+    // What the card sends: a known size and its resolution, adjusted by hand.
+    res = await patch(f.id, { diagonal: 13.3, width: 1240, height: 1600 });
+    expect(res.json()).toMatchObject({ diagonal: 13.3, width: 1240, height: 1600 });
+  });
+
+  it('a BLOOMIN8 that reports it: neither the size nor a typed one changes it', async () => {
+    const f = insert({ model: 'EL133UF1', width: 1200, height: 1600, lastInfo: { width: 1200, height: 1600 } });
+    let res = await patch(f.id, { diagonal: 28.5 });
+    expect(res.json()).toMatchObject({ diagonal: 28.5, width: 1200, height: 1600, resolutionReported: true });
+    res = await patch(f.id, { width: 2160, height: 3060 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.stringify(res.json())).toMatch(/reports its own resolution/);
+  });
+
+  it('a SwitchBot only takes its own sizes, and never a typed resolution', async () => {
+    const f = insert({ kind: 'switchbot', model: 'AI Art Frame 13.3"', width: 1200, height: 1600 });
+    let res = await patch(f.id, { diagonal: 31.5 });
+    expect(res.json()).toMatchObject({ width: 1440, height: 2560 });
+    res = await patch(f.id, { diagonal: 28.5 });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.stringify(res.json())).toMatch(/only comes in 7.3″, 13.3″, 31.5″/);
+    res = await patch(f.id, { width: 1200, height: 1600 });
+    expect(res.statusCode).toBe(400);
+    // Back to automatic keeps what it has.
+    res = await patch(f.id, { diagonal: null });
+    expect(res.json()).toMatchObject({ width: 1440, height: 2560 });
+  });
+
+  it('Open Frame and TRMNL report it on every poll, and the size leaves it alone', async () => {
+    const of = (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'openframe', name: 'OF', width: 800, height: 480 } })).json();
+    await app.inject({ url: '/of/v1/display?w=600&h=448', headers: { authorization: `Bearer ${of.upstreamToken}`, host: 'hub.local:8080' } });
+    let res = await patch(of.id, { diagonal: 13.3 });
+    expect(res.json()).toMatchObject({ width: 448, height: 600, resolutionReported: true });
+    expect(res.json().lastInfo).toMatchObject({ width: 600, height: 448 });
+    expect(res.json().lastInfo.w).toBeUndefined();
+
+    const tr = insert({ kind: 'trmnl', host: 'trmnl:AA', deviceId: 'AA', mode: 'pull' });
+    await app.inject({ url: '/api/display', headers: { 'access-token': tr.upstreamToken, width: '800', height: '480' } });
+    res = await patch(tr.id, { diagonal: 13.3 });
+    expect(res.json()).toMatchObject({ width: 480, height: 800, resolutionReported: true });
+  });
+});

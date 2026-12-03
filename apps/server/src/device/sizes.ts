@@ -1,12 +1,14 @@
 import type { Frame } from '../db/schema.js';
 
-/** Known E Ink panels by resolution (short × long side) → diagonal in inches. */
-const BY_RESOLUTION: Record<string, number> = {
-  '480x800': 7.3,
-  '1200x1600': 13.3,
-  '2160x3060': 28.5,
-  '1440x2560': 31.5,
-};
+/** Known E Ink panels: diagonal in inches and native resolution (short × long side). */
+const PANELS = [
+  { diagonal: 7.3, width: 480, height: 800 },
+  { diagonal: 13.3, width: 1200, height: 1600 },
+  { diagonal: 28.5, width: 2160, height: 3060 },
+  { diagonal: 31.5, width: 1440, height: 2560 },
+] as const;
+
+const BY_RESOLUTION: Record<string, number> = Object.fromEntries(PANELS.map((p) => [`${p.width}x${p.height}`, p.diagonal]));
 
 /**
  * Physical screen diagonal in inches, from what the frame tells us about itself:
@@ -23,4 +25,20 @@ export function inferDiagonal(f: Pick<Frame, 'model' | 'width' | 'height'>): num
   const short = Math.min(f.width, f.height);
   const long = Math.max(f.width, f.height);
   return BY_RESOLUTION[`${short}x${long}`] ?? null;
+}
+
+/** Native resolution (short × long side) of a known panel size, or null for an unknown one. */
+export function resolutionForDiagonal(d: number | null | undefined): { width: number; height: number } | null {
+  const p = d == null ? undefined : PANELS.find((x) => x.diagonal === d);
+  return p ? { width: p.width, height: p.height } : null;
+}
+
+/**
+ * The resolution the device itself reported on its last contact (short × long side), or null.
+ * BLOOMIN8 keeps its /deviceInfo there; Open Frame and TRMNL store what each poll says.
+ */
+export function reportedResolution(f: Pick<Frame, 'lastInfo'>): { width: number; height: number } | null {
+  const w = Number(f.lastInfo?.width);
+  const h = Number(f.lastInfo?.height);
+  return w > 0 && h > 0 ? { width: Math.min(w, h), height: Math.max(w, h) } : null;
 }

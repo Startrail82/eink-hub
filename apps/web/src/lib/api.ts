@@ -205,6 +205,8 @@ export interface Frame {
   /** Screen diagonal in inches: set by hand, or inferred from model/resolution (null if unknown). */
   diagonal: number | null;
   diagonalInferred: boolean;
+  /** The device told the hub its resolution: it can't be changed by hand or by the size. */
+  resolutionReported: boolean;
   /** How the frame around it looks in the mockups. */
   appearance: FrameAppearance;
 }

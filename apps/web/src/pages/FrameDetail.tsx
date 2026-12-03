@@ -4,7 +4,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Bluetooth, CircleDot, Copy, Download, Eraser, Image as ImageIcon, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2 } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
-import { FRAME_COLORS, FRAME_STYLES, KNOWN_DIAGONALS, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
+import { FRAME_COLORS, FRAME_STYLES, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
+import { PanelSizeFields, usePanelSize } from '../components/PanelSizeFields';
 import { dateTime, formatBytes, formatPercent, relativeTime } from '../lib/format';
 import { useAction, useBleStatus, useFrame, useSettings } from '../lib/hooks';
 import { phoneWakeSupport } from '../lib/webBluetooth';
@@ -543,14 +544,13 @@ const SWATCH: Record<string, string> = { black: '#1d1c1a', white: '#f3f1ec' };
 function FrameLookSettings({ frame }: { frame: Frame }) {
   const { t } = useI18n();
   const [look, setLook] = useState(() => withDefaults(frame.appearance));
-  // '' = automatic (from the model / resolution).
-  const known = frame.diagonal != null && KNOWN_DIAGONALS.includes(frame.diagonal);
-  const [size, setSize] = useState(frame.diagonalInferred ? '' : known ? String(frame.diagonal) : 'other');
-  const [custom, setCustom] = useState(frame.diagonalInferred || known ? '' : String(frame.diagonal));
-  const diagonal = size === 'other' ? Number(custom) || null : size ? Number(size) : null;
+  const panel = usePanelSize(frame);
   const set = (p: Partial<FrameAppearance>) => setLook((l) => ({ ...l, ...p }));
-  const save = useAction(() => api.patch(`/api/frames/${frame.id}`, { appearance: look, diagonal }), { success: t('common.saved') });
-  const preview = { ...frame, diagonal: size === '' && frame.diagonalInferred ? frame.diagonal : diagonal };
+  const save = useAction(
+    () => api.patch(`/api/frames/${frame.id}`, { appearance: look, ...panel.payload }),
+    { success: t('common.saved') },
+  );
+  const preview = { ...frame, ...panel.resolution, diagonal: panel.size === '' && frame.diagonalInferred ? frame.diagonal : panel.diagonal };
 
   return (
     <div className="border-t border-line pt-6">
@@ -558,33 +558,7 @@ function FrameLookSettings({ frame }: { frame: Frame }) {
       <p className="mb-4 text-xs text-muted">{t('canvasSettings.frame_hint')}</p>
       <div className="grid gap-6 sm:grid-cols-[1fr_200px]">
         <div className="space-y-4">
-          <Field
-            group
-            label={t('canvasSettings.frame_size')}
-            hint={
-              size !== '' || !frame.diagonalInferred
-                ? undefined
-                : frame.diagonal != null
-                  ? t('canvasSettings.frame_size_detected', { size: frame.diagonal })
-                  : t('canvasSettings.frame_size_unknown')
-            }
-          >
-            <div className="flex gap-2">
-              <Select
-                aria-label={t('canvasSettings.frame_size')}
-                value={size}
-                onChange={setSize}
-                options={[
-                  { value: '', label: t('canvasSettings.frame_size_auto') },
-                  ...KNOWN_DIAGONALS.map((d) => ({ value: String(d), label: `${d}″` })),
-                  { value: 'other', label: t('canvasSettings.frame_size_other') },
-                ]}
-              />
-              {size === 'other' && (
-                <input type="number" step="0.1" min="4" max="60" className={cx(inputClass, 'w-28')} value={custom} onChange={(e) => setCustom(e.target.value)} />
-              )}
-            </div>
-          </Field>
+          <PanelSizeFields panel={panel} />
           <Toggle label={t('canvasSettings.frame_mat')} hint={t('canvasSettings.frame_mat_hint')} checked={look.mat} onChange={(mat) => set({ mat })} />
           <Field label={t('canvasSettings.frame_color')} group>
             <div className="flex flex-wrap gap-3">

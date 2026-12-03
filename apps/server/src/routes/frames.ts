@@ -9,7 +9,7 @@ import { describeKind, driverFor, isFrameKind, palettes, type DeviceAction, type
 import { infoToFrame } from '../device/drivers/bloomin8.js';
 import { SWITCHBOT_SIZES, SwitchBotApi, type SwitchBotSize } from '../device/drivers/switchbot.js';
 import { discover } from '../device/discovery.js';
-import { inferDiagonal } from '../device/sizes.js';
+import { inferDiagonal, reportedResolution, resolutionForDiagonal } from '../device/sizes.js';
 import { HttpError, detectLocalUrl, localUrlSetting, qrUrl, type Ctx } from '../lib/context.js';
 import { prepareCollection } from '../lib/collections.js';
 import { ownImageIds } from '../lib/images.js';
@@ -70,12 +70,25 @@ export function publicFrame(ctx: Ctx, f: Frame) {
     config,
     diagonal,
     diagonalInferred: f.diagonal == null,
+    // The device said its resolution on its last contact: nobody can change it here.
+    resolutionReported: !!reportedResolution(f),
     ...kind,
     // The schedule that changes next (for clients with one schedule per Canvas), and all of them.
     assignment: getAssignment(ctx.db, f.id) ?? null,
     assignments: getAssignments(ctx.db, f.id),
     simulated: isSimulated(ctx.db, f.id),
   };
+}
+
+/** The resolution a frame should take for a newly chosen size, or null to keep the one it has. */
+function resolutionForSize(frame: Frame, diagonal: number | null) {
+  if (diagonal == null || reportedResolution(frame)) return null;
+  if (frame.kind === 'switchbot') {
+    const size = SWITCHBOT_SIZES[String(diagonal) as SwitchBotSize];
+    if (!size) throw new HttpError(400, 'size_unsupported', { sizes: Object.keys(SWITCHBOT_SIZES).map((k) => `${k}″`).join(', ') });
+    return { ...size };
+  }
+  return resolutionForDiagonal(diagonal);
 }
 
 /**
@@ -342,7 +355,17 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
       if (b.orientation === 'portrait' || b.orientation === 'landscape') patch.orientation = b.orientation;
       if (b.rotate === 90 || b.rotate === 270) patch.rotate = b.rotate;
       if (b.pullSchedule !== undefined) patch.pullSchedule = parseSchedule(b.pullSchedule);
-      if (b.width && b.height) Object.assign(patch, { width: Math.min(b.width, b.height), height: Math.max(b.width, b.height) });
+      // Resolution by hand: only for a frame that doesn't report it and isn't tied to a model's.
+      const byHand = b.width !== undefined || b.height !== undefined;
+      if (byHand) {
+        if (reportedResolution(frame)) throw new HttpError(400, 'resolution_reported');
+        if (frame.kind === 'switchbot') throw new HttpError(400, 'resolution_fixed');
+        const w = Number(b.width);
+        const h = Number(b.height);
+        const ok = (n: number) => Number.isInteger(n) && n >= 100 && n <= 4096;
+        if (!ok(w) || !ok(h)) throw new HttpError(400, 'resolution_invalid');
+        Object.assign(patch, { width: Math.min(w, h), height: Math.max(w, h) });
+      }
       if (b.bleMac !== undefined) {
         const mac = b.bleMac ? normalizeMac(b.bleMac) : null;
         if (b.bleMac && !mac) throw new HttpError(400, 'ble_mac_invalid');
@@ -353,6 +376,10 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
         const d = b.diagonal === null ? null : Number(b.diagonal);
         if (d !== null && !(d >= 4 && d <= 60)) throw new HttpError(400, 'diagonal_invalid');
         patch.diagonal = d === null ? null : Math.round(d * 10) / 10;
+        // A new size brings its resolution along, unless the device reports its own or it was typed in.
+        // Saving the same size again (with the frame's look) leaves a hand-set resolution alone.
+        const res = !byHand && patch.diagonal !== frame.diagonal ? resolutionForSize(frame, patch.diagonal) : null;
+        if (res) Object.assign(patch, res);
       }
       if (b.appearance) {
         const a = b.appearance;
@@ -364,9 +391,13 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
       }
       if (Object.keys(patch).length) db.update(schema.frames).set(patch).where(eq(schema.frames.id, id)).run();
       const updated = getFrame(db, id);
-      // The welcome picture is drawn for one orientation: redraw it so the Canvas isn't left
-      // showing a sideways one. In the background, as waking the Canvas can take a while.
-      const turned = updated.orientation !== frame.orientation || (updated.orientation === 'landscape' && updated.rotate !== frame.rotate);
+      // The welcome picture is drawn for one orientation and resolution: redraw it so the Canvas
+      // isn't left showing a sideways or wrongly sized one. In the background, as waking it can take a while.
+      const turned =
+        updated.orientation !== frame.orientation ||
+        (updated.orientation === 'landscape' && updated.rotate !== frame.rotate) ||
+        updated.width !== frame.width ||
+        updated.height !== frame.height;
       if (turned && frame.welcomeShown && !frame.currentImageId && !frame.pendingImageId) {
         requeueWelcome(ctx, updated, qrUrl(db, req)).catch((err) => req.log.warn({ err, frame: id }, 'welcome resend failed'));
       }

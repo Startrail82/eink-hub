@@ -9,6 +9,7 @@ import { FrameMockup } from '../components/FrameMockup';
 import { OrientationField, type Orientation } from '../components/OrientationField';
 import { Button, Empty, Field, Modal, Pill, SectionTitle, Segmented, Spinner, inputClass } from '../components/ui';
 import { Select } from '../components/Select';
+import { PanelSizeFields, usePanelSize } from '../components/PanelSizeFields';
 import { useIsAdmin } from '../lib/me';
 
 export function Battery({ value }: { value: number | null }) {
@@ -235,7 +236,37 @@ function DiyForm({
   );
 }
 
-function AddFrameDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+/**
+ * Right after adding a BLOOMIN8 that answered without its resolution (some firmware leaves it out):
+ * its screen size, so pictures are made at the right resolution from the start.
+ */
+function PanelSizeStep({ frame, onDone }: { frame: Frame; onDone: () => void }) {
+  const { t } = useI18n();
+  const panel = usePanelSize(frame);
+  const save = useAction(() => api.patch(`/api/frames/${frame.id}`, panel.payload), { success: t('common.saved') });
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="font-semibold">{t('canvas.panel_size_title')}</p>
+        <p className="text-xs text-muted">{t('canvas.panel_size_hint')}</p>
+      </div>
+      <PanelSizeFields panel={panel} />
+      <div className="flex gap-2">
+        <Button variant="primary" className="flex-1" loading={save.isPending} onClick={() => save.mutate(undefined, { onSuccess: onDone })}>
+          {t('common.save')}
+        </Button>
+        <Button variant="ghost" onClick={onDone}>
+          {t('canvas.panel_size_later')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** A BLOOMIN8 that answered when added but didn't say its resolution. Asleep: it may still report it on waking. */
+const needsPanelSize = (f: Frame) => f.kind === 'bloomin8' && f.online && !f.resolutionReported && !f.simulated;
+
+function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const [host, setHost] = useState('');
   const [name, setName] = useState('');
@@ -257,6 +288,13 @@ function AddFrameDialog({ open, onClose }: { open: boolean; onClose: () => void 
     setBrandState(b);
     setOrientation(b === 'switchbot' || b === 'trmnl' ? 'landscape' : 'portrait');
   };
+  // A Canvas just added that still needs its screen size.
+  const [sizing, setSizing] = useState<Frame | null>(null);
+  const onClose = () => {
+    setSizing(null);
+    close();
+  };
+  const addedBloomin8 = (f: Frame) => (needsPanelSize(f) ? setSizing(f) : onClose());
   const nav = useNavigate();
   const add = useAction((b: { kind?: FrameKind; host?: string; name?: string } & Record<string, unknown>) => api.post<Frame>('/api/frames', b), {
     success: t('canvas.added'),
@@ -268,6 +306,13 @@ function AddFrameDialog({ open, onClose }: { open: boolean; onClose: () => void 
   const discover = useAction(() => api.post<DiscoveredFrame[]>('/api/frames/discover', { scan: true }), { invalidate: [] });
   const addTest = useAction((b: { name?: string; orientation?: Orientation }) => api.post<Frame>('/api/frames/test', b), { success: t('canvas.added') });
 
+
+  if (sizing)
+    return (
+      <Modal open={open} onClose={onClose} title={t('canvas.add')}>
+        <PanelSizeStep frame={sizing} onDone={onClose} />
+      </Modal>
+    );
 
   return (
     <Modal open={open} onClose={onClose} title={t('canvas.add')}>
@@ -293,7 +338,8 @@ function AddFrameDialog({ open, onClose }: { open: boolean; onClose: () => void 
                   <div>
                     <p className="text-sm font-semibold">{f.name}</p>
                     <p className="text-xs text-muted">
-                      {f.host} · {String(f.info.width)}×{String(f.info.height)}
+                      {f.host}
+                      {f.info.width && f.info.height ? ` · ${String(f.info.width)}×${String(f.info.height)}` : ''}
                     </p>
                   </div>
                   {picked?.host === f.host ? (
@@ -320,7 +366,7 @@ function AddFrameDialog({ open, onClose }: { open: boolean; onClose: () => void 
               variant="primary"
               className="w-full"
               loading={add.isPending}
-              onClick={() => add.mutate({ host: picked.host, name: name.trim() || picked.name, orientation }, { onSuccess: onClose })}
+              onClick={() => add.mutate({ host: picked.host, name: name.trim() || picked.name, orientation }, { onSuccess: addedBloomin8 })}
             >
               {t('common.save')}
             </Button>
@@ -376,7 +422,7 @@ function AddFrameDialog({ open, onClose }: { open: boolean; onClose: () => void 
               <Field label={t('canvas.name_optional')}>
                 <input className={inputClass} placeholder={t('canvas.name_placeholder')} value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
-              <Button variant="primary" className="w-full" disabled={!host} loading={add.isPending} onClick={() => add.mutate({ host, name, orientation }, { onSuccess: onClose })}>
+              <Button variant="primary" className="w-full" disabled={!host} loading={add.isPending} onClick={() => add.mutate({ host, name, orientation }, { onSuccess: addedBloomin8 })}>
                 {t('canvas.add')}
               </Button>
             </div>
