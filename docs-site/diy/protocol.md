@@ -27,7 +27,7 @@ Host: 192.168.1.10:8080
 Authorization: Bearer 3rZ1kTq9yV0mWc…
 ```
 
-All query parameters are optional:
+`w` and `h` are required; the rest are optional:
 
 | Parameter | Meaning |
 | --- | --- |
@@ -36,7 +36,7 @@ All query parameters are optional:
 | `ssid`, `ip` | Wi-Fi network name and the frame's address on it. Shown on the frame's page |
 | `storage_free`, `storage_total` | Local storage in bytes (e.g. the SD card of a Pi), shown as free space. Leave them out if the frame stores nothing |
 | `fw` | Your firmware version, shown in the hub |
-| `w`, `h` | Panel resolution **as hung** (e.g. `800`×`480` for a landscape panel). The first poll also sets the frame's orientation |
+| `w`, `h` | **Required.** Panel resolution **as hung** (e.g. `800`×`480` for a landscape panel), 1–4096 each. The hub renders at exactly this size, so it shows as detected on the frame's page and can't be changed there. The first poll also sets the frame's orientation |
 | `format` | `jpeg`, `png` or `bmp`. Saved: you only need to send it once (or set it in the hub instead) |
 | `palette` | Dither in the hub to `bw`, `gray4`, `spectra6` or `acep7`. Omit it to get full colour |
 | `current` | The `id` of the picture on screen, so the hub doesn't send it again |
@@ -44,7 +44,7 @@ All query parameters are optional:
 
 ### Response
 
-Always `200` with JSON (unless the token is wrong: `401`).
+Always `200` with JSON, unless the token is wrong (`401 {"error": "unknown token"}`) or `w`/`h` are missing or out of range (`400 {"error": "resolution_required"}`).
 
 Nothing new:
 

@@ -197,7 +197,7 @@ describe('a pull Canvas with several schedules', () => {
     const photo = async (colour: string) => (await saveLocalUpload(db, await sharp({ create: { width: 800, height: 480, channels: 3, background: colour } }).jpeg().toBuffer(), `${colour}.jpg`)).id;
     const [red, blue] = [await photo('#cc0000'), await photo('#0000cc')];
     const created = (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'openframe', name: 'Pull', width: 800, height: 480 } })).json();
-    const poll = () => app.inject({ url: '/of/v1/display', headers: { authorization: `Bearer ${created.upstreamToken}`, host: 'hub.local:8080' } }).then((r) => r.json());
+    const poll = () => app.inject({ url: '/of/v1/display?w=800&h=480', headers: { authorization: `Bearer ${created.upstreamToken}`, host: 'hub.local:8080' } }).then((r) => r.json());
     expect((await poll()).action).toBe('show'); // the welcome picture
     const col = async (name: string, imageId: number) => (await app.inject({ method: 'POST', url: '/api/collections', payload: { name, type: 'manual', imageIds: [imageId] } })).json().id as number;
     const morning = (await post(created.id, { collectionId: await col('Morning', red), schedule: cron('0 7 * * *') })).json().assignment;
@@ -224,7 +224,7 @@ describe('a pull Canvas with several schedules', () => {
     const photo = async (colour: string) => (await saveLocalUpload(db, await sharp({ create: { width: 800, height: 480, channels: 3, background: colour } }).jpeg().toBuffer(), `${colour}.jpg`)).id;
     const [green, grey] = [await photo('#00aa00'), await photo('#777777')];
     const created = (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'openframe', name: 'Pull 2', width: 800, height: 480 } })).json();
-    const poll = () => app.inject({ url: '/of/v1/display', headers: { authorization: `Bearer ${created.upstreamToken}`, host: 'hub.local:8080' } }).then((r) => r.json());
+    const poll = () => app.inject({ url: '/of/v1/display?w=800&h=480', headers: { authorization: `Bearer ${created.upstreamToken}`, host: 'hub.local:8080' } }).then((r) => r.json());
     await poll(); // the welcome picture
     const col = async (name: string, imageId: number) => (await app.inject({ method: 'POST', url: '/api/collections', payload: { name, type: 'manual', imageIds: [imageId] } })).json().id as number;
     const morning = (await post(created.id, { collectionId: await col('Morning 2', green), schedule: cron('0 7 * * *') })).json().assignment;
