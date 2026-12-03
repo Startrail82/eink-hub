@@ -19,6 +19,7 @@ import { requestLang, tr } from '../i18n.js';
 import { isDefaultPill, resolvePill, type PillStyle } from '../imaging/pill.js';
 import { parsePlace } from '../lib/location.js';
 import { forgetTestCanvas, isSimulated, remember, startTestCanvas } from '../lib/simulators.js';
+import { recordServiceError } from '../lib/servicelog.js';
 
 export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
   const driver = driverFor(ctx.db, frame);
@@ -28,8 +29,10 @@ export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
     const info = await driver.info(timeoutMs);
     markOnline(ctx.db, frame.id, true, info);
     if (driver.wakeModel === 'cloud') confirmCloudDelivery(ctx, frame, info.lastInfo);
-  } catch {
+  } catch (err) {
     markOnline(ctx.db, frame.id, false);
+    // Asleep is normal for a Canvas; a refused SwitchBot token is not.
+    recordServiceError(ctx.db, err, { action: 'status', frameId: frame.id });
     return getFrame(ctx.db, frame.id);
   }
   // It answered, so it is awake: hand it what is queued now (a cloud already has it).

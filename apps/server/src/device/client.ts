@@ -1,3 +1,5 @@
+import { httpFailure, ServiceError, type Service, type Translation } from '../lib/errors.js';
+
 /**
  * Typed wrapper around the BLOOMIN8 Canvas local REST API.
  * Reference: openapi.yaml in ARPOBOT-BLOOMIN8/eink_canvas_home_assistant_component.
@@ -67,13 +69,15 @@ export interface PullSettings {
   cron_time?: string;
 }
 
-export class DeviceError extends Error {
+/** A Canvas (or its vendor's cloud) failed; `offline` when it could not be reached at all. */
+export class DeviceError extends ServiceError {
   constructor(
     message: string,
     readonly offline: boolean,
     readonly status?: number,
+    opts: { service?: Service; t?: Translation } = {},
   ) {
-    super(message);
+    super(opts.service ?? 'canvas', message, opts.t);
   }
 }
 
@@ -103,10 +107,10 @@ export class FrameClient {
         signal: AbortSignal.timeout(opts.timeoutMs ?? this.timeoutMs),
       });
     } catch (err) {
-      throw new DeviceError(`Frame ${this.base} unreachable: ${(err as Error).message}`, true);
+      throw new DeviceError(`Frame ${this.base} unreachable: ${(err as Error).message}`, true, undefined, { t: { key: 'canvas_offline' } });
     }
     const text = await res.text();
-    if (!res.ok) throw new DeviceError(`Frame ${method} ${path} → HTTP ${res.status}: ${text.slice(0, 200)}`, false, res.status);
+    if (!res.ok) throw new DeviceError(`Frame ${method} ${path} → HTTP ${res.status}: ${text.slice(0, 200)}`, false, res.status, { t: httpFailure('Canvas', res.status) });
     if (!text) return undefined as T;
     try {
       return JSON.parse(text) as T;

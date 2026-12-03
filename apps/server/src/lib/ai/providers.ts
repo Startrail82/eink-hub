@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { AiConfig } from './settings.js';
+import { httpFailure, networkFailure, ServiceError, type Translation } from '../errors.js';
 
 export const OPENAI_DEFAULT_URL = 'https://api.openai.com/v1';
 /** Google's OpenAI-compatible endpoint for the Gemini API. */
@@ -15,7 +16,12 @@ export interface GenerateOpts {
   timeoutMs?: number;
 }
 
-export class AiError extends Error {}
+/** A failure of the image service or of the collection's settings, with a translation when there is one. */
+export class AiError extends ServiceError {
+  constructor(message: string, t?: Translation) {
+    super('ai', message, t);
+  }
+}
 
 const DEFAULT_TIMEOUT_MS = 5 * 60_000;
 
@@ -69,7 +75,7 @@ export interface ImageProvider {
 /** Ask the configured provider for one image and return its bytes. */
 export async function generateImage(cfg: AiConfig, prompt: string, opts: GenerateOpts): Promise<Buffer> {
   const provider = imageProviders.find((p) => p.id === cfg.provider);
-  if (!provider) throw new AiError('No AI provider is configured');
+  if (!provider) throw new AiError('No AI provider is configured', { key: 'ai_not_configured' });
   return provider.generate(cfg, prompt, opts, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 }
 
@@ -84,11 +90,12 @@ async function http(url: string, init: RequestInit, timeout: number): Promise<Re
     res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) });
   } catch (err) {
     const e = err as Error;
-    throw new AiError(e.name === 'TimeoutError' ? `${new URL(url).host} did not answer in time` : `${new URL(url).host}: ${(e.cause as Error | undefined)?.message ?? e.message}`);
+    const host = new URL(url).host;
+    throw new AiError(e.name === 'TimeoutError' ? `${host} did not answer in time` : `${host}: ${(e.cause as Error | undefined)?.message ?? e.message}`, networkFailure(host, e));
   }
   if (!res.ok) {
     const body = (await res.text().catch(() => '')).slice(0, 300);
-    throw new AiError(`${new URL(url).host} answered ${res.status}${body ? `: ${body}` : ''}`);
+    throw new AiError(`${new URL(url).host} answered ${res.status}${body ? `: ${body}` : ''}`, httpFailure(new URL(url).host, res.status));
   }
   return res;
 }
@@ -125,7 +132,7 @@ async function openaiImage(base: string, cfg: AiConfig, prompt: string, opts: Ge
   const item = json?.data?.[0];
   if (item?.b64_json) return Buffer.from(item.b64_json, 'base64');
   if (item?.url) return Buffer.from(await (await http(item.url, {}, timeout)).arrayBuffer());
-  throw new AiError('The image service answered without an image');
+  throw new AiError('The image service answered without an image', { key: 'ai_no_image' });
 }
 
 // --- ComfyUI (POST /prompt, poll /history, GET /view) -------------------------------------
@@ -139,7 +146,7 @@ export function fillWorkflow(workflow: string, prompt: string, opts: GenerateOpt
   try {
     parsed = JSON.parse(workflow);
   } catch {
-    throw new AiError('The ComfyUI workflow is not valid JSON');
+    throw new AiError('The ComfyUI workflow is not valid JSON', { key: 'comfy_workflow_invalid' });
   }
   const numbers: Record<string, number> = { '{{seed}}': seed, '{{width}}': opts.width, '{{height}}': opts.height };
   // One pass with a replacer function: a "$&" in a text stays as typed, and a "{{negative}}" typed
@@ -169,18 +176,18 @@ async function comfyImage(cfg: AiConfig, prompt: string, opts: GenerateOpts, tim
   const workflow = fillWorkflow(cfg.workflow, prompt, opts);
   const queued = await http(`${base}/prompt`, { method: 'POST', headers: { 'content-type': 'application/json', ...auth }, body: JSON.stringify({ prompt: workflow, client_id: crypto.randomUUID() }) }, left());
   const promptId = ((await queued.json().catch(() => null)) as { prompt_id?: string } | null)?.prompt_id;
-  if (!promptId) throw new AiError('ComfyUI did not accept the workflow');
+  if (!promptId) throw new AiError('ComfyUI did not accept the workflow', { key: 'comfy_failed' });
 
   for (;;) {
-    if (Date.now() - started > timeout) throw new AiError('ComfyUI took too long');
+    if (Date.now() - started > timeout) throw new AiError('ComfyUI took too long', { key: 'service_timeout', vars: { service: 'ComfyUI' } });
     await new Promise((r) => setTimeout(r, 1000));
     const history = (await (await http(`${base}/history/${promptId}`, { headers: auth }, left())).json().catch(() => ({}))) as ComfyHistory;
     const entry = history[promptId];
     if (!entry) continue;
-    if (entry.status?.status_str === 'error') throw new AiError('ComfyUI reported an error while running the workflow');
+    if (entry.status?.status_str === 'error') throw new AiError('ComfyUI reported an error while running the workflow', { key: 'comfy_failed' });
     const image = Object.values(entry.outputs ?? {}).flatMap((o) => o.images ?? [])[0];
     if (!image) {
-      if (entry.status?.completed) throw new AiError('The ComfyUI workflow finished without producing an image');
+      if (entry.status?.completed) throw new AiError('The ComfyUI workflow finished without producing an image', { key: 'ai_no_image' });
       continue;
     }
     const q = new URLSearchParams({ filename: image.filename, subfolder: image.subfolder ?? '', type: image.type ?? 'output' });
@@ -229,7 +236,7 @@ function openaiLike(p: {
     configured: (cfg) => (p.base ? !!cfg.apiKey : !!cfg.url && !!cfg.model),
     generate: (cfg, prompt, opts, timeout) => openaiImage(base(cfg), { ...cfg, model: cfg.model || p.defaultModel || '' }, prompt, opts, timeout),
     async test(cfg) {
-      if (!base(cfg)) throw new AiError('The address is empty');
+      if (!base(cfg)) throw new AiError('The address is empty', { key: 'ai_url_missing' });
       return listModels(base(cfg), cfg, p.isImage);
     },
   };
@@ -276,7 +283,7 @@ const comfyui: ImageProvider = {
   configured: (cfg) => !!cfg.url && cfg.workflow.includes('{{prompt}}'),
   generate: comfyImage,
   async test(cfg) {
-    if (!cfg.url) throw new AiError('The ComfyUI address is empty');
+    if (!cfg.url) throw new AiError('The ComfyUI address is empty', { key: 'ai_url_missing' });
     await http(`${cfg.url.replace(/\/+$/, '')}/system_stats`, { headers: comfyHeaders(cfg) }, 15_000);
     if (cfg.workflow) fillWorkflow(cfg.workflow, 'test', { width: 512, height: 512 });
     return { server: new URL(cfg.url).host };
@@ -291,6 +298,6 @@ export const aiProviderIds = (): string[] => imageProviders.map((p) => p.id);
 /** Check the address and key: what answered and, when the service lists them, its image models. */
 export async function testConnection(cfg: AiConfig): Promise<TestResult> {
   const provider = imageProviders.find((p) => p.id === cfg.provider);
-  if (!provider) throw new AiError('No AI provider is configured');
+  if (!provider) throw new AiError('No AI provider is configured', { key: 'ai_not_configured' });
   return provider.test(cfg);
 }

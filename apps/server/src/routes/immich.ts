@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getSetting, setSetting } from '../db/index.js';
 import { statsEnabled } from '../lib/stats.js';
-import { isLang } from '../i18n.js';
+import { isLang, requestLang } from '../i18n.js';
 import { ImmichClient, assetOrientation, type ImmichAsset } from '../immich/client.js';
 import { addItems, memoriesDay } from '../lib/collections.js';
 import { HttpError, cloudUrlSetting, configuredExternalUrl, detectLocalUrl, externalUrlSetting, externalUrlSource, immichConfig, immichFor, type Ctx } from '../lib/context.js';
@@ -10,6 +10,8 @@ import { fillImmichSizes, upsertImmichAssets } from '../lib/images.js';
 import { nearestPlace, searchPlaces } from '../lib/geo.js';
 import { hubLocation, parsePlace, setHubLocation } from '../lib/location.js';
 import { aiConfig, aiConfigured } from '../lib/ai/settings.js';
+import { errorBody } from '../lib/errors.js';
+import { recordServiceError } from '../lib/servicelog.js';
 
 const slimAsset = (a: ImmichAsset) => ({
   id: a.id,
@@ -30,7 +32,7 @@ async function pipeImage(reply: FastifyReply, res: Response) {
 export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
   const { db } = ctx;
 
-  app.get('/api/immich/status', async () => {
+  app.get('/api/immich/status', async (req) => {
     const { url, apiKey } = immichConfig(db);
     if (!url || !apiKey) return { configured: false };
     try {
@@ -38,7 +40,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       const [user, version] = await Promise.all([c.me(), c.version().catch(() => null)]);
       return { configured: true, ok: true, user: { name: user.name, email: user.email }, version };
     } catch (err) {
-      return { configured: true, ok: false, error: (err as Error).message };
+      recordServiceError(db, err, { action: 'request', context: 'GET /api/immich/status' });
+      return { configured: true, ok: false, ...errorBody(requestLang(req, db), err) };
     }
   });
 
@@ -178,7 +181,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       const me = await new ImmichClient(req.body.url, apiKey).me();
       return { ok: true, user: me.name || me.email };
     } catch (err) {
-      return { ok: false, error: (err as Error).message };
+      recordServiceError(db, err, { action: 'immich_test' });
+      return { ok: false, ...errorBody(requestLang(req, db), err) };
     }
   });
 }

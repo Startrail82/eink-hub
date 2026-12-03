@@ -12,6 +12,7 @@ import { Library } from './pages/Library';
 import { Immich } from './pages/Immich';
 import { Schedule } from './pages/Schedule';
 import { SettingsPage } from './pages/Settings';
+import { LogsPage } from './pages/Logs';
 import { Invite } from './pages/Invite';
 import { MeContext, type Me } from './lib/me';
 
@@ -53,6 +54,7 @@ export function App() {
           <Route path="library" element={<Library />} />
           <Route path="immich" element={<Immich />} />
           <Route path="schedule" element={<Schedule />} />
+          <Route path="logs" element={me.data.user?.role === 'admin' ? <LogsPage /> : <Frames />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Frames />} />
         </Route>

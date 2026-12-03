@@ -21,7 +21,7 @@ export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: () 
 export const useImmichStatus = () =>
   useQuery({
     queryKey: ['immich', 'status'],
-    queryFn: () => api.get<{ configured: boolean; ok?: boolean; error?: string; user?: { name: string; email: string } }>('/api/immich/status'),
+    queryFn: () => api.get<{ configured: boolean; ok?: boolean; error?: string; detail?: string; user?: { name: string; email: string } }>('/api/immich/status'),
     staleTime: 60_000,
   });
 export const useBleStatus = () =>

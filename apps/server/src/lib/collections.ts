@@ -5,6 +5,8 @@ import { matchesOrientation, type ImmichAsset, type ImmichClient, type Orientati
 import { HttpError, immichFor, type Ctx } from './context.js';
 import { generateFor } from './ai/generate.js';
 import { upsertImmichAssets } from './images.js';
+import { storeError } from './errors.js';
+import { recordServiceError } from './servicelog.js';
 
 export function getCollection(db: DB, id: number): Collection {
   const c = db.select().from(schema.collections).where(eq(schema.collections.id, id)).get();
@@ -82,7 +84,8 @@ export async function syncCollection(ctx: Ctx, c: Collection) {
     ctx.db.update(schema.collections).set({ lastSync: Date.now(), syncError: null }).where(eq(schema.collections.id, c.id)).run();
   } catch (err) {
     ctx.log.warn({ err, collection: c.id }, 'collection sync failed');
-    ctx.db.update(schema.collections).set({ syncError: (err as Error).message }).where(eq(schema.collections.id, c.id)).run();
+    ctx.db.update(schema.collections).set({ syncError: storeError(err) }).where(eq(schema.collections.id, c.id)).run();
+    recordServiceError(ctx.db, err, { action: 'collection_sync', collectionId: c.id, service: 'immich' });
   }
   refreshCount(ctx.db, c.id);
   return getCollection(ctx.db, c.id);

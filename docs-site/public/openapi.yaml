@@ -1538,15 +1538,64 @@ paths:
         - { name: limit, in: query, schema: { type: integer, default: 500, maximum: 2000 } }
       responses:
         '200': { description: Log entries, newest last }
+    delete:
+      tags: [Logs]
+      summary: Clear the log lines kept in memory
+      description: Admins only. `hub.log` in the data folder keeps them.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Cleared }
 
   /api/logs/download:
     get:
       tags: [Logs]
       summary: The hub's log as a text file
-      description: Admins only.
+      description: Admins only. Starts with the hub's version, to attach to a bug report.
       security: [{ session: [] }]
       parameters:
         - { name: level, in: query, schema: { type: string, enum: [debug, info, warn, error], default: debug } }
+      responses:
+        '200': { description: The file, content: { text/plain: {} } }
+
+  /api/logs/services:
+    get:
+      tags: [Logs]
+      summary: Failures of outside services
+      description: >-
+        Admins only. Failures of Immich, the frames, SwitchBot, the AI image service and the weather source
+        from the last 30 days, newest first. The same failure repeated within a day shares an entry with a count.
+        `message` is in the request's language; `detail` is the service's technical text.
+      security: [{ session: [] }]
+      parameters:
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather] } }
+      responses:
+        '200':
+          description: Entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ServiceError' }
+    delete:
+      tags: [Logs]
+      summary: Clear the failures of outside services
+      description: Admins only.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Cleared }
+
+  /api/logs/services/download:
+    get:
+      tags: [Logs]
+      summary: Failures of outside services as a text file
+      description: >-
+        Admins only. In English whatever the language of the request, starting with the hub's version, to
+        attach to a bug report. Takes the same filters as the page.
+      security: [{ session: [] }]
+      parameters:
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather] } }
+        - { name: frame, in: query, schema: { type: integer }, description: Only this frame's failures }
+        - { name: q, in: query, schema: { type: string }, description: Text to look for }
       responses:
         '200': { description: The file, content: { text/plain: {} } }
 
@@ -1749,10 +1798,30 @@ components:
         type: { $ref: '#/components/schemas/CollectionType' }
         config: { $ref: '#/components/schemas/CollectionConfig' }
         lastSync: { type: [integer, 'null'] }
-        syncError: { type: [string, 'null'] }
+        syncError: { type: [string, 'null'], description: The last sync or generation failure, in the request's language }
+        syncErrorDetail: { type: [string, 'null'], description: Its technical text, when there is more than the message }
         itemCount: { type: integer }
         createdAt: { type: integer }
         coverImageId: { type: [integer, 'null'], description: Only in the list }
+    ServiceError:
+      type: object
+      properties:
+        id: { type: integer }
+        service: { type: string, enum: [immich, canvas, switchbot, ai, weather] }
+        action:
+          type: string
+          enum: [collection_sync, ai_generation, ai_test, weather_test, weather_check, weather_preview, photo_label, schedule, pull, status, immich_test, request]
+          description: What the hub was doing
+        context: { type: [string, 'null'], description: 'For a request from the app: method and route' }
+        frameId: { type: [integer, 'null'] }
+        frameName: { type: [string, 'null'] }
+        collectionId: { type: [integer, 'null'] }
+        collectionName: { type: [string, 'null'] }
+        message: { type: string }
+        detail: { type: [string, 'null'] }
+        count: { type: integer }
+        firstAt: { type: integer }
+        lastAt: { type: integer }
     Image:
       type: object
       properties:

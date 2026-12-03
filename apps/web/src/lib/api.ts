@@ -35,6 +35,7 @@ export interface WeatherLabelPreview {
   place: Place | null;
   text: string | null;
   error: string | null;
+  detail?: string;
 }
 
 /** A place with coordinates (apps/server/src/lib/location.ts). */
@@ -105,6 +106,39 @@ export interface LogEntry {
   msg: string;
   frame?: number;
   data?: Record<string, unknown>;
+}
+
+export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather';
+export type ServiceAction =
+  | 'collection_sync'
+  | 'ai_generation'
+  | 'ai_test'
+  | 'weather_test'
+  | 'weather_check'
+  | 'weather_preview'
+  | 'photo_label'
+  | 'schedule'
+  | 'pull'
+  | 'status'
+  | 'immich_test'
+  | 'request';
+
+/** A failure of an outside service, repeats grouped (apps/server/src/lib/servicelog.ts). */
+export interface ServiceErrorEntry {
+  id: number;
+  service: ServiceName;
+  action: ServiceAction;
+  /** For a request from the app: its method and route. */
+  context: string | null;
+  frameId: number | null;
+  frameName: string | null;
+  collectionId: number | null;
+  collectionName: string | null;
+  message: string;
+  detail: string | null;
+  count: number;
+  firstAt: number;
+  lastAt: number;
 }
 
 export type FrameKind = 'bloomin8' | 'switchbot' | 'openframe' | 'trmnl';
@@ -206,7 +240,10 @@ export interface Collection {
   type: CollectionType;
   config: Record<string, unknown>;
   lastSync: number | null;
+  /** The last sync or generation failure, in the user's language. */
   syncError: string | null;
+  /** Its technical text, when there is more than the message. */
+  syncErrorDetail?: string | null;
   itemCount: number;
   coverImageId: number | null;
   /** An AI collection is busy making a picture. */
@@ -275,6 +312,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** An outside service's technical text (status, body), when the message is a translated summary. */
+    readonly detail?: string,
   ) {
     super(message);
   }
@@ -293,7 +332,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new ApiError(err.error ?? res.statusText, res.status);
+    throw new ApiError(err.error ?? res.statusText, res.status, err.detail);
   }
   const type = res.headers.get('content-type') ?? '';
   if (type.includes('application/json')) return res.json();
@@ -340,6 +379,7 @@ export interface AiTestResult {
   ok: boolean;
   server?: string;
   error?: string;
+  detail?: string;
   models?: string[];
 }
 /** The id of one of the providers, or empty when none is chosen. */
@@ -390,6 +430,7 @@ export interface WeatherTestResult {
   place: string;
   temperature: number | null;
   error: string | null;
+  detail?: string;
 }
 
 /** The weather at the hub's location right now (/api/weather). */
@@ -397,4 +438,5 @@ export interface WeatherNow {
   place: Place | null;
   weather: { temperature: number; high: number | null; low: number | null; rain: number | null } | null;
   error: string | null;
+  detail?: string;
 }

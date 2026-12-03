@@ -1,4 +1,5 @@
 import { MAX_OFFSET_HOURS, WeatherError, type WeatherDay, type WeatherForecast, type WeatherHour, type WeatherProvider } from './provider.js';
+import { badAnswer, httpFailure, networkFailure } from '../errors.js';
 
 /** One record of a One Call 4.0 answer (current, hourly or daily). */
 interface OwmRecord {
@@ -60,7 +61,7 @@ export function forecastFromOwm(current: OwmAnswer, hourly: OwmAnswer[], daily: 
   const offset = current.timezone_offset ?? hourly[0]?.timezone_offset ?? daily.timezone_offset ?? 0;
   const now = records(current)[0];
   const nowCode = now && code(now);
-  if (!now || now.dt === undefined || typeof now.temp !== 'number' || nowCode === null) throw new WeatherError('OpenWeatherMap returned no current weather');
+  if (!now || now.dt === undefined || typeof now.temp !== 'number' || nowCode === null) throw new WeatherError('OpenWeatherMap returned no current weather', badAnswer('OpenWeatherMap'));
   const hours: WeatherHour[] = [];
   const seen = new Set<string>();
   for (const r of hourly.flatMap(records)) {
@@ -126,6 +127,7 @@ class OwmStatus extends WeatherError {
         : status === 429
           ? `OpenWeatherMap: the daily call limit of this key is used up${why}`
           : `OpenWeatherMap answered ${status}${why}`,
+      status === 401 ? { key: 'owm_onecall_refused' } : status === 429 ? { key: 'service_limit', vars: { service: 'OpenWeatherMap' } } : httpFailure('OpenWeatherMap', status),
     );
   }
 }
@@ -174,15 +176,15 @@ export const openWeatherMap: WeatherProvider = {
         res = await fetch(url, { headers: { accept: 'application/json', 'user-agent': 'eink-hub' }, signal: AbortSignal.timeout(15_000) });
       } catch (err) {
         // Never the URL in a message: it holds the key.
-        throw new WeatherError(`OpenWeatherMap: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`);
+        throw new WeatherError(`OpenWeatherMap: ${(err as Error).name === 'TimeoutError' ? 'no answer in time' : ((err as Error).cause as Error | undefined)?.message ?? (err as Error).message}`, networkFailure('OpenWeatherMap', err));
       }
       if (!res.ok) throw new OwmStatus(res.status, await reasonOf(res, apiKey));
       const text = await res.text();
-      if (text.length > 500_000) throw new WeatherError('OpenWeatherMap: the answer is too large');
+      if (text.length > 500_000) throw new WeatherError('OpenWeatherMap: the answer is too large', badAnswer('OpenWeatherMap'));
       try {
         return JSON.parse(text) as T;
       } catch {
-        throw new WeatherError('OpenWeatherMap returned something that is not a forecast');
+        throw new WeatherError('OpenWeatherMap returned something that is not a forecast', badAnswer('OpenWeatherMap'));
       }
     };
 
@@ -226,6 +228,6 @@ export const openWeatherMap: WeatherProvider = {
     }
     // The reason of the last version asked (3.0 for a new key) tells most.
     const why = refused!.reason ? ` (OpenWeatherMap: "${refused!.reason}")` : '';
-    throw refused!.status === 401 ? new WeatherError(`OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription${why}`) : refused!;
+    throw refused!.status === 401 ? new WeatherError(`OpenWeatherMap refused the key for One Call 4.0 and 3.0: check that it has the One Call API subscription${why}`, { key: 'owm_onecall_refused' }) : refused!;
   },
 };

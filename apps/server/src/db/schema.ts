@@ -215,6 +215,25 @@ export const batterySamples = sqliteTable('battery_samples', {
   level: integer('level').notNull(),
 });
 
+/** A failure of an outside service, shown in Logs; repeats within a day share the row (lib/servicelog.ts). */
+export const serviceErrors = sqliteTable('service_errors', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  service: text('service').notNull(),
+  /** What the Hub was doing: collection_sync, ai_generation, schedule, request… */
+  action: text('action').notNull(),
+  /** For a request from the app, its method and route ("POST /api/frames/:id/show"). */
+  context: text('context'),
+  frameId: integer('frame_id'),
+  collectionId: integer('collection_id'),
+  /** storeError()'s text: JSON with the message key, variables and technical detail, or plain text. */
+  error: text('error').notNull(),
+  fingerprint: text('fingerprint').notNull(),
+  count: integer('count').notNull().default(1),
+  firstAt: integer('first_at').notNull(),
+  lastAt: integer('last_at').notNull(),
+});
+export type ServiceErrorRow = typeof serviceErrors.$inferSelect;
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),

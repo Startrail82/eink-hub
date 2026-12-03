@@ -15,6 +15,7 @@ import { HttpError, immichFor, type Ctx } from './context.js';
 import { reverseGeocode } from './geo.js';
 import { frameLocation, homeCountry } from './location.js';
 import { cleanWeatherLabel, weatherLabelText } from './weather/caption.js';
+import { recordServiceError } from './servicelog.js';
 
 const RENDER_VERSION = 1;
 
@@ -353,6 +354,7 @@ async function weatherPart(ctx: Ctx, frame: Frame, label: WeatherLabel): Promise
     return await weatherLabelText(ctx.db, place, label, hubLang(ctx.db));
   } catch (err) {
     ctx.log.warn({ err, frame: frame.id }, 'no weather for the photo label');
+    recordServiceError(ctx.db, err, { action: 'photo_label', frameId: frame.id });
     return null;
   }
 }

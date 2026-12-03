@@ -1,11 +1,19 @@
 import type { FastifyInstance } from 'fastify';
 import { setSetting } from '../db/index.js';
-import { hubLang } from '../i18n.js';
+import { hubLang, requestLang, tr, type Lang } from '../i18n.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { getFrame } from '../lib/display.js';
 import { frameLocation, hubLocation } from '../lib/location.js';
 import { cleanWeatherLabel, weatherLabelText } from '../lib/weather/caption.js';
 import { fetchSnapshot, saveWeatherConfig, snapshotAt, weatherConfig, weatherProviders, WeatherError, type WeatherConfig } from '../lib/weather/index.js';
+import { errorBody } from '../lib/errors.js';
+import { recordServiceError } from '../lib/servicelog.js';
+
+/** `{ error, detail }` for a failed weather answer: the reason in the user's language, or a general one for a bug. */
+function weatherFailure(lang: Lang, err: unknown): { error: string; detail?: string } {
+  if (err instanceof WeatherError) return errorBody(lang, err);
+  return { error: tr(lang, 'weather_unavailable'), detail: (err as Error)?.message };
+}
 
 /** Hub-wide choice of weather source. The key is never sent back, only whether one is set. */
 export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
@@ -37,11 +45,12 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
     const apiKey = typed || (provider.id === saved.provider ? saved.apiKey : '');
     const place = hubLocation(db) ?? { name: 'Greenwich', latitude: 51.48, longitude: 0 };
     try {
-      if (provider.key === 'required' && !apiKey) throw new WeatherError(`${provider.name} needs an API key`);
+      if (provider.key === 'required' && !apiKey) throw new WeatherError(`${provider.name} needs an API key`, { key: 'weather_key_required', vars: { service: provider.name } });
       const now = snapshotAt(await provider.fetch({ latitude: place.latitude, longitude: place.longitude, apiKey }));
       return { ok: true, provider: provider.name, place: place.name, temperature: now.temperature, error: null };
     } catch (err) {
-      return { ok: false, provider: provider.name, place: place.name, temperature: null, error: err instanceof WeatherError ? err.message : 'The weather source could not be reached' };
+      recordServiceError(db, err, { action: 'weather_test', service: 'weather' });
+      return { ok: false, provider: provider.name, place: place.name, temperature: null, ...weatherFailure(requestLang(req, db), err) };
     }
   });
 
@@ -52,13 +61,14 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
   });
 
   /** The weather at the hub's location right now, to check that the chosen source works. */
-  app.get('/api/weather', async () => {
+  app.get('/api/weather', async (req) => {
     const place = hubLocation(db);
     if (!place) return { place: null, weather: null, error: null };
     try {
       return { place, weather: await fetchSnapshot(place, weatherConfig(db)), error: null };
     } catch (err) {
-      return { place, weather: null, error: err instanceof WeatherError ? err.message : 'The weather source could not be reached' };
+      recordServiceError(db, err, { action: 'weather_check', service: 'weather' });
+      return { place, weather: null, ...weatherFailure(requestLang(req, db), err) };
     }
   });
 
@@ -75,7 +85,8 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
     try {
       return { place, text: await weatherLabelText(db, place, label, hubLang(db)), error: null };
     } catch (err) {
-      return { place, text: null, error: err instanceof WeatherError ? err.message : 'The weather source could not be reached' };
+      recordServiceError(db, err, { action: 'weather_preview', frameId: frame.id, service: 'weather' });
+      return { place, text: null, ...weatherFailure(requestLang(req, db), err) };
     }
   });
 }

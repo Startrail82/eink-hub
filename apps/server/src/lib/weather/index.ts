@@ -56,7 +56,7 @@ export function clearWeatherCache() {
  */
 export async function fetchForecast(place: Coordinates, cfg: WeatherConfig, now = Date.now()): Promise<WeatherForecast> {
   const provider = weatherProviders.find((p) => p.id === cfg.provider) ?? openMeteo;
-  if (provider.key === 'required' && !cfg.apiKey) throw new WeatherError(`${provider.name} needs an API key (Settings > Weather)`);
+  if (provider.key === 'required' && !cfg.apiKey) throw new WeatherError(`${provider.name} needs an API key (Settings > Weather)`, { key: 'weather_key_required', vars: { service: provider.name } });
   const key = `${provider.id},${place.latitude.toFixed(3)},${place.longitude.toFixed(3)}`;
   const hit = cache.get(key);
   if (hit && now - hit.at < TTL_MS) return hit.value;

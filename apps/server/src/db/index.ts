@@ -247,6 +247,25 @@ export const migrations: string[] = [
   `
   ALTER TABLE assignments ADD COLUMN show_weather TEXT;
   `,
+  // v16: failures of outside services (Immich, Canvas, SwitchBot, AI, weather) for Logs. Repeats
+  // of the same failure share a row with a count. `error` is lib/errors.ts storeError()'s text.
+  `
+  CREATE TABLE service_errors (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service TEXT NOT NULL,
+    action TEXT NOT NULL,
+    context TEXT,
+    frame_id INTEGER,
+    collection_id INTEGER,
+    error TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 1,
+    first_at INTEGER NOT NULL,
+    last_at INTEGER NOT NULL
+  );
+  CREATE INDEX service_errors_last ON service_errors(last_at DESC);
+  CREATE INDEX service_errors_fingerprint ON service_errors(fingerprint, last_at DESC);
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {
