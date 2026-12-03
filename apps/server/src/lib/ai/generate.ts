@@ -9,7 +9,7 @@ import { cleanOffset, WeatherError } from '../weather/index.js';
 import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
 import { aiConfig, aiConfigured } from './settings.js';
-import { commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './sources.js';
+import { choosePicks, commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './sources.js';
 
 export const aiSources = ['prompt', 'rss'] as const;
 export type AiSource = (typeof aiSources)[number];
@@ -194,11 +194,17 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     if (!c || c.type !== 'ai') return false;
     const provider = aiConfig(ctx.db);
     if (!aiConfigured(provider)) throw new AiError('No AI image service is set up yet (Settings > AI images)');
-    const cfg = collectionConfig(c);
-    validateCollectionConfig(cfg);
+    const saved = collectionConfig(c);
+    validateCollectionConfig(saved);
+    // Choose the {pick: …} options first: a tag in an option that was not chosen needs no location or weather.
+    // From the template, so an empty option in a feed collection's own prompt does not fall back to the default one.
+    const template = choosePicks(promptTemplate(saved));
+    if (!template.trim()) throw new AiError('The prompt came out empty');
+    const cfg = { ...saved, prompt: template };
     const state = aiState(ctx.db, c.id);
     const frame = framesOf(ctx.db, c.id)[0];
     const { prompt, itemId } = await buildPrompt(cfg, state.seen, await promptLocationVars(ctx.db, cfg, frame));
+    if (!prompt) throw new AiError('The prompt came out empty');
     const buf = await generateImage(provider, prompt, { ...sizeFor(cfg, frame), negative: cfg.negative });
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`);

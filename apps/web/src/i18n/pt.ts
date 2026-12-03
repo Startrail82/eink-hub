@@ -675,6 +675,7 @@ export const pt: Catalogue = {
   'ai.tag_insert': 'Juntar ao prompt',
   'ai.tags_feed': 'Do feed',
   'ai.tags_time': 'Data e hora',
+  'ai.tags_pick': 'Escolha aleatória',
   'ai.tags_weather': 'Localização e tempo',
   'ai.hours_ahead': 'Imagem para daqui a (horas)',
   'ai.hours_ahead_hint': '0 = quando a imagem é feita. Com 12, uma imagem feita à 01:00 é preparada para as 13:00: a data, a hora, a estação e o tempo são os desse momento.',
@@ -689,6 +690,7 @@ export const pt: Catalogue = {
   'ai.panel': 'Tipo de ecrã',
   'ai.panel_hint': 'As imagens são geradas para este tipo de ecrã e esta orientação.',
   'ai.mismatch': 'Esta coleção cria imagens para {made}, mas este Canvas é {frame}. As imagens serão cortadas ou redimensionadas.',
+  'ai.pick_hint': 'Escolhe uma opção ao acaso para cada imagem, por exemplo {pick: montanhas | costa | floresta}.',
   'ai.negative': 'Prompt negativo',
   'ai.negative_hint': 'O que não deve aparecer na imagem. Coloca {{negative}} no workflow onde vai este texto. Vazio não acrescenta nada.',
 };

@@ -675,6 +675,7 @@ export const ko: Catalogue = {
   'ai.tag_insert': '프롬프트에 추가',
   'ai.tags_feed': '피드에서',
   'ai.tags_time': '날짜와 시간',
+  'ai.tags_pick': '무작위 선택',
   'ai.tags_weather': '위치와 날씨',
   'ai.hours_ahead': '몇 시간 후를 위한 이미지',
   'ai.hours_ahead_hint': '0 = 이미지를 만들 때. 12로 하면 01:00에 만드는 이미지가 13:00용이 되어, 날짜·시간·계절·날씨 태그가 그 시점의 값이 됩니다.',
@@ -689,6 +690,7 @@ export const ko: Catalogue = {
   'ai.panel': '화면 종류',
   'ai.panel_hint': '이미지는 이 화면 종류와 방향에 맞게 생성됩니다.',
   'ai.mismatch': '이 컬렉션은 {made}용 이미지를 만들지만, 이 Canvas는 {frame}입니다. 이미지가 잘리거나 크기가 조정됩니다.',
+  'ai.pick_hint': '이미지마다 선택지 중 하나를 무작위로 고릅니다. 예: {pick: 산 | 해안 | 숲}.',
   'ai.negative': '네거티브 프롬프트',
   'ai.negative_hint': '이미지에 나오지 않았으면 하는 것. 워크플로에서 이 텍스트가 들어갈 자리에 {{negative}} 를 넣으세요. 비워 두면 아무것도 추가되지 않습니다.',
 };

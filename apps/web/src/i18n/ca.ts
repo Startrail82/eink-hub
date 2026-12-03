@@ -675,6 +675,7 @@ export const ca: Catalogue = {
   'ai.tag_insert': 'Afegeix al prompt',
   'ai.tags_feed': 'Del feed',
   'ai.tags_time': 'Data i hora',
+  'ai.tags_pick': 'Elecció aleatòria',
   'ai.tags_weather': 'Ubicació i temps',
   'ai.hours_ahead': 'Imatge per d’aquí a (hores)',
   'ai.hours_ahead_hint': '0 = quan es fa la imatge. Amb 12, una imatge feta a la 01:00 es prepara per a les 13:00: la data, l’hora, l’estació i el temps són els d’aquell moment.',
@@ -689,6 +690,7 @@ export const ca: Catalogue = {
   'ai.panel': 'Tipus de pantalla',
   'ai.panel_hint': 'Les imatges es generen per a aquest tipus de pantalla i aquesta orientació.',
   'ai.mismatch': 'Aquesta col·lecció crea imatges per a {made}, però aquest Canvas és {frame}. Les imatges es retallaran o s’escalaran.',
+  'ai.pick_hint': 'Tria una opció a l\'atzar a cada imatge, per exemple {pick: muntanyes | costa | bosc}.',
   'ai.negative': 'Prompt negatiu',
   'ai.negative_hint': 'Què no ha d\'aparèixer a la imatge. Posa {{negative}} al workflow on va aquest text. Buit no afegeix res.',
 };

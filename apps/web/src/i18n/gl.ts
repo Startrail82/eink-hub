@@ -675,6 +675,7 @@ export const gl: Catalogue = {
   'ai.tag_insert': 'Engadir ao prompt',
   'ai.tags_feed': 'Do feed',
   'ai.tags_time': 'Data e hora',
+  'ai.tags_pick': 'Elección aleatoria',
   'ai.tags_weather': 'Localización e tempo',
   'ai.hours_ahead': 'Imaxe para dentro de (horas)',
   'ai.hours_ahead_hint': '0 = cando se fai a imaxe. Con 12, unha imaxe feita á 01:00 prepárase para as 13:00: a data, a hora, a estación e o tempo son os dese momento.',
@@ -689,6 +690,7 @@ export const gl: Catalogue = {
   'ai.panel': 'Tipo de pantalla',
   'ai.panel_hint': 'As imaxes xéranse para este tipo de pantalla e esta orientación.',
   'ai.mismatch': 'Esta colección crea imaxes para {made}, pero este Canvas é {frame}. As imaxes recortaranse ou escalaranse.',
+  'ai.pick_hint': 'Escolle unha opción ao chou en cada imaxe, por exemplo {pick: montañas | costa | bosque}.',
   'ai.negative': 'Prompt negativo',
   'ai.negative_hint': 'O que non debe aparecer na imaxe. Pon {{negative}} no workflow onde vai este texto. Baleiro non engade nada.',
 };

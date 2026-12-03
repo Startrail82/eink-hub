@@ -15,6 +15,7 @@ interface TagGroup {
   tags: string[];
 }
 
+const PICK_TAGS: TagGroup = { title: 'ai.tags_pick', tags: ['pick'] };
 const FEED_TAGS: TagGroup = { title: 'ai.tags_feed', tags: ['title', 'description'] };
 const TIME_TAGS: TagGroup = { title: 'ai.tags_time', tags: ['date', 'time', 'season'] };
 /** Where the Canvas is and its weather when the picture is made (see the server's lib/weather/prompt). */
@@ -22,12 +23,16 @@ const WEATHER_TAGS: TagGroup = { title: 'ai.tags_weather', tags: ['place', 'cond
 
 /** Placeholders each source fills in (see the server's lib/ai/sources). */
 const TAGS: Record<AiSource, TagGroup[]> = {
-  prompt: [TIME_TAGS, WEATHER_TAGS],
-  rss: [FEED_TAGS, TIME_TAGS, WEATHER_TAGS],
+  prompt: [PICK_TAGS, TIME_TAGS, WEATHER_TAGS],
+  rss: [PICK_TAGS, FEED_TAGS, TIME_TAGS, WEATHER_TAGS],
 };
+
+/** How a placeholder is written: the random choice needs its options. */
+const tagText = (tag: string) => (tag === 'pick' ? '{pick: … | …}' : `{${tag}}`);
 
 /** What each placeholder becomes, shown next to it. */
 const TAG_HINT: Record<string, MsgKey> = {
+  pick: 'ai.pick_hint',
   date: 'ai.tag_date',
   time: 'ai.tag_time',
   season: 'ai.tag_season',
@@ -54,7 +59,7 @@ function TagGroups({ groups, onPick }: { groups: TagGroup[]; onPick: (tag: strin
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-ink-2">
             <span className="min-w-0">
               {t(g.title)}
-              <span className="ml-2 font-mono font-normal text-muted">{g.tags.map((tag) => `{${tag}}`).join(' ')}</span>
+              <span className="ml-2 font-mono font-normal text-muted">{g.tags.map(tagText).join(' ')}</span>
             </span>
             <ChevronDown className="size-4 shrink-0 text-muted transition group-open:rotate-180" />
           </summary>
@@ -88,7 +93,7 @@ function TagChips({ tags, onPick }: { tags: string[]; onPick: (tag: string) => v
   return (
     <ul className="mt-2.5 space-y-1.5">
       {tags.map((tag) => (
-        <TagChip key={tag} text={`{${tag}}`} hint={t(TAG_HINT[tag])} title={t('ai.tag_insert')} onPick={() => onPick(`{${tag}}`)} />
+        <TagChip key={tag} text={tagText(tag)} hint={t(TAG_HINT[tag])} title={t('ai.tag_insert')} onPick={() => onPick(tag === 'pick' ? '{pick: one | two | three}' : `{${tag}}`)} />
       ))}
     </ul>
   );

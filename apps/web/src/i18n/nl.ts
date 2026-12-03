@@ -675,6 +675,7 @@ export const nl: Catalogue = {
   'ai.tag_insert': 'Toevoegen aan de prompt',
   'ai.tags_feed': 'Uit de feed',
   'ai.tags_time': 'Datum en tijd',
+  'ai.tags_pick': 'Willekeurige keuze',
   'ai.tags_weather': 'Locatie en weer',
   'ai.hours_ahead': 'Afbeelding voor over (uur)',
   'ai.hours_ahead_hint': '0 = als de afbeelding wordt gemaakt. Met 12 wordt een afbeelding van 01:00 gemaakt voor 13:00: datum, tijd, seizoen en weer zijn die van dan.',
@@ -689,6 +690,7 @@ export const nl: Catalogue = {
   'ai.panel': 'Schermtype',
   'ai.panel_hint': 'Beelden worden gegenereerd voor dit schermtype en deze oriëntatie.',
   'ai.mismatch': 'Deze collectie maakt beelden voor {made}, maar dit Canvas is {frame}. De beelden worden bijgesneden of geschaald.',
+  'ai.pick_hint': 'Kiest voor elk beeld willekeurig één optie, bijvoorbeeld {pick: bergen | kust | bos}.',
   'ai.negative': 'Negatieve prompt',
   'ai.negative_hint': 'Wat het beeld niet mag tonen. Zet {{negative}} in de workflow op de plek van deze tekst. Leeg voegt niets toe.',
 };

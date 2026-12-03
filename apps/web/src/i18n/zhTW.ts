@@ -675,6 +675,7 @@ export const zhTW: Catalogue = {
   'ai.tag_insert': '加入提示詞',
   'ai.tags_feed': '來自訂閱來源',
   'ai.tags_time': '日期和時間',
+  'ai.tags_pick': '隨機選擇',
   'ai.tags_weather': '位置和天氣',
   'ai.hours_ahead': '為幾小時後產生圖片',
   'ai.hours_ahead_hint': '0 = 產生圖片時。設為 12 時，01:00 產生的圖片是為 13:00 準備的：日期、時間、季節和天氣標籤都取那個時刻的值。',
@@ -689,6 +690,7 @@ export const zhTW: Catalogue = {
   'ai.panel': '螢幕類型',
   'ai.panel_hint': '圖片將依此螢幕類型與方向產生。',
   'ai.mismatch': '此圖集依 {made} 產生圖片，但此 Canvas 為 {frame}。圖片將被裁切或縮放。',
+  'ai.pick_hint': '每張圖片隨機選取一個選項，例如 {pick: 山 | 海岸 | 森林}。',
   'ai.negative': '反向提示詞',
   'ai.negative_hint': '畫面中不希望出現的內容。請在工作流程中此文字所在位置放入 {{negative}}。留空則不新增任何內容。',
 };

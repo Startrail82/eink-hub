@@ -63,10 +63,11 @@ In the **Library**, choose **New AI collection** and pick what to draw:
 
 ### Placeholders
 
-A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (date and time, location and weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.
+A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (random choice, date and time, location and weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.
 
 | Placeholder | Replaced by | Example |
 | --- | --- | --- |
+| `{pick: a \| b \| c}` | One of the options, chosen at random for every picture. See below. | `{pick: mountains \| a rocky coast \| a pine forest}` |
 | `{date}` | The day, in English | `Friday 27 November 2026` |
 | `{time}` | The nearest full hour, in the Hub's time zone. A picture is made shortly before the Canvas changes, so this is about the time it goes on screen. | `14:00` |
 | `{season}` | The season, in English. For now it follows the northern hemisphere. | `winter`, `spring`, `summer`, `autumn` |
@@ -84,6 +85,13 @@ The place and the weather are for the location of the first Canvas showing the c
 If the prompt uses `{place}` or a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
 
 An unknown placeholder (a typo, say) is left out rather than sent to the generator as is. For example, `A watercolour of a quiet street on a {season} {date}, around {time}` becomes "A watercolour of a quiet street on a winter Friday 27 November 2026, around 14:00", and `A quiet harbour at {daypart}, {condition}, {temperature}` becomes "A quiet harbour at dusk, rain, 9°C".
+
+**Random choices.** Write `{pick: one | two | three}` to let the Hub choose one of the options at random for every picture, for example `a vast landscape of {pick: mountains | a rocky coast | a pine forest | rolling hills}`. It works in every kind of collection, and you can use it several times in one prompt.
+
+- An option can hold other placeholders, and other picks (the innermost is chosen first): `{pick: a {season} forest | {pick: a coast | a harbour}}`.
+- An empty option means nothing: `a quiet lake {pick: | with a small boat}` is a plain lake half of the time.
+- The options are chosen before the location and the weather are looked up, so `{pick: a harbour in {condition} weather | a forest}` needs a location only when the first option is chosen.
+- A pick that cannot be read (no colon, never closed) is left out of the prompt, like an unknown placeholder.
 
 Choose the **Screen type** and **orientation** the pictures are made for. They are generated at that screen's shape, so they fit without cropping. When you later use the collection on a Canvas with a different resolution or orientation, the Hub warns you that the pictures will be cropped or scaled.
 

@@ -2,9 +2,33 @@ import { AiError } from './providers.js';
 
 export type PromptVars = Record<string, string>;
 
-/** Replace {name} with its value; unknown names become empty so a typo never leaks into the prompt. */
-export function fillTemplate(template: string, vars: PromptVars): string {
-  return template
+/**
+ * Choose one option of every {pick: a | b | c}, at random for every picture. An option can hold {name}
+ * tags and other picks (the innermost is chosen first), and an empty option means "nothing"
+ * ({pick: | with a cat}). The tag may be written {Pick : a | b} too; whatever still looks like a pick
+ * after that is dropped, so it never reaches the generator as typed: one without a colon as a whole,
+ * one never closed from "{pick" up to the next tag or the end of the line.
+ */
+export function choosePicks(template: string, random: () => number = Math.random): string {
+  const pick = /\{\s*pick\s*:((?:[^{}]|\{\w+\})*)\}/gi;
+  let out = template;
+  for (let i = 0; i < 10; i++) {
+    const next = out.replace(pick, (_, list: string) => {
+      const options = list.split('|').map((o) => o.trim());
+      return options[Math.floor(random() * options.length)];
+    });
+    if (next === out) break;
+    out = next;
+  }
+  return out.replace(/\{\s*pick\b[^{}]*\}/gi, '').replace(/\{\s*pick\b[^{}\n]*/gi, '');
+}
+
+/**
+ * Replace {name} with its value; unknown names become empty so a typo never leaks into the prompt.
+ * {pick: a | b | c} becomes one of its options (see choosePicks).
+ */
+export function fillTemplate(template: string, vars: PromptVars, random: () => number = Math.random): string {
+  return choosePicks(template, random)
     .replace(/\{(\w+)\}/g, (_, name: string) => vars[name] ?? '')
     .replace(/[ \t]+/g, ' ')
     .trim();

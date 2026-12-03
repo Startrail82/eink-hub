@@ -29,6 +29,37 @@ describe('prompt templates', () => {
   it('fills known variables and blanks unknown ones', () => {
     expect(fillTemplate('A {condition} day {nope}!', { condition: 'rainy' })).toBe('A rainy day !');
   });
+
+  it('picks one option of {pick: a | b | c} at random', () => {
+    const t = 'A {pick: mountain | coast | forest} at {pick: dawn | dusk}.';
+    expect(fillTemplate(t, {}, () => 0)).toBe('A mountain at dawn.');
+    expect(fillTemplate(t, {}, () => 0.5)).toBe('A coast at dusk.');
+    expect(fillTemplate(t, {}, () => 0.999)).toBe('A forest at dusk.');
+    // Options can hold tags, and an empty list leaves nothing behind.
+    expect(fillTemplate('{pick: a {season} view | b}', { season: 'autumn' }, () => 0)).toBe('a autumn view');
+    expect(fillTemplate('x{pick: | }y', {})).toBe('xy');
+    // An empty option means "nothing".
+    expect(fillTemplate('A lake {pick: | with a cat}', {}, () => 0)).toBe('A lake');
+    expect(fillTemplate('A lake {pick: | with a cat}', {}, () => 0.9)).toBe('A lake with a cat');
+    // Without a random source every option is possible.
+    const seen = new Set(Array.from({ length: 60 }, () => fillTemplate('{pick: a | b | c}', {})));
+    expect(seen).toEqual(new Set(['a', 'b', 'c']));
+  });
+});
+
+describe('random choices that go wrong', () => {
+  it('chooses inside nested picks, innermost first', () => {
+    expect(fillTemplate('{pick: a | {pick: b | c}}', {}, () => 0)).toBe('a');
+    expect(fillTemplate('{pick: a | {pick: b | c}}', {}, () => 0.999)).toBe('c');
+  });
+  it('accepts capitals and a space before the colon', () => {
+    expect(fillTemplate('{Pick: a | b} {pick : c | d}', {}, () => 0)).toBe('a c');
+  });
+  it('drops a pick that cannot be read instead of sending it on', () => {
+    expect(fillTemplate('x {pick a | b} y {pick} z {pick: a | b', {}, () => 0)).toBe('x y z');
+    // One never closed goes up to the next tag or the end of the line; what follows stays.
+    expect(fillTemplate('a {pick: b | c {season} d\nnext', { season: 'autumn' }, () => 0)).toBe('a autumn d\nnext');
+  });
 });
 
 describe('feed parsing', () => {
@@ -290,6 +321,52 @@ describe('collections end to end', () => {
     expect(row.itemCount).toBe(1);
     expect(row.syncError).toBeNull();
     expect(aiState(db, col.id).lastGenerated).not.toBeNull();
+  });
+
+  it('chooses the options first, so a tag in an option that is not chosen needs no location', async () => {
+    setSetting(db, 'ai.provider', 'openai_compatible');
+    setSetting(db, 'ai.url', 'http://llm/v1');
+    setSetting(db, 'ai.model', 'm');
+    const prompts: string[] = [];
+    vi.stubGlobal('fetch', async (_u: string, init: RequestInit) => {
+      prompts.push(JSON.parse(String(init.body)).prompt);
+      return jsonRes({ data: [{ b64_json: png.toString('base64') }] });
+    });
+    const col = addCollection({ source: 'prompt', prompt: 'A {pick: harbour under a {condition} sky | forest}' });
+    const random = vi.spyOn(Math, 'random');
+    try {
+      random.mockReturnValue(0.99);
+      expect(await generateFor({ db, log }, col.id)).toBe(true);
+      expect(prompts).toEqual(['A forest']);
+      // The option that needs the weather is chosen: there is no location, so no picture and a readable reason.
+      random.mockReturnValue(0);
+      expect(await generateFor({ db, log }, col.id)).toBe(false);
+      expect(db.select().from(schema.collections).all().find((c) => c.id === col.id)!.syncError).toMatch(/no location/);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it('does not send an empty prompt to the generator', async () => {
+    let calls = 0;
+    vi.stubGlobal('fetch', async () => {
+      calls++;
+      return jsonRes({});
+    });
+    const col = addCollection({ source: 'prompt', prompt: '{pick: | }' });
+    expect(await generateFor({ db, log }, col.id)).toBe(false);
+    expect(calls).toBe(0);
+    expect(db.select().from(schema.collections).all().find((c) => c.id === col.id)!.syncError).toMatch(/empty/);
+    // A feed collection's own prompt that comes out empty does not fall back to the default cartoon.
+    const feed = addCollection({ source: 'rss', feedUrl: 'http://f/rss', prompt: '{pick: | Watercolour of {title}}' });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      expect(await generateFor({ db, log }, feed.id)).toBe(false);
+    } finally {
+      random.mockRestore();
+    }
+    expect(calls).toBe(0);
+    expect(db.select().from(schema.collections).all().find((c) => c.id === feed.id)!.syncError).toMatch(/empty/);
   });
 
   it('sends the negative prompt of the collection to ComfyUI, as typed', async () => {
