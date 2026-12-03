@@ -9,6 +9,24 @@ web share a single number (see `VERSION` at the repository root).
 Generated automatically from commit messages. The 0.1.0 entry is the only
 one written by hand: it summarises everything before the first release.
 
+## [0.11.0] - 2026-12-03
+
+### Added
+
+- **ai**: Random choices in prompts with {pick: a | b | c} ([ab0e4cf5](https://github.com/yayitazale/eink-hub/commit/ab0e4cf54ef1860b4b3a8b861a77016cc45876de)) by [@Startrail82](https://github.com/Startrail82)
+- **ai**: Negative prompt per ComfyUI collection ([ebd52c56](https://github.com/yayitazale/eink-hub/commit/ebd52c56aebf938de8e3a5b12ec66a57b1c41c92)) by [@Startrail82](https://github.com/Startrail82)
+- **ai**: Click to add placeholders to the ComfyUI workflow ([d018153d](https://github.com/yayitazale/eink-hub/commit/d018153d34ef43ce80b07ea44149d83bc339b8d6))
+
+### Fixed
+
+- **ai**: Address review of the random choices ([c328b3ce](https://github.com/yayitazale/eink-hub/commit/c328b3ce2c7e202f475d3959922b4e0d63a88d47)) by [@Startrail82](https://github.com/Startrail82)
+- **ai**: Address review of the negative prompt ([6cc759ef](https://github.com/yayitazale/eink-hub/commit/6cc759ef0026530c7e4aae7d32330f8c872494db)) by [@Startrail82](https://github.com/Startrail82)
+- **ai**: Drop unclosed picks, and keep a feed prompt that comes out empty ([93ef806d](https://github.com/yayitazale/eink-hub/commit/93ef806dea9639a867bcbeacfd61d477eb23a1c4))
+
+### Maintenance
+
+- **deps**: Update the dependencies npm audit flags ([395203aa](https://github.com/yayitazale/eink-hub/commit/395203aabd1291d723327fb73efb0706ad26074d))
+
 ## [0.10.0] - 2026-11-30
 
 ### Added
