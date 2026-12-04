@@ -9,7 +9,7 @@ import { cleanOffset, WeatherError } from '../weather/index.js';
 import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
 import { AiError, generateImage } from './providers.js';
 import { aiConfig, aiConfigured } from './settings.js';
-import { choosePicks, commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './sources.js';
+import { choosePicks, commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './prompt.js';
 import { storeError } from '../errors.js';
 import { recordServiceError } from '../servicelog.js';
 

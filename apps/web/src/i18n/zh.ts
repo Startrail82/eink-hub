@@ -2,7 +2,7 @@ import type { Catalogue } from './es';
 
 export const zh: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': '图库',
+  'nav.library': '收藏集',
   'nav.sources': '来源',
   'nav.schedule': '计划',
   'nav.settings': '设置',

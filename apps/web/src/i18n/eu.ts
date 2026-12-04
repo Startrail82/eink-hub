@@ -2,7 +2,7 @@ import type { Messages } from './es';
 
 export const eu: Messages = {
   'nav.canvas': 'Canvasak',
-  'nav.library': 'Liburutegia',
+  'nav.library': 'Bildumak',
   'nav.sources': 'Iturriak',
   'nav.schedule': 'Programazioa',
   'nav.settings': 'Ezarpenak',

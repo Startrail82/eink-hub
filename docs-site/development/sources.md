@@ -21,11 +21,13 @@ A source is a `DynamicSource`, defined in `apps/server/src/lib/sources/index.ts`
 | `pregenerate(ctx, now)` | Optional. Called every minute, in a job of its own: make what is needed shortly before a Canvas changes. `generationDue` in `lib/ai/generate.ts` decides when. |
 | `forget(db, collectionId)` | Optional. Drops what the source keeps outside the collection when it is deleted. |
 
+A Canvas change waits for `isDue` and `refresh` of a source that is not `generated` or `background` (a quick catch-up, such as Immich's). A source that makes pictures is never waited for: do the slow work in `pregenerate`, which runs in a job of its own.
+
 A collection's settings live in its `config` (JSON). A picture is saved with `saveLocalUpload` and put in the collection with `addItems`, as `lib/weather/report.ts` does; `prune` drops the old ones.
 
 ## Steps
 
-1. Add the type to `collectionTypes` (`apps/server/src/db/schema.ts`) and to `CollectionType` in `apps/web/src/lib/api.ts`.
+1. Choose the type name(s) the source owns (`types`). The list of valid types comes from the sources themselves (`collectionTypes()` in `lib/sources/index.ts`) and is stored as free text, so no migration is needed. Add the type to `CollectionType` in `apps/web/src/lib/api.ts` when the web app should know it.
 2. Write the source in its own folder under `apps/server/src/lib/` and export a `DynamicSource`. `lib/weather/source.ts` is the smallest complete example, `lib/ai/source.ts` one that runs in the background and checks its settings, and `lib/sources/immich.ts` one that follows an outside server.
 3. List it in `dynamicSources` in `lib/sources/index.ts`. The routes, the scheduler and the choice of the next picture pick it up from there.
 4. In the web app, add a tab to `sources` in `apps/web/src/pages/Sources.tsx` and the texts of the type (`collectionType.<type>`) to every language. A source with settings gets a dialog like `components/WeatherReport.tsx`.

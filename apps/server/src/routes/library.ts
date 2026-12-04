@@ -3,8 +3,8 @@ import sharp from 'sharp';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
-import { collectionTypes, fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
-import { sourceOf } from '../lib/sources/index.js';
+import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
+import { isCollectionType, sourceOf } from '../lib/sources/index.js';
 import { buildReport, reportConfig } from '../lib/weather/report.js';
 import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
@@ -131,7 +131,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     async (req) => {
       const { name, type, config = {}, imageIds = [] } = req.body ?? ({} as never);
       if (!name?.trim()) throw new HttpError(400, 'name_missing');
-      if (!collectionTypes.includes(type)) throw new HttpError(400, 'collection_type_invalid');
+      if (!isCollectionType(type)) throw new HttpError(400, 'collection_type_invalid');
       const lang = requestLang(req, db);
       sourceOf(type)?.checkConfig?.(config, lang);
       const col = db.insert(schema.collections).values({ name: name.trim(), type, config, createdAt: Date.now() }).returning().get();

@@ -136,22 +136,17 @@ export const imageCrops = sqliteTable(
   (t) => [primaryKey({ columns: [t.imageId, t.aspect] })],
 );
 
-export const collectionTypes = [
-  'manual',
-  'immich_album',
-  'immich_person',
-  'immich_favorites',
-  'immich_smart',
-  'immich_memories',
-  'ai',
-  'weather',
-] as const;
-export type CollectionType = (typeof collectionTypes)[number];
+/**
+ * What a collection is: `manual` (your own pictures) or the type of a dynamic source. The list of
+ * valid types comes from the source registry (`collectionTypes()` in lib/sources), so a new source
+ * needs no change here and no migration: the column is free text.
+ */
+export type CollectionType = string;
 
 export const collections = sqliteTable('collections', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull(),
-  type: text('type', { enum: collectionTypes }).notNull(),
+  type: text('type').$type<CollectionType>().notNull(),
   config: text('config', { mode: 'json' }).$type<Record<string, unknown>>().notNull().default({}),
   lastSync: integer('last_sync'),
   syncError: text('sync_error'),

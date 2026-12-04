@@ -1,7 +1,7 @@
 /** Reference catalogue: its keys define `Messages`, so eu/en must provide every one. */
 export const es = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'Biblioteca',
+  'nav.library': 'Colecciones',
   'nav.sources': 'Fuentes',
   'nav.schedule': 'Programación',
   'nav.settings': 'Ajustes',

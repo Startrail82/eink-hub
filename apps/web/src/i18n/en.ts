@@ -2,7 +2,7 @@ import type { Messages } from './es';
 
 export const en: Messages = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'Library',
+  'nav.library': 'Collections',
   'nav.sources': 'Sources',
   'nav.schedule': 'Schedule',
   'nav.settings': 'Settings',

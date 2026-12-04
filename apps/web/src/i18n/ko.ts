@@ -2,7 +2,7 @@ import type { Catalogue } from './es';
 
 export const ko: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': '라이브러리',
+  'nav.library': '컬렉션',
   'nav.sources': '소스',
   'nav.schedule': '일정',
   'nav.settings': '설정',

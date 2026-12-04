@@ -2,7 +2,7 @@ import type { Catalogue } from './es';
 
 export const gl: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'Biblioteca',
+  'nav.library': 'Coleccións',
   'nav.sources': 'Fontes',
   'nav.schedule': 'Programación',
   'nav.settings': 'Axustes',

@@ -46,10 +46,16 @@ export async function syncCollection(ctx: Ctx, c: Collection) {
 
 export { memoriesDay } from './sources/immich.js';
 
-/** Re-sync a dynamic collection right before picking from it if it's stale (e.g. memories at midnight). */
+/**
+ * Catch a dynamic collection up right before picking from it if it's stale (e.g. memories at midnight).
+ * A Canvas change waits for this, so it is only for quick catch-ups: a source that makes pictures
+ * (`generated` or `background`) is never waited for, it has its own `pregenerate` job.
+ */
 export async function prepareCollection(ctx: Ctx, collectionId: number) {
   const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
-  if (c && needsSync(c)) await syncCollection(ctx, c);
+  const source = c && sourceOf(c.type);
+  if (!c || !source || source.generated || source.background || !needsSync(c)) return;
+  await syncCollection(ctx, c);
 }
 
 export function needsSync(c: Collection, now = new Date()): boolean {

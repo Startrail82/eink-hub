@@ -2,7 +2,7 @@ import type { Catalogue } from './es';
 
 export const ru: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'Библиотека',
+  'nav.library': 'Коллекции',
   'nav.sources': 'Источники',
   'nav.schedule': 'Расписание',
   'nav.settings': 'Настройки',

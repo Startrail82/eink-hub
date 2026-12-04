@@ -2,7 +2,7 @@ import type { Catalogue } from './es';
 
 export const ja: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'ライブラリ',
+  'nav.library': 'コレクション',
   'nav.sources': 'ソース',
   'nav.schedule': 'スケジュール',
   'nav.settings': '設定',

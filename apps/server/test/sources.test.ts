@@ -1,16 +1,22 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'b8hub-sources-'));
 
-const { collectionTypes } = await import('../src/db/schema.js');
-const { dynamicSources, sourceOf } = await import('../src/lib/sources/index.js');
+const { collectionTypes, dynamicSources, isCollectionType, sourceOf } = await import('../src/lib/sources/index.js');
 
 describe('dynamic sources', () => {
+  it('decide which collection types exist', () => {
+    expect(isCollectionType('manual')).toBe(true);
+    expect(isCollectionType('ai')).toBe(true);
+    expect(isCollectionType('nonsense')).toBe(false);
+    expect(isCollectionType(undefined)).toBe(false);
+  });
+
   it('own every collection type except the manual one, each by exactly one source', () => {
-    for (const type of collectionTypes) {
+    for (const type of collectionTypes()) {
       const owners = dynamicSources().filter((s) => s.types.includes(type));
       expect(owners, type).toHaveLength(type === 'manual' ? 0 : 1);
     }
@@ -30,5 +36,25 @@ describe('dynamic sources', () => {
     expect(sourceOf('ai')?.generated).toBe(true);
     expect(sourceOf('weather')?.generated).toBe(true);
     expect(sourceOf('immich_album')?.generated).toBeFalsy();
+  });
+});
+
+describe('preparing a collection before a Canvas change', () => {
+  it('never waits for a source that makes pictures', async () => {
+    const { openDb, schema } = await import('../src/db/index.js');
+    const { prepareCollection } = await import('../src/lib/collections.js');
+    const ai = sourceOf('ai')!;
+    const db = openDb(path.join(process.env.DATA_DIR!, 'prepare.db'));
+    const ctx = { db, log: { warn: () => {}, info: () => {}, error: () => {} } } as never;
+    const refresh = vi.spyOn(ai, 'refresh').mockImplementation(() => new Promise<void>(() => {}));
+    ai.isDue = () => true;
+    try {
+      const c = db.insert(schema.collections).values({ name: 'AI', type: 'ai', config: {}, createdAt: Date.now() }).returning().get();
+      await prepareCollection(ctx, c.id);
+      expect(refresh).not.toHaveBeenCalled();
+    } finally {
+      delete ai.isDue;
+      refresh.mockRestore();
+    }
   });
 });

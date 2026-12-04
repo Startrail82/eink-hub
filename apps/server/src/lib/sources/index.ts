@@ -15,7 +15,7 @@ import { immichSource } from './immich.js';
 export interface DynamicSource {
   /** Stable name, used for the scheduler job and in logs. */
   id: string;
-  /** The collection types this source owns (see `collectionTypes` in db/schema.ts). */
+  /** The collection types this source owns (see `collectionTypes` below). */
   types: readonly CollectionType[];
   /**
    * Whether its pictures are made on demand for the Canvas's own shape (AI, weather) instead of
@@ -50,3 +50,7 @@ export const dynamicSources = (): DynamicSource[] => [immichSource, aiSource, we
 
 /** The source behind a collection type; none for your own uploads (`manual`). */
 export const sourceOf = (type: CollectionType): DynamicSource | undefined => dynamicSources().find((s) => s.types.includes(type));
+
+/** Every valid collection type: your own uploads and whatever the sources own. */
+export const collectionTypes = (): CollectionType[] => ['manual', ...dynamicSources().flatMap((s) => s.types)];
+export const isCollectionType = (type: unknown): type is CollectionType => typeof type === 'string' && collectionTypes().includes(type);
