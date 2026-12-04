@@ -18,6 +18,8 @@ Unreleased are also written by hand and move into the next release.
 
 ### Changed
 
+- **ui**: **Breaking for the menu and for bookmarks:** the **Library** is now **Collections** and holds only collections of your own pictures, and a new **Sources** page holds the collections that fill themselves: **Immich** (albums, people, favourites, smart search, memories) and **AI generated**. Collections you already have are unchanged and keep working on every Canvas. `/immich` and links to an Immich or AI collection in the Library redirect to the new place; the API is unchanged. ([#52](https://github.com/yayitazale/eink-hub/issues/52))
+
 - **openframe**: **Breaking for your own Open Frame clients:** `w` and `h` are now required on every `GET /of/v1/display`; a poll without them gets `400 {"error": "resolution_required"}`. The example ESP32 and Raspberry Pi clients already send them ([#49](https://github.com/yayitazale/eink-hub/issues/49))
 
 - **switchbot**: The hub uploads pictures to SwitchBot's cloud itself (base64), so SwitchBot frames no longer need a public https address. Also supports the AI Art Frame 2, makes room in a full album by deleting the oldest picture, and logs SwitchBot's answers in Server logs ([#47](https://github.com/yayitazale/eink-hub/pull/47))

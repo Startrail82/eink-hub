@@ -1,8 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { CalendarClock, Flower, Frame as FrameIcon, Images, LogOut, Moon, PanelLeftClose, ScrollText, Settings, Sun } from 'lucide-react';
+import { CalendarClock, Frame as FrameIcon, Images, Plug, LogOut, Moon, PanelLeftClose, ScrollText, Settings, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { useImmichStatus } from '../lib/hooks';
 import { AboutLinks, UpdateNotice } from './About';
 import { useI18n } from '../i18n';
 import { cx } from './ui';
@@ -11,19 +10,17 @@ import { useIsAdmin, useMe } from '../lib/me';
 const allNav = [
   { to: '/', label: 'nav.canvas', icon: FrameIcon, end: true },
   { to: '/library', label: 'nav.library', icon: Images },
-  { to: '/immich', label: 'nav.immich', icon: Flower, immich: true },
+  { to: '/sources', label: 'nav.sources', icon: Plug },
   { to: '/schedule', label: 'nav.schedule', icon: CalendarClock },
   { to: '/logs', label: 'nav.logs', icon: ScrollText, admin: true },
   { to: '/settings', label: 'nav.settings', icon: Settings },
 ] as const;
 
-/** Menu entries; Immich only once it has been configured, Logs only for admins. */
+/** Menu entries; Logs only for admins. */
 function useNav() {
   const { t } = useI18n();
-  const immich = useImmichStatus();
   const admin = useIsAdmin();
   return allNav
-    .filter((n) => !('immich' in n) || immich.data?.configured)
     .filter((n) => !('admin' in n) || admin)
     .map((n) => ({ ...n, label: t(n.label), end: 'end' in n ? n.end : false }));
 }

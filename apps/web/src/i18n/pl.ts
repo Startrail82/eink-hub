@@ -2,8 +2,8 @@ import type { Catalogue } from './es';
 
 export const pl: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'Biblioteka',
-  'nav.immich': 'Immich',
+  'nav.library': 'Kolekcje',
+  'nav.sources': 'Źródła',
   'nav.schedule': 'Harmonogram',
   'nav.settings': 'Ustawienia',
 
@@ -425,9 +425,12 @@ export const pl: Catalogue = {
   'library.empty_dynamic_hint': 'Naciśnij „Synchronizuj”, aby pobrać zdjęcia z Immich.',
   'library.subtitle': 'Kolekcje zdjęć dla Twoich Canvasów',
   'library.empty': 'Brak kolekcji',
-  'library.empty_hint': 'Utwórz kolekcję i prześlij zdjęcia albo połącz Immich, aby tworzyć kolekcje dynamiczne.',
+  'library.empty_hint': 'Utwórz kolekcję i prześlij zdjęcia.',
   'library.mine': 'Moje kolekcje',
-  'library.from_immich': 'Z Immich',
+  'sources.title': 'Źródła dynamiczne',
+  'sources.subtitle': 'Kolekcje, które wypełniają się same: z Immich, AI i nie tylko',
+  'sources.synced': 'Zsynchronizowane kolekcje',
+  'sources.browse': 'Przeglądaj Immich',
   'library.tip': 'Dotknij dowolnego zdjęcia w kolekcji, aby je przyciąć i wysłać do Canvasa.',
 
   'collectionType.manual': 'Ręczna',

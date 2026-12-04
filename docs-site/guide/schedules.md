@@ -8,7 +8,7 @@ A collection is a set of photos a frame rotates through:
 - **Immich album / person / favourites / smart search**: kept in sync with [Immich](/guide/immich) automatically.
 - **On this day**: Immich memories, captioned "X years ago today".
 
-To rename a collection, click its name in **Library**.
+To rename a collection, click its name in **Collections**.
 
 ## Schedules
 
@@ -34,7 +34,7 @@ Add as many schedules as you like to a frame, for example one collection in the 
 
 ### Week overview
 
-The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page shows it below its schedules). It lists, per day, at what time the frame changes and to which collection, for the coming seven days. Each change links to its collection in **Library**, and on the **Schedule** page the frame's name links to the frame.
+The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page shows it below its schedules). It lists, per day, at what time the frame changes and to which collection, for the coming seven days. Each change links to its collection in **Collections**, and on the **Schedule** page the frame's name links to the frame.
 
 ## Label on the photo
 
