@@ -1,4 +1,7 @@
-# Versioning & releases
+# Releasing
+
+Notes for maintainers on how versions and releases work. Contributors only need the
+[contributing guide](https://yayitazale.github.io/eink-hub/development/).
 
 Server and web always ship together in the same image, so they share **a
 single version number**. The source of truth is the `VERSION` file at the
@@ -23,35 +26,12 @@ for a stable public launch and is done by hand.
 
 ## Commit message format
 
-The changelog is generated from the commits, so they need a prefix a machine
-can read: [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
-The description is short, in the imperative mood:
-
-```
-feat(immich): add "on this day" collections
-fix(pull): queue photos sent while the frame is asleep
-docs: document the release process
-chore(deps): bump vite to 8
-```
-
-The scope in parentheses is optional.
-
-| Prefix | Changelog section | Bumps the version |
-| --- | --- | --- |
-| `feat` | Added | minor (0.3.0 → 0.4.0) |
-| `fix` | Fixed | patch (0.3.0 → 0.3.1) |
-| `perf` | Performance | patch |
-| `refactor` | Changed | patch |
-| `docs` | Documentation | no |
-| `chore`, `build`, `ci`, `test`, `style` | Maintenance | no |
-| `revert` | Reverted | patch |
-
-For a breaking change, add `!` before the colon (`feat(api)!: ...`) or a
-`BREAKING CHANGE:` line in the body.
-
-A commit that doesn't follow the format **doesn't appear in the changelog**.
-That is what automatically drops the merge commits created when accepting a
-pull request.
+The changelog is generated from [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/);
+the prefixes and the changelog section each one goes to are in the
+[contributing guide](https://yayitazale.github.io/eink-hub/development/#commit-messages).
+For the version number: `feat` bumps the minor, `fix`, `perf`, `refactor` and
+`revert` bump the patch, the rest don't bump it, and `!` or `BREAKING CHANGE:`
+marks a breaking change.
 
 ## The workflow
 
@@ -96,7 +76,7 @@ merged once the tests and that build pass.
 Before cutting it, **check the documentation is up to date** with what the
 release brings: go through the commits since the last tag
 (`git log $(git describe --tags --abbrev=0)..HEAD`) and make sure every new
-feature, renamed setting or changed flow is reflected in these docs and the
+feature, renamed setting or changed flow is reflected in the docs (`docs-site/`) and the
 README, and that the screenshots still match the UI. If anything is out of
 date, update it in a `docs:` pull request and merge it first, so the docs ship
 with the release.
@@ -150,7 +130,7 @@ Pushes to `main` without a tag only run the tests.
 deploys by pulling `:latest` gets deliberately released versions and not
 every merge.
 
-Tags also rebuild this website on GitHub Pages (the `pages` job): the latest release at the
+Tags also rebuild the docs website on GitHub Pages (the `pages` job): the latest release at the
 root and older releases under `/vX.Y.Z/`. Docs merged to `main` go live with
 the next release, which can be a docs-only one; pull requests still check
 the docs build (`docs-build`).
