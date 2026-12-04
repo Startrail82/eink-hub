@@ -3,7 +3,7 @@ import type { Catalogue } from './es';
 export const nl: Catalogue = {
   'nav.canvas': 'Canvas',
   'nav.library': 'Bibliotheek',
-  'nav.immich': 'Immich',
+  'nav.sources': 'Bronnen',
   'nav.schedule': 'Planning',
   'nav.settings': 'Instellingen',
 
@@ -411,9 +411,12 @@ export const nl: Catalogue = {
   'library.empty_dynamic_hint': 'Druk op “Synchroniseren” om de foto’s uit Immich op te halen.',
   'library.subtitle': 'Fotocollecties voor je Canvas',
   'library.empty': 'Geen collecties',
-  'library.empty_hint': 'Maak een collectie en upload je foto’s, of koppel Immich om dynamische collecties te maken.',
+  'library.empty_hint': 'Maak een collectie en upload je foto’s.',
   'library.mine': 'Mijn collecties',
-  'library.from_immich': 'Van Immich',
+  'sources.title': 'Dynamische bronnen',
+  'sources.subtitle': 'Collecties die zichzelf vullen: uit Immich, AI en meer',
+  'sources.synced': 'Gesynchroniseerde collecties',
+  'sources.browse': 'Immich doorbladeren',
   'library.tip': 'Tik op een foto in een collectie om hem bij te snijden en naar een Canvas te sturen.',
 
   'collectionType.manual': 'Handmatig',

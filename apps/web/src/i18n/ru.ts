@@ -3,7 +3,7 @@ import type { Catalogue } from './es';
 export const ru: Catalogue = {
   'nav.canvas': 'Canvas',
   'nav.library': 'Библиотека',
-  'nav.immich': 'Immich',
+  'nav.sources': 'Источники',
   'nav.schedule': 'Расписание',
   'nav.settings': 'Настройки',
 
@@ -425,9 +425,12 @@ export const ru: Catalogue = {
   'library.empty_dynamic_hint': 'Нажмите «Синхронизировать», чтобы получить фото из Immich.',
   'library.subtitle': 'Коллекции фото для ваших Canvas',
   'library.empty': 'Нет коллекций',
-  'library.empty_hint': 'Создайте коллекцию и загрузите фото либо подключите Immich, чтобы создавать динамические коллекции.',
+  'library.empty_hint': 'Создайте коллекцию и загрузите фото.',
   'library.mine': 'Мои коллекции',
-  'library.from_immich': 'Из Immich',
+  'sources.title': 'Динамические источники',
+  'sources.subtitle': 'Коллекции, которые наполняются сами: из Immich, ИИ и не только',
+  'sources.synced': 'Синхронизированные коллекции',
+  'sources.browse': 'Обзор Immich',
   'library.tip': 'Нажмите на любое фото в коллекции, чтобы обрезать его и отправить на Canvas.',
 
   'collectionType.manual': 'Ручная',

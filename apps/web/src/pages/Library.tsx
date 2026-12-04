@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, FolderPlus, ImagePlus, Images, Pencil, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
 import { api, thumbUrl, type Collection, type Image } from '../lib/api';
 import { relativeTime } from '../lib/format';
 import { useI18n } from '../i18n';
-import { useAction, useCollections, useSettings } from '../lib/hooks';
+import { useAction, useCollections } from '../lib/hooks';
 import { AiCollectionDialog } from '../components/AiCollection';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
@@ -44,7 +44,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
   );
 }
 
-function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => void }) {
+export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => void }) {
   const { t, tn } = useI18n();
   return (
     <button onClick={onOpen} className="group text-left">
@@ -129,7 +129,19 @@ function CollectionName({ collection }: { collection: Collection }) {
   );
 }
 
-function CollectionView({ collection, onBack }: { collection: Collection; onBack: () => void }) {
+/** A grid of collection cards, shared by the Library and the dynamic sources. */
+export function CollectionGrid({ items, onOpen }: { items: Collection[]; onOpen: (id: number) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+      {items.map((c) => (
+        <CollectionCard key={c.id} c={c} onOpen={() => onOpen(c.id)} />
+      ))}
+    </div>
+  );
+}
+
+/** One collection's photos with its actions (upload, sync, generate); `backLabel` names the page it returns to. */
+export function CollectionView({ collection, onBack, backLabel }: { collection: Collection; onBack: () => void; backLabel: string }) {
   const { t, tn } = useI18n();
   const confirm = useConfirm();
   const qc = useQueryClient();
@@ -195,7 +207,7 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
       }}
     >
       <button onClick={onBack} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
-        <ArrowLeft className="size-4" /> {t('nav.library')}
+        <ArrowLeft className="size-4" /> {backLabel}
       </button>
       <SectionTitle
         title={<CollectionName collection={collection} />}
@@ -284,21 +296,18 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
 export function Library() {
   const { t } = useI18n();
   const collections = useCollections();
-  // Like the Immich page: AI collections are only offered once an AI service is set up.
-  const aiReady = !!useSettings().data?.aiConfigured;
   // The open album lives in the URL (?album=ID), so other pages can link straight to it.
   const [params, setParams] = useSearchParams();
   const openId = Number(params.get('album')) || null;
   const setOpenId = (id: number | null) => setParams(id ? { album: String(id) } : {});
   const [creating, setCreating] = useState(false);
-  const [creatingAi, setCreatingAi] = useState(false);
   const open = collections.data?.find((c) => c.id === openId);
 
-  if (open) return <CollectionView collection={open} onBack={() => setOpenId(null)} />;
+  // Old links (the week view, bookmarks) may point here at a synced or generated collection: those live under Sources.
+  if (open && open.type !== 'manual') return <Navigate to={`/sources?album=${open.id}`} replace />;
+  if (open) return <CollectionView collection={open} onBack={() => setOpenId(null)} backLabel={t('nav.library')} />;
 
   const manual = collections.data?.filter((c) => c.type === 'manual') ?? [];
-  const dynamic = collections.data?.filter((c) => c.type !== 'manual' && c.type !== 'ai') ?? [];
-  const generated = collections.data?.filter((c) => c.type === 'ai') ?? [];
 
   return (
     <>
@@ -306,64 +315,27 @@ export function Library() {
         title={t('nav.library')}
         subtitle={t('library.subtitle')}
         action={
-          <div className="flex flex-wrap gap-2">
-            {aiReady && (
-              <Button icon={<Sparkles className="size-4" />} onClick={() => setCreatingAi(true)}>
-                {t('library.new_ai')}
-              </Button>
-            )}
-            <Button variant="primary" icon={<FolderPlus className="size-4" />} onClick={() => setCreating(true)}>
-              {t('library.new')}
-            </Button>
-          </div>
+          <Button variant="primary" icon={<FolderPlus className="size-4" />} onClick={() => setCreating(true)}>
+            {t('library.new')}
+          </Button>
         }
       />
       {collections.isLoading ? (
         <Spinner />
-      ) : !collections.data?.length ? (
+      ) : !manual.length ? (
         <Empty icon={<Images className="size-6" />} title={t('library.empty')}>
           {t('library.empty_hint')}
         </Empty>
       ) : (
-        <div className="space-y-10">
-          {manual.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted">{t('library.mine')}</h2>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                {manual.map((c) => (
-                  <CollectionCard key={c.id} c={c} onOpen={() => setOpenId(c.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-          {dynamic.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted">{t('library.from_immich')}</h2>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                {dynamic.map((c) => (
-                  <CollectionCard key={c.id} c={c} onOpen={() => setOpenId(c.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-          {generated.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted">{t('library.ai')}</h2>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                {generated.map((c) => (
-                  <CollectionCard key={c.id} c={c} onOpen={() => setOpenId(c.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+        <section>
+          <CollectionGrid items={manual} onOpen={setOpenId} />
+        </section>
       )}
       <p className="mt-10 flex items-center justify-center gap-2 text-center text-xs text-muted">
         <Send className="size-3.5 shrink-0" />
         {t('library.tip')}
       </p>
       <NewCollectionDialog open={creating} onClose={() => setCreating(false)} onCreated={(c) => setOpenId(c.id)} />
-      <AiCollectionDialog open={creatingAi} onClose={() => setCreatingAi(false)} onCreated={(c) => setOpenId(c.id)} />
     </>
   );
 }

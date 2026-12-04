@@ -3,7 +3,7 @@ import type { Catalogue } from './es';
 export const cs: Catalogue = {
   'nav.canvas': 'Canvas',
   'nav.library': 'Knihovna',
-  'nav.immich': 'Immich',
+  'nav.sources': 'Zdroje',
   'nav.schedule': 'Plán',
   'nav.settings': 'Nastavení',
 
@@ -425,9 +425,12 @@ export const cs: Catalogue = {
   'library.empty_dynamic_hint': 'Stiskněte „Synchronizovat“ a načtěte fotky z Immich.',
   'library.subtitle': 'Fotokolekce pro vaše Canvasy',
   'library.empty': 'Žádné kolekce',
-  'library.empty_hint': 'Vytvořte kolekci a nahrajte fotky, nebo připojte Immich a vytvořte dynamické kolekce.',
+  'library.empty_hint': 'Vytvořte kolekci a nahrajte fotky.',
   'library.mine': 'Moje kolekce',
-  'library.from_immich': 'Z Immich',
+  'sources.title': 'Dynamické zdroje',
+  'sources.subtitle': 'Kolekce, které se plní samy: z Immich, AI a dalších',
+  'sources.synced': 'Synchronizované kolekce',
+  'sources.browse': 'Procházet Immich',
   'library.tip': 'Klepněte na libovolnou fotku v kolekci, oříznete ji a odešlete do Canvasu.',
 
   'collectionType.manual': 'Ruční',
