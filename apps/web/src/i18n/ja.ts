@@ -2,8 +2,8 @@ import type { Catalogue } from './es';
 
 export const ja: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': 'ライブラリ',
-  'nav.immich': 'Immich',
+  'nav.library': 'コレクション',
+  'nav.sources': 'ソース',
   'nav.schedule': 'スケジュール',
   'nav.settings': '設定',
 
@@ -411,9 +411,12 @@ export const ja: Catalogue = {
   'library.empty_dynamic_hint': '［同期］を押すと、Immichから写真を取り込みます。',
   'library.subtitle': 'Canvas用の写真コレクション',
   'library.empty': 'コレクションがありません',
-  'library.empty_hint': 'コレクションを作成して写真をアップロードするか、Immichに接続してダイナミックコレクションを作成しましょう。',
+  'library.empty_hint': 'コレクションを作成して写真をアップロードしましょう。',
   'library.mine': 'マイコレクション',
-  'library.from_immich': 'Immichから',
+  'sources.title': 'ダイナミックソース',
+  'sources.subtitle': '自動で増えるコレクション：Immich、AI など',
+  'sources.synced': '同期済みコレクション',
+  'sources.browse': 'Immichを見る',
   'library.tip': 'コレクション内の写真をタップすると、トリミングしてCanvasに送信できます。',
 
   'collectionType.manual': '手動',
