@@ -91,6 +91,7 @@ export default defineConfig({
             { text: 'Contributing', link: '/development/' },
             { text: 'Versioning & releases', link: '/development/versioning' },
             { text: 'Adding a weather provider', link: '/development/weather-providers' },
+            { text: 'Adding a dynamic source', link: '/development/sources' },
           ],
         },
       ],
