@@ -3,9 +3,8 @@ import sharp from 'sharp';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
-import { collectionTypes, fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
-import { collectionConfig, forgetState, generateFor, isGenerating, validateCollectionConfig } from '../lib/ai/generate.js';
-import { AiError } from '../lib/ai/providers.js';
+import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
+import { isCollectionType, sourceOf } from '../lib/sources/index.js';
 import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
@@ -17,16 +16,6 @@ import { cleanWeatherLabel } from '../lib/weather/caption.js';
 import { renderTarget } from '../device/drivers/index.js';
 import { readStoredError, userMessage } from '../lib/errors.js';
 import type { Collection } from '../db/schema.js';
-
-/** Reject an AI collection config that could never generate, with the reason as the message. */
-function checkAiConfig(config: Record<string, unknown>, lang: Lang) {
-  try {
-    validateCollectionConfig(collectionConfig({ config } as never));
-  } catch (err) {
-    if (err instanceof AiError) throw new HttpError(400, 'ai_config_invalid', { reason: userMessage(lang, err) });
-    throw err;
-  }
-}
 
 /** A collection for the UI: its last sync failure in the reader's language, with the technical text apart. */
 function presentCollection<C extends Collection>(c: C, lang: Lang) {
@@ -133,7 +122,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .all();
     const coverOf = new Map(covers.map((c) => [c.collectionId, c.imageId]));
     const lang = requestLang(req, db);
-    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: isGenerating(c.id) }));
+    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: sourceOf(c.type)?.isBusy?.(c.id) ?? false }));
   });
 
   app.post<{ Body: { name: string; type: CollectionType; config?: Record<string, unknown>; imageIds?: number[] } }>(
@@ -141,9 +130,9 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     async (req) => {
       const { name, type, config = {}, imageIds = [] } = req.body ?? ({} as never);
       if (!name?.trim()) throw new HttpError(400, 'name_missing');
-      if (!collectionTypes.includes(type)) throw new HttpError(400, 'collection_type_invalid');
+      if (!isCollectionType(type)) throw new HttpError(400, 'collection_type_invalid');
       const lang = requestLang(req, db);
-      if (type === 'ai') checkAiConfig(config, lang);
+      sourceOf(type)?.checkConfig?.(config, lang);
       const col = db.insert(schema.collections).values({ name: name.trim(), type, config, createdAt: Date.now() }).returning().get();
       if (imageIds.length) addItems(db, col.id, imageIds);
       return presentCollection(type === 'manual' ? getCollection(db, col.id) : await syncCollection(ctx, col), lang);
@@ -154,31 +143,34 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const col = getCollection(db, +req.params.id);
     const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
     const lang = requestLang(req, db);
-    if (col.type === 'ai' && req.body.config) checkAiConfig(req.body.config, lang);
+    if (req.body.config) sourceOf(col.type)?.checkConfig?.(req.body.config, lang);
     db.update(schema.collections)
       .set({ ...(name ? { name } : {}), ...(req.body.config ? { config: req.body.config } : {}) })
       .where(eq(schema.collections.id, col.id))
       .run();
     const updated = getCollection(db, col.id);
-    // Editing an AI collection must not cost an image generation; "Generate now" does that.
-    return presentCollection(req.body.config && updated.type !== 'manual' && updated.type !== 'ai' ? await syncCollection(ctx, updated) : updated, lang);
+    // Editing a generated collection (AI, weather) must not cost a new picture; "Generate now" does that.
+    const regenerates = !!req.body.config && updated.type !== 'manual' && !sourceOf(updated.type)?.generated;
+    return presentCollection(regenerates ? await syncCollection(ctx, updated) : updated, lang);
   });
 
   app.delete<{ Params: { id: string } }>('/api/collections/:id', async (req) => {
     const id = +req.params.id;
+    const type = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, id)).get()?.type;
     db.delete(schema.assignments).where(eq(schema.assignments.collectionId, id)).run();
     db.delete(schema.collectionItems).where(eq(schema.collectionItems.collectionId, id)).run();
     db.delete(schema.collections).where(eq(schema.collections.id, id)).run();
-    forgetState(db, id);
+    if (type) sourceOf(type)?.forget?.(db, id);
     return { ok: true };
   });
 
-  /** Make a new picture for an AI collection right away (runs in the background). */
+  /** Make a new picture for a generated collection (AI, weather) right away (runs in the background). */
   app.post<{ Params: { id: string } }>('/api/collections/:id/generate', async (req) => {
     const col = getCollection(db, +req.params.id);
-    if (col.type !== 'ai') throw new HttpError(400, 'collection_type_invalid');
-    if (isGenerating(col.id)) return { ok: true, running: true };
-    void generateFor(ctx, col.id);
+    const source = sourceOf(col.type);
+    if (!source?.generated) throw new HttpError(400, 'collection_type_invalid');
+    if (source.isBusy?.(col.id)) return { ok: true, running: true };
+    void source.refresh(ctx, col);
     return { ok: true, running: true };
   });
 
