@@ -10,7 +10,7 @@
  *   node scripts/check-commits.mjs origin/main..HEAD
  *
  * Run by the `commit-messages` job in .github/workflows/ci.yml.
- * See docs-site/development/versioning.md.
+ * See RELEASING.md.
  */
 
 import { execFileSync } from 'node:child_process'
@@ -33,7 +33,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error(
       '\nReword them (for example `git rebase -i origin/main`, then `reword`) as\n' +
       '"feat: …", "fix(scope): …", "docs: …" and so on, and force-push the branch.\n' +
-      'See https://yayitazale.github.io/eink-hub/development/versioning'
+      'See https://yayitazale.github.io/eink-hub/development/#commit-messages'
     )
     process.exit(1)
   }

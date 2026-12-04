@@ -89,8 +89,8 @@ export default defineConfig({
           text: 'Development',
           items: [
             { text: 'Contributing', link: '/development/' },
-            { text: 'Versioning & releases', link: '/development/versioning' },
             { text: 'Adding a weather provider', link: '/development/weather-providers' },
+            { text: 'Adding an image provider', link: '/development/image-providers' },
           ],
         },
       ],

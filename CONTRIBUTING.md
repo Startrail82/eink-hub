@@ -29,16 +29,17 @@ pull), and the relevant container logs (`docker compose logs eink-hub`).
    mention for your first merged PR. Pull requests are merged with a merge
    commit, so your commits land as they are: a PR check rejects any commit
    that doesn't follow the format, since it would be left out of the
-   changelog. The full table of prefixes is in
-   [docs-site/development/versioning.md](docs-site/development/versioning.md#commit-message-format).
+   changelog. The full table of prefixes is in the
+   [contributing guide](https://yayitazale.github.io/eink-hub/development/#commit-messages).
 4. Check that it builds and the tests pass (see below).
 5. Open a **pull request against `main`**. Describe what changes and why,
    and how you tested it (real frame model, or the Test Canvas / simulator).
    The PR checks (commit messages, build, tests, `npm audit` and the Docker
    build) must be green.
 
-Please **don't** bump version numbers or edit `CHANGELOG.md`: releases are cut
-by the maintainer with `scripts/release.mjs`, which does both.
+Please **don't** bump version numbers or edit `CHANGELOG.md`: that happens when
+we cut a release. We publish one when we decide there is enough to ship, and
+it includes everything merged into `main` since the previous one.
 
 ## Local development
 
