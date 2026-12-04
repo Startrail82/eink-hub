@@ -144,6 +144,7 @@ export const collectionTypes = [
   'immich_smart',
   'immich_memories',
   'ai',
+  'weather',
 ] as const;
 export type CollectionType = (typeof collectionTypes)[number];
 

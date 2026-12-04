@@ -81,6 +81,7 @@ export const zhTW: Catalogue = {
   service_limit: '{service} 的呼叫次數已用完',
   weather_key_required: '{service} 需要 API 金鑰 (設定 > 天氣)',
   weather_no_forecast: '天氣服務沒有該時間的預報',
+  weather_no_location: '天氣報告沒有設定位置 (設定 > 位置)',
   weather_unavailable: '無法取得天氣',
   owm_onecall_refused: 'OpenWeatherMap 拒絕了金鑰：需要訂閱 One Call API',
   ai_not_configured: '尚未設定 AI 圖片服務 (設定 > AI 圖片)',

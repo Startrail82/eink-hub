@@ -4,6 +4,7 @@ import type { Collection } from '../db/schema.js';
 import { matchesOrientation, type ImmichAsset, type ImmichClient, type OrientationFilter } from '../immich/client.js';
 import { HttpError, immichFor, type Ctx } from './context.js';
 import { generateFor } from './ai/generate.js';
+import { generateReport } from './weather/report.js';
 import { upsertImmichAssets } from './images.js';
 import { storeError } from './errors.js';
 import { recordServiceError } from './servicelog.js';
@@ -76,6 +77,11 @@ export async function syncCollection(ctx: Ctx, c: Collection) {
     void generateFor(ctx, c.id);
     return getCollection(ctx.db, c.id);
   }
+  if (c.type === 'weather') {
+    // A report is drawn in well under a second, so "Sync" waits for it.
+    await generateReport(ctx, c.id);
+    return getCollection(ctx.db, c.id);
+  }
   try {
     const filter = (c.config as { orientation?: OrientationFilter }).orientation;
     const assets = (await fetchAssets(immichFor(ctx.db), c)).filter((a) => matchesOrientation(a, filter));
@@ -109,7 +115,7 @@ export async function prepareCollection(ctx: Ctx, collectionId: number) {
 }
 
 export function needsSync(c: Collection, now = new Date()): boolean {
-  if (c.type === 'manual' || c.type === 'ai') return false;
+  if (c.type === 'manual' || c.type === 'ai' || c.type === 'weather') return false;
   if (!c.lastSync) return true;
   if (c.type === 'immich_memories') return memoriesDay(new Date(c.lastSync)) !== memoriesDay(now);
   return now.getTime() - c.lastSync > SYNC_EVERY_MS;

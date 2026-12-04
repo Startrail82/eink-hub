@@ -1,0 +1,84 @@
+import { and, eq } from 'drizzle-orm';
+import { schema, type DB } from '../../db/index.js';
+import type { Collection, Frame } from '../../db/schema.js';
+import { hubLang } from '../../i18n.js';
+import { renderWeatherReport } from '../../imaging/weatherReport.js';
+import { generationDue, prune, targetSize } from '../ai/generate.js';
+import { addItems } from '../collections.js';
+import type { Ctx } from '../context.js';
+import { storeError } from '../errors.js';
+import { saveLocalUpload } from '../images.js';
+import { frameLocation } from '../location.js';
+import { recordServiceError } from '../servicelog.js';
+import { fetchForecast, weatherConfig, WeatherError } from './index.js';
+
+/**
+ * Weather report collections: a picture of the forecast for the Canvas's place (else the hub's),
+ * made shortly before the Canvas changes so it is as fresh as it can be. Pictures of earlier
+ * reports are dropped, but the one on a Canvas stays until it has been replaced.
+ */
+
+/** How many pictures to keep: the newest few are enough, an old forecast is worth nothing. */
+export const REPORT_KEEP = 4;
+
+const running = new Set<number>();
+export const isReporting = (collectionId: number) => running.has(collectionId);
+
+function framesOf(db: DB, collectionId: number): Frame[] {
+  return db
+    .select({ frame: schema.frames })
+    .from(schema.assignments)
+    .innerJoin(schema.frames, eq(schema.frames.id, schema.assignments.frameId))
+    .where(eq(schema.assignments.collectionId, collectionId))
+    .all()
+    .map((r) => r.frame);
+}
+
+/** Make one new picture for a weather report collection. Never throws: a failure is stored on the collection. */
+export async function generateReport(ctx: Ctx, collectionId: number): Promise<boolean> {
+  if (running.has(collectionId)) return false;
+  running.add(collectionId);
+  try {
+    const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
+    if (!c || c.type !== 'weather') return false;
+    const frame = framesOf(ctx.db, c.id)[0];
+    const place = frameLocation(ctx.db, frame);
+    if (!place) throw new WeatherError('There is no location for the weather report (Settings > Location)', { key: 'weather_no_location' });
+    const forecast = await fetchForecast(place, weatherConfig(ctx.db));
+    // The Canvas's own panel size, so nothing gets cropped or stretched afterwards.
+    const { width, height } = targetSize(frame, 4000);
+    const buf = await renderWeatherReport(forecast, { width, height, place: place.name, lang: hubLang(ctx.db) });
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const img = await saveLocalUpload(ctx.db, buf, `weather-${c.id}-${stamp}.png`);
+    addItems(ctx.db, c.id, [img.id]);
+    ctx.db.update(schema.collections).set({ lastSync: Date.now(), syncError: null }).where(eq(schema.collections.id, c.id)).run();
+    await prune(ctx.db, c.id, REPORT_KEEP);
+    ctx.log.info({ collection: c.id, image: img.id }, 'weather report made');
+    return true;
+  } catch (err) {
+    ctx.log.warn({ err, collection: collectionId }, 'weather report failed');
+    ctx.db.update(schema.collections).set({ syncError: storeError(err) }).where(eq(schema.collections.id, collectionId)).run();
+    recordServiceError(ctx.db, err, { action: 'collection_sync', collectionId, service: 'weather' });
+    return false;
+  } finally {
+    running.delete(collectionId);
+  }
+}
+
+const failedAt = new Map<number, number>();
+
+/** Called every minute by the scheduler: make the report for each collection whose Canvas changes soon. */
+export async function pregenerateReports(ctx: Ctx, now = Date.now()) {
+  const cols: Collection[] = ctx.db.select().from(schema.collections).where(eq(schema.collections.type, 'weather')).all();
+  for (const c of cols) {
+    const nexts = ctx.db
+      .select({ n: schema.assignments.nextChange })
+      .from(schema.assignments)
+      .where(and(eq(schema.assignments.collectionId, c.id), eq(schema.assignments.enabled, true)))
+      .all()
+      .map((r) => r.n);
+    if (!generationDue(nexts, c.lastSync, failedAt.get(c.id) ?? null, now)) continue;
+    if (await generateReport(ctx, c.id)) failedAt.delete(c.id);
+    else failedAt.set(c.id, now);
+  }
+}

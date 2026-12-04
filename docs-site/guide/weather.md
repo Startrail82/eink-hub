@@ -40,4 +40,8 @@ The weather is for the Canvas's location, or the hub's when the Canvas has none.
 
 The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weather too: `{condition}`, `{temperature}`, `{daypart}`, `{sunrise}` and `{sunset}` are filled in when each picture is made, for the location of the Canvas showing it, at the moment the picture is made for (now, or a number of hours ahead). `{place}` names that location.
 
+## As a weather report
+
+Under **Sources**, the **Weather report** tab makes a picture of the forecast: the sky and the temperature now in big flat colour (yellow for sun, blue for rain, dark for night, white for cloud), the next hours, the next three days, and sunrise and sunset. Press **New weather report**, then show the collection on a Canvas in its [schedule](/guide/schedules). A new report is drawn shortly before the Canvas changes, in the Canvas's own panel size and for its location (else the hub's, so set one under Settings → Location). The newest four are kept. **Generate now** makes one right away.
+
 Want another source? See [Adding a weather provider](/development/weather-providers).
