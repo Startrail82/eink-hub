@@ -17,6 +17,7 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR9 | Only pick pictures that suit the Canvas (merged upstream) | `feat/match-orientation` |
 | FR10 | Canvas resolution follows the chosen or detected panel size (merged upstream; the maintainer's own implementation in PR #50 replaced the fork version) | `fix/canvas-resolution-from-size` (branch deleted) |
 | FR11 | Library for uploads, Dynamic sources page for Immich and AI collections | `feat/sources-page` |
+| FR12 | Weather report as a dynamic source (builds on FR11) | `feat/weather-report-source` |
 
 When a feature is merged into `deploy`, raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts`.
 Changes are always made in the feature branch first and then merged into `deploy`, never directly in `deploy`.
