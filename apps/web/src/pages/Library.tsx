@@ -7,6 +7,7 @@ import { relativeTime } from '../lib/format';
 import { useI18n } from '../i18n';
 import { useAction, useCollections } from '../lib/hooks';
 import { AiCollectionDialog } from '../components/AiCollection';
+import { WeatherReportDialog } from '../components/WeatherReport';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Card, Empty, Field, Modal, Pill, SectionTitle, Spinner, inputClass, useConfirm, useToast } from '../components/ui';
@@ -253,10 +254,15 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                 </Button>
               </>
             ) : isWeather ? (
-              // Drawn in a moment, so this waits for the picture rather than starting it in the background.
-              <Button variant="primary" icon={<Sparkles className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
-                {t('ai.generate')}
-              </Button>
+              <>
+                {/* Drawn in a moment, so this waits for the picture rather than starting it in the background. */}
+                <Button variant="primary" icon={<Sparkles className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
+                  {t('ai.generate')}
+                </Button>
+                <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
+                  {t('weather.report_edit')}
+                </Button>
+              </>
             ) : (
               <Button icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
                 {t('library.sync')}
@@ -305,6 +311,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
         </Empty>
       )}
       <SendDialog imageId={sendId} open={sendId !== null} onClose={() => setSendId(null)} />
+      {isWeather && <WeatherReportDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
     </div>
   );
