@@ -81,6 +81,7 @@ export const it: Catalogue = {
   service_limit: 'Il limite di chiamate di {service} è esaurito',
   weather_key_required: '{service} richiede una chiave API (Impostazioni > Meteo)',
   weather_no_forecast: 'Il servizio meteo non ha previsioni per quel momento',
+  weather_no_location: 'Nessuna posizione impostata per il bollettino meteo (Impostazioni > Posizione)',
   weather_unavailable: 'Impossibile consultare il meteo',
   owm_onecall_refused: 'OpenWeatherMap ha rifiutato la chiave: serve l’abbonamento One Call API',
   ai_not_configured: 'Nessun servizio di immagini IA è ancora configurato (Impostazioni > Immagini IA)',

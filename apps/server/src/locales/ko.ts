@@ -81,6 +81,7 @@ export const ko: Catalogue = {
   service_limit: '{service}의 호출 한도를 모두 사용했습니다',
   weather_key_required: '{service}에는 API 키가 필요합니다 (설정 > 날씨)',
   weather_no_forecast: '날씨 서비스에 해당 시간의 예보가 없습니다',
+  weather_no_location: '날씨 리포트에 사용할 위치가 없습니다 (설정 > 위치)',
   weather_unavailable: '날씨를 확인할 수 없습니다',
   owm_onecall_refused: 'OpenWeatherMap이 키를 거부했습니다: One Call API 구독이 필요합니다',
   ai_not_configured: '아직 설정된 AI 이미지 서비스가 없습니다 (설정 > AI 이미지)',

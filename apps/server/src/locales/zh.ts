@@ -81,6 +81,7 @@ export const zh: Catalogue = {
   service_limit: '{service} 的调用次数已用完',
   weather_key_required: '{service} 需要 API 密钥 (设置 > 天气)',
   weather_no_forecast: '天气服务没有该时间的预报',
+  weather_no_location: '天气报告没有设置位置 (设置 > 位置)',
   weather_unavailable: '无法获取天气',
   owm_onecall_refused: 'OpenWeatherMap 拒绝了密钥：需要订阅 One Call API',
   ai_not_configured: '尚未设置 AI 图片服务 (设置 > AI 图片)',

@@ -11,17 +11,28 @@ import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Card, Empty, Field, Modal, Pill, SectionTitle, Spinner, inputClass, useConfirm, useToast } from '../components/ui';
 
-export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated?: (c: Collection) => void }) {
+/** Asks for a name and creates a collection of that type: your own uploads by default. */
+export function NewCollectionDialog({
+  open,
+  onClose,
+  onCreated,
+  type = 'manual',
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreated?: (c: Collection) => void;
+  type?: 'manual' | 'weather';
+}) {
   const { t } = useI18n();
   const [name, setName] = useState('');
-  const create = useAction((n: string) => api.post<Collection>('/api/collections', { name: n, type: 'manual' }), {
+  const create = useAction((n: string) => api.post<Collection>('/api/collections', { name: n, type }), {
     success: t('library.created'),
     invalidate: [['collections']],
   });
   return (
-    <Modal open={open} onClose={onClose} title={t('library.new')}>
+    <Modal open={open} onClose={onClose} title={t(type === 'weather' ? 'weather.report_new' : 'library.new')}>
       <Field label={t('common.name')}>
-        <input className={inputClass} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
+        <input className={inputClass} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t(type === 'weather' ? 'collectionType.weather' : 'library.name_placeholder')} />
       </Field>
       <Button
         variant="primary"
@@ -163,6 +174,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
   const deleteCol = useAction(() => api.del(`/api/collections/${collection.id}`), { success: t('library.deleted'), invalidate });
   const isManual = collection.type === 'manual';
   const isAi = collection.type === 'ai';
+  const isWeather = collection.type === 'weather';
   const [editing, setEditing] = useState(false);
   // When a picture is finished, show it without a reload.
   const wasGenerating = useRef(false);
@@ -240,6 +252,11 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                   {t('ai.edit')}
                 </Button>
               </>
+            ) : isWeather ? (
+              // Drawn in a moment, so this waits for the picture rather than starting it in the background.
+              <Button variant="primary" icon={<Sparkles className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
+                {t('ai.generate')}
+              </Button>
             ) : (
               <Button icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
                 {t('library.sync')}
@@ -284,7 +301,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
         />
       ) : (
         <Empty icon={<ImagePlus className="size-6" />} title={t('library.empty_collection')}>
-          {t(isManual ? 'library.empty_manual_hint' : isAi ? 'library.empty_ai_hint' : 'library.empty_dynamic_hint')}
+          {t(isManual ? 'library.empty_manual_hint' : isAi ? 'library.empty_ai_hint' : isWeather ? 'weather.report_empty' : 'library.empty_dynamic_hint')}
         </Empty>
       )}
       <SendDialog imageId={sendId} open={sendId !== null} onClose={() => setSendId(null)} />

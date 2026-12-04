@@ -81,6 +81,7 @@ export const ca: Catalogue = {
   service_limit: 'S’ha esgotat el límit de crides de {service}',
   weather_key_required: '{service} necessita una clau d’API (Configuració > Temps)',
   weather_no_forecast: 'El servei del temps no té previsió per a aquell moment',
+  weather_no_location: 'No hi ha cap ubicació per a l’informe del temps (Configuració > Ubicació)',
   weather_unavailable: 'No s’ha pogut consultar el temps',
   owm_onecall_refused: 'OpenWeatherMap ha rebutjat la clau: necessita la subscripció a One Call API',
   ai_not_configured: 'Encara no hi ha cap servei d’imatges d’IA configurat (Configuració > Imatges d’IA)',
