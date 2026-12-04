@@ -68,4 +68,4 @@ Ask in the [Unraid forum support thread](https://forums.unraid.net/topic/200820-
 
 ## Update
 
-Unraid tells you when a new release is out: in the **Docker** tab click **Check for updates**, then **apply update** on the container. The template follows `:latest`, which is always the latest release. To pin a version, change **Repository** to e.g. `ghcr.io/yayitazale/eink-hub:v0.3.5` (releases up to v0.3.4 are only on `registry.gitlab.com/yayitazale/eink-hub`). Containers installed before the move to GitHub keep updating from GitLab's registry; to switch, set **Repository** to `ghcr.io/yayitazale/eink-hub:latest`.
+Unraid tells you when a new release is out: in the **Docker** tab click **Check for updates**, then **apply update** on the container. The template follows `:latest`, which is always the latest release. To pin a version, change **Repository** to e.g. `ghcr.io/yayitazale/eink-hub:v0.3.5`.
