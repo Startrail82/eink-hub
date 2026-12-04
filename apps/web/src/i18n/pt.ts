@@ -3,7 +3,7 @@ import type { Catalogue } from './es';
 export const pt: Catalogue = {
   'nav.canvas': 'Canvas',
   'nav.library': 'Biblioteca',
-  'nav.immich': 'Immich',
+  'nav.sources': 'Fontes',
   'nav.schedule': 'Agendamento',
   'nav.settings': 'Definições',
 
@@ -411,9 +411,12 @@ export const pt: Catalogue = {
   'library.empty_dynamic_hint': 'Prima «Sincronizar» para trazer as fotos do Immich.',
   'library.subtitle': 'Coleções de fotos para os seus Canvas',
   'library.empty': 'Sem coleções',
-  'library.empty_hint': 'Crie uma coleção e carregue as suas fotos, ou ligue o Immich para criar coleções dinâmicas.',
+  'library.empty_hint': 'Crie uma coleção e carregue as suas fotos.',
   'library.mine': 'As minhas coleções',
-  'library.from_immich': 'Do Immich',
+  'sources.title': 'Fontes dinâmicas',
+  'sources.subtitle': 'Coleções que se preenchem sozinhas: do Immich, IA e mais',
+  'sources.synced': 'Coleções sincronizadas',
+  'sources.browse': 'Explorar o Immich',
   'library.tip': 'Toque numa foto de uma coleção para a recortar e enviar para um Canvas.',
 
   'collectionType.manual': 'Manual',

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './lib/api';
 import { isLang, useI18n } from './i18n';
@@ -9,7 +9,7 @@ import { Login } from './pages/Login';
 import { Frames } from './pages/Frames';
 import { FrameDetail } from './pages/FrameDetail';
 import { Library } from './pages/Library';
-import { Immich } from './pages/Immich';
+import { Sources } from './pages/Sources';
 import { Schedule } from './pages/Schedule';
 import { SettingsPage } from './pages/Settings';
 import { LogsPage } from './pages/Logs';
@@ -52,7 +52,8 @@ export function App() {
           <Route index element={<Frames />} />
           <Route path="frames/:id" element={<FrameDetail />} />
           <Route path="library" element={<Library />} />
-          <Route path="immich" element={<Immich />} />
+          <Route path="sources" element={<Sources />} />
+          <Route path="immich" element={<Navigate to="/sources?source=immich" replace />} />
           <Route path="schedule" element={<Schedule />} />
           <Route path="logs" element={me.data.user?.role === 'admin' ? <LogsPage /> : <Frames />} />
           <Route path="settings" element={<SettingsPage />} />

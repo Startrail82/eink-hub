@@ -2,7 +2,7 @@
 export const es = {
   'nav.canvas': 'Canvas',
   'nav.library': 'Biblioteca',
-  'nav.immich': 'Immich',
+  'nav.sources': 'Fuentes',
   'nav.schedule': 'Programación',
   'nav.settings': 'Ajustes',
 
@@ -410,9 +410,12 @@ export const es = {
   'library.empty_dynamic_hint': 'Pulsa «Sincronizar» para traer las fotos de Immich.',
   'library.subtitle': 'Colecciones de fotos para tus Canvas',
   'library.empty': 'Sin colecciones',
-  'library.empty_hint': 'Crea una colección y sube tus fotos, o conecta Immich para crear colecciones dinámicas.',
+  'library.empty_hint': 'Crea una colección y sube tus fotos.',
   'library.mine': 'Mis colecciones',
-  'library.from_immich': 'Desde Immich',
+  'sources.title': 'Fuentes dinámicas',
+  'sources.subtitle': 'Colecciones que se llenan solas: desde Immich, IA y más',
+  'sources.synced': 'Colecciones sincronizadas',
+  'sources.browse': 'Explorar Immich',
   'library.tip': 'Toca cualquier foto dentro de una colección para recortarla y enviarla a un Canvas.',
 
   'collectionType.manual': 'Manual',

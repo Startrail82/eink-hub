@@ -3,7 +3,7 @@ import type { Messages } from './es';
 export const en: Messages = {
   'nav.canvas': 'Canvas',
   'nav.library': 'Library',
-  'nav.immich': 'Immich',
+  'nav.sources': 'Sources',
   'nav.schedule': 'Schedule',
   'nav.settings': 'Settings',
 
@@ -411,9 +411,12 @@ export const en: Messages = {
   'library.empty_dynamic_hint': 'Press “Sync” to bring in the photos from Immich.',
   'library.subtitle': 'Photo collections for your Canvases',
   'library.empty': 'No collections',
-  'library.empty_hint': 'Create a collection and upload your photos, or connect Immich to create dynamic collections.',
+  'library.empty_hint': 'Create a collection and upload your photos.',
   'library.mine': 'My collections',
-  'library.from_immich': 'From Immich',
+  'sources.title': 'Dynamic sources',
+  'sources.subtitle': 'Collections that fill themselves: from Immich, AI and more',
+  'sources.synced': 'Synced collections',
+  'sources.browse': 'Browse Immich',
   'library.tip': 'Tap any photo in a collection to crop it and send it to a Canvas.',
 
   'collectionType.manual': 'Manual',

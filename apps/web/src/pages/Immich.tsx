@@ -7,7 +7,7 @@ import { useAction, useCollections, useImmichStatus } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
-import { Button, Empty, Modal, SectionTitle, Segmented, Spinner, cx, inputClass } from '../components/ui';
+import { Button, Empty, Modal, Segmented, Spinner, cx, inputClass } from '../components/ui';
 import { ErrorDetail } from '../components/ErrorDetail';
 
 type Tab = 'albums' | 'people' | 'favorites' | 'memories' | 'search';
@@ -319,29 +319,28 @@ function SmartSearch() {
   );
 }
 
-export function Immich() {
-  const { t, tn } = useI18n();
+/** The Immich source: browse the server and create synced collections from what you find. */
+export function ImmichSource() {
+  const { t } = useI18n();
   const status = useImmichStatus();
   const [tab, setTab] = useState<Tab>('albums');
 
   if (status.isLoading) return <Spinner />;
   if (!status.data?.configured || !status.data.ok)
     return (
-      <>
-        <SectionTitle title="Immich" />
-        <Empty icon={<Flower className="size-6" />} title={t(status.data?.configured ? 'immich.cannot_connect' : 'immich.connect')}>
-          <p>{status.data?.error ?? t('immich.connect_hint')}</p>
-          <ErrorDetail detail={status.data?.detail} className="mt-2" />
-          <Link to="/settings" className="mt-4 inline-block font-semibold text-accent">
-            {t('immich.go_settings')} →
-          </Link>
-        </Empty>
-      </>
+      <Empty icon={<Flower className="size-6" />} title={t(status.data?.configured ? 'immich.cannot_connect' : 'immich.connect')}>
+        <p>{status.data?.error ?? t('immich.connect_hint')}</p>
+        <ErrorDetail detail={status.data?.detail} className="mt-2" />
+        <Link to="/settings" className="mt-4 inline-block font-semibold text-accent">
+          {t('immich.go_settings')} →
+        </Link>
+      </Empty>
     );
 
   return (
     <>
-      <SectionTitle title="Immich" subtitle={t('immich.connected_as', { user: status.data.user?.name || status.data.user?.email || '' })} />
+      <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('sources.browse')}</h2>
+      <p className="mb-4 text-[13px] text-muted">{t('immich.connected_as', { user: status.data.user?.name || status.data.user?.email || '' })}</p>
       <Segmented
         value={tab}
         onChange={setTab}
