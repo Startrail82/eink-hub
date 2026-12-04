@@ -10,7 +10,7 @@ process.env.AUTH_DISABLED = 'true';
 const { ensureDirs, config } = await import('../src/config.js');
 const { openDb, setSetting, schema } = await import('../src/db/index.js');
 const { buildApp } = await import('../src/app.js');
-const { renderWeatherReport, themeFor } = await import('../src/imaging/weatherReport.js');
+const { cleanLook, DEFAULT_LOOK, renderWeatherReport, themeFor } = await import('../src/imaging/weatherReport.js');
 const { clearWeatherCache } = await import('../src/lib/weather/index.js');
 type Forecast = import('../src/lib/weather/index.js').WeatherForecast;
 
@@ -44,6 +44,29 @@ describe('weather report picture', () => {
     const a = await renderWeatherReport(forecast, { width: 600, height: 800, place: 'Boechout', lang: 'en' });
     const b = await renderWeatherReport(forecast, { width: 600, height: 800, place: 'Antwerpen', lang: 'en' });
     expect(a.equals(b)).toBe(false);
+  });
+});
+
+describe('weather report settings', () => {
+  it('fills in whatever is missing or odd with the defaults', () => {
+    expect(cleanLook(undefined)).toEqual(DEFAULT_LOOK);
+    expect(cleanLook({ hours: false, hoursStep: 4, days: 9, colour: 'pink', unit: 'f' })).toEqual({ ...DEFAULT_LOOK, hours: false, unit: 'f' });
+    expect(cleanLook({ hoursStep: 6, days: 1, colour: 'red' })).toMatchObject({ hoursStep: 6, days: 1, colour: 'red' });
+  });
+
+  it('draws any combination at the size asked for, and the choices change the picture', async () => {
+    const bare = { details: false, hours: false, days: 0 as const, sun: false };
+    for (const [width, height] of [[1200, 1600], [1600, 1200]]) {
+      for (const look of [{ ...DEFAULT_LOOK, ...bare }, { ...DEFAULT_LOOK, hours: false }, { ...DEFAULT_LOOK, days: 0 as const, sun: false }]) {
+        const meta = await sharp(await renderWeatherReport(forecast, { width, height, place: 'X', lang: 'en', look })).metadata();
+        expect([meta.width, meta.height]).toEqual([width, height]);
+      }
+    }
+    const base = await renderWeatherReport(forecast, { width: 600, height: 800, place: 'X', lang: 'en', look: DEFAULT_LOOK });
+    for (const change of [{ unit: 'f' as const }, { colour: 'green' as const }, { days: 1 as const }, { hoursStep: 1 as const }]) {
+      const other = await renderWeatherReport(forecast, { width: 600, height: 800, place: 'X', lang: 'en', look: { ...DEFAULT_LOOK, ...change } });
+      expect(other.equals(base)).toBe(false);
+    }
   });
 });
 
@@ -88,5 +111,11 @@ describe('weather report collection', () => {
     expect(col.syncError).toBeNull();
     expect(col.itemCount).toBe(1);
     expect(db.select().from(schema.images).all().some((i) => i.originalName?.startsWith(`weather-${col.id}-`))).toBe(true);
+
+    // The preview draws the settings being edited, not the saved ones, and its own place when it has one.
+    const preview = await app.inject({ method: 'POST', url: `/api/collections/${col.id}/report-preview`, payload: { config: { colour: 'red', location: { name: 'Gent', latitude: 51.05, longitude: 3.72 } } } });
+    expect(preview.statusCode).toBe(200);
+    expect(preview.headers['content-type']).toBe('image/png');
+    expect((await sharp(preview.rawPayload).metadata()).width).toBeLessThanOrEqual(700);
   });
 });
