@@ -6,6 +6,7 @@ import { schema } from '../db/index.js';
 import { collectionTypes, fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
 import { collectionConfig, forgetState, generateFor, isGenerating, validateCollectionConfig } from '../lib/ai/generate.js';
 import { AiError } from '../lib/ai/providers.js';
+import { generateReport, isReporting } from '../lib/weather/report.js';
 import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
@@ -133,7 +134,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .all();
     const coverOf = new Map(covers.map((c) => [c.collectionId, c.imageId]));
     const lang = requestLang(req, db);
-    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: isGenerating(c.id) }));
+    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: isGenerating(c.id) || isReporting(c.id) }));
   });
 
   app.post<{ Body: { name: string; type: CollectionType; config?: Record<string, unknown>; imageIds?: number[] } }>(
@@ -161,7 +162,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .run();
     const updated = getCollection(db, col.id);
     // Editing an AI collection must not cost an image generation; "Generate now" does that.
-    return presentCollection(req.body.config && updated.type !== 'manual' && updated.type !== 'ai' ? await syncCollection(ctx, updated) : updated, lang);
+    return presentCollection(req.body.config && updated.type !== 'manual' && updated.type !== 'ai' && updated.type !== 'weather' ? await syncCollection(ctx, updated) : updated, lang);
   });
 
   app.delete<{ Params: { id: string } }>('/api/collections/:id', async (req) => {
@@ -176,9 +177,9 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   /** Make a new picture for an AI collection right away (runs in the background). */
   app.post<{ Params: { id: string } }>('/api/collections/:id/generate', async (req) => {
     const col = getCollection(db, +req.params.id);
-    if (col.type !== 'ai') throw new HttpError(400, 'collection_type_invalid');
-    if (isGenerating(col.id)) return { ok: true, running: true };
-    void generateFor(ctx, col.id);
+    if (col.type !== 'ai' && col.type !== 'weather') throw new HttpError(400, 'collection_type_invalid');
+    if (isGenerating(col.id) || isReporting(col.id)) return { ok: true, running: true };
+    void (col.type === 'ai' ? generateFor : generateReport)(ctx, col.id);
     return { ok: true, running: true };
   });
 

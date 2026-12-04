@@ -109,9 +109,9 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
     .limit(500)
     .all()
     .map((r) => r.imageId);
-  const ai = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.type === 'ai';
-  // AI pictures are made for the Canvas's own orientation, so only the others are matched.
-  if (ai) return pickFresh(cands, recent);
+  const ai = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.type;
+  // AI pictures and weather reports are made for the Canvas's own orientation, so only the others are matched.
+  if (ai === 'ai' || ai === 'weather') return pickFresh(cands, recent);
   const pool = a.matchOrientation ? matchOrientation(cands, frame.orientation) : cands;
   return pickNext(pool, recent, a.orderMode);
 }

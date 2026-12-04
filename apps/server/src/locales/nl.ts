@@ -81,6 +81,7 @@ export const nl: Catalogue = {
   service_limit: 'De oproeplimiet van {service} is op',
   weather_key_required: '{service} heeft een API-sleutel nodig (Instellingen > Weer)',
   weather_no_forecast: 'De weerdienst heeft geen verwachting voor dat moment',
+  weather_no_location: 'Er is geen locatie voor het weerbericht (Instellingen > Locatie)',
   weather_unavailable: 'Het weer kon niet worden opgevraagd',
   owm_onecall_refused: 'OpenWeatherMap weigerde de sleutel: die heeft het One Call API-abonnement nodig',
   ai_not_configured: 'Er is nog geen AI-beelddienst ingesteld (Instellingen > AI-beelden)',

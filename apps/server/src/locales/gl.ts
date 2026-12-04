@@ -81,6 +81,7 @@ export const gl: Catalogue = {
   service_limit: 'Esgotouse o límite de chamadas de {service}',
   weather_key_required: '{service} necesita unha clave de API (Axustes > Tempo)',
   weather_no_forecast: 'O servizo do tempo non ten previsión para ese momento',
+  weather_no_location: 'Non hai localización para o informe do tempo (Axustes > Localización)',
   weather_unavailable: 'Non se puido consultar o tempo',
   owm_onecall_refused: 'OpenWeatherMap rexeitou a clave: necesita a subscrición a One Call API',
   ai_not_configured: 'Aínda non hai ningún servizo de imaxes de IA configurado (Axustes > Imaxes de IA)',
