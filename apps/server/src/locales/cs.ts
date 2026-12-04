@@ -84,6 +84,7 @@ export const cs: Catalogue = {
   service_limit: 'Limit volání {service} je vyčerpán',
   weather_key_required: '{service} potřebuje klíč API (Nastavení > Počasí)',
   weather_no_forecast: 'Služba počasí nemá předpověď pro tuto dobu',
+  weather_no_location: 'Pro zprávu o počasí není nastavena poloha (Nastavení > Poloha)',
   weather_unavailable: 'Počasí se nepodařilo zjistit',
   owm_onecall_refused: 'OpenWeatherMap odmítl klíč: vyžaduje předplatné One Call API',
   ai_not_configured: 'Zatím není nastavena žádná služba AI obrázků (Nastavení > AI obrázky)',

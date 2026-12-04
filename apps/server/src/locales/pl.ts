@@ -84,6 +84,7 @@ export const pl: Catalogue = {
   service_limit: 'Wyczerpano limit wywołań {service}',
   weather_key_required: '{service} wymaga klucza API (Ustawienia > Pogoda)',
   weather_no_forecast: 'Serwis pogodowy nie ma prognozy na ten czas',
+  weather_no_location: 'Brak lokalizacji dla raportu pogodowego (Ustawienia > Lokalizacja)',
   weather_unavailable: 'Nie udało się sprawdzić pogody',
   owm_onecall_refused: 'OpenWeatherMap odrzucił klucz: wymaga subskrypcji One Call API',
   ai_not_configured: 'Nie skonfigurowano jeszcze żadnej usługi obrazów AI (Ustawienia > Obrazy AI)',

@@ -5,6 +5,7 @@ import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
 import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
 import { isCollectionType, sourceOf } from '../lib/sources/index.js';
+import { buildReport, reportConfig } from '../lib/weather/report.js';
 import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
@@ -172,6 +173,14 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     if (source.isBusy?.(col.id)) return { ok: true, running: true };
     void source.refresh(ctx, col);
     return { ok: true, running: true };
+  });
+
+  /** A weather report as it would look with these settings (not saved), small enough to redraw while editing. */
+  app.post<{ Params: { id: string }; Body: { config?: Record<string, unknown> } }>('/api/collections/:id/report-preview', async (req, reply) => {
+    const col = getCollection(db, +req.params.id);
+    if (col.type !== 'weather') throw new HttpError(400, 'collection_type_invalid');
+    const cfg = reportConfig({ config: req.body?.config ?? col.config });
+    return reply.header('content-type', 'image/png').send(await buildReport(ctx, col, cfg, 700));
   });
 
   app.post<{ Params: { id: string } }>('/api/collections/:id/sync', async (req) =>

@@ -3,11 +3,12 @@ import type { Collection, CollectionType } from '../../db/schema.js';
 import type { Lang } from '../../i18n.js';
 import { aiSource } from '../ai/source.js';
 import type { Ctx } from '../context.js';
+import { weatherSource } from '../weather/source.js';
 import { immichSource } from './immich.js';
 
 /**
  * A dynamic source: a kind of collection that fills itself instead of being filled by uploads
- * (Immich, AI pictures). The rest of the hub only knows this interface, so a
+ * (Immich, AI pictures, a weather report). The rest of the hub only knows this interface, so a
  * new source is one object that implements it plus one entry in `dynamicSources` below.
  * See docs-site/development/sources.md.
  */
@@ -45,7 +46,7 @@ export interface DynamicSource {
 }
 
 /** Every dynamic source the hub knows. Built on use, so the sources can import what they need. */
-export const dynamicSources = (): DynamicSource[] => [immichSource, aiSource];
+export const dynamicSources = (): DynamicSource[] => [immichSource, aiSource, weatherSource];
 
 /** The source behind a collection type; none for your own uploads (`manual`). */
 export const sourceOf = (type: CollectionType): DynamicSource | undefined => dynamicSources().find((s) => s.types.includes(type));

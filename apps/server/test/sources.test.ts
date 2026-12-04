@@ -34,6 +34,7 @@ describe('dynamic sources', () => {
 
   it('say which collections are made on demand for the Canvas', () => {
     expect(sourceOf('ai')?.generated).toBe(true);
+    expect(sourceOf('weather')?.generated).toBe(true);
     expect(sourceOf('immich_album')?.generated).toBeFalsy();
   });
 });

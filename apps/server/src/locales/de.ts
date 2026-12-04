@@ -81,6 +81,7 @@ export const de: Catalogue = {
   service_limit: 'Das Aufruflimit von {service} ist ausgeschöpft',
   weather_key_required: '{service} braucht einen API-Schlüssel (Einstellungen > Wetter)',
   weather_no_forecast: 'Der Wetterdienst hat keine Vorhersage für diesen Zeitpunkt',
+  weather_no_location: 'Für den Wetterbericht ist kein Standort festgelegt (Einstellungen > Standort)',
   weather_unavailable: 'Das Wetter konnte nicht abgerufen werden',
   owm_onecall_refused: 'OpenWeatherMap hat den Schlüssel abgelehnt: Er braucht das One-Call-API-Abo',
   ai_not_configured: 'Noch kein KI-Bilddienst eingerichtet (Einstellungen > KI-Bilder)',

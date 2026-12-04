@@ -84,6 +84,7 @@ export const ru: Catalogue = {
   service_limit: 'Лимит запросов {service} исчерпан',
   weather_key_required: '{service} нужен API-ключ (Настройки > Погода)',
   weather_no_forecast: 'У сервиса погоды нет прогноза на это время',
+  weather_no_location: 'Для прогноза погоды не задано местоположение (Настройки > Местоположение)',
   weather_unavailable: 'Не удалось узнать погоду',
   owm_onecall_refused: 'OpenWeatherMap отклонил ключ: нужна подписка One Call API',
   ai_not_configured: 'Сервис ИИ-картинок ещё не настроен (Настройки > ИИ-картинки)',
