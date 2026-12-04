@@ -42,6 +42,13 @@ The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weat
 
 ## As a weather report
 
-Under **Sources**, the **Weather report** tab makes a picture of the forecast: the sky and the temperature now in big flat colour (yellow for sun, blue for rain, dark for night, white for cloud), the next hours, the next three days, and sunrise and sunset. Press **New weather report**, then show the collection on a Canvas in its [schedule](/guide/schedules). A new report is drawn shortly before the Canvas changes, in the Canvas's own panel size and for its location (else the hub's, so set one under Settings → Location). The newest four are kept. **Generate now** makes one right away.
+Under **Sources**, the **Weather report** tab makes a picture of the forecast: the sky and the temperature now in big flat colour (yellow for sun, blue for rain, dark for night, white for cloud), the next hours, the next three days, and sunrise and sunset. Press **New weather report**, then show the collection on a Canvas in its [schedule](/guide/schedules). A new report is drawn shortly before the Canvas changes, in the Canvas's own panel size. The newest four are kept. **Generate now** makes one right away.
+
+**Weather report settings** (in the collection) change what is shown, with the picture beside the settings so you see the effect at once:
+
+- **What is shown**: the high, low, chance of rain and wind; the next hours (6 of them, 1, 2, 3 or 6 hours apart); 0 to 3 days after today; sunrise and sunset. With nothing in the white part, the big part fills the picture.
+- **Colour**: by the weather, or one fixed colour (yellow, blue, green, red or black).
+- **Temperature** in °C or °F.
+- **Location**: by default the location of the first Canvas showing the collection, else the hub's (Settings → Location). To show the weather of one place on Canvases elsewhere, or to make a report per place, choose a place of its own here.
 
 Want another source? See [Adding a weather provider](/development/weather-providers).

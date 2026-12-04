@@ -2,13 +2,13 @@ import { and, eq } from 'drizzle-orm';
 import { schema, type DB } from '../../db/index.js';
 import type { Collection, Frame } from '../../db/schema.js';
 import { hubLang } from '../../i18n.js';
-import { renderWeatherReport } from '../../imaging/weatherReport.js';
+import { cleanLook, renderWeatherReport, type ReportLook } from '../../imaging/weatherReport.js';
 import { generationDue, prune, targetSize } from '../ai/generate.js';
 import { addItems } from '../collections.js';
 import type { Ctx } from '../context.js';
 import { storeError } from '../errors.js';
 import { saveLocalUpload } from '../images.js';
-import { frameLocation } from '../location.js';
+import { frameLocation, parsePlace, type Place } from '../location.js';
 import { recordServiceError } from '../servicelog.js';
 import { fetchForecast, weatherConfig, WeatherError } from './index.js';
 
@@ -20,6 +20,31 @@ import { fetchForecast, weatherConfig, WeatherError } from './index.js';
 
 /** How many pictures to keep: the newest few are enough, an old forecast is worth nothing. */
 export const REPORT_KEEP = 4;
+
+/** A collection's settings: what the picture shows and how it looks, and a place of its own when it has one. */
+export interface WeatherReportConfig extends ReportLook {
+  location: Place | null;
+}
+
+export function reportConfig(c: Pick<Collection, 'config'>): WeatherReportConfig {
+  const raw = c.config as Record<string, unknown>;
+  return { ...cleanLook(raw), location: raw.location ? parsePlace(raw.location) : null };
+}
+
+/**
+ * The picture for a collection with the given settings (the saved ones, or those being edited).
+ * The place is the collection's own, else that of the first Canvas showing it, else the hub's.
+ * `cap` limits the longest side, for previews.
+ */
+export async function buildReport(ctx: Ctx, c: Collection, cfg: WeatherReportConfig, cap = 4000): Promise<Buffer> {
+  const frame = framesOf(ctx.db, c.id)[0];
+  const place = cfg.location ?? frameLocation(ctx.db, frame);
+  if (!place) throw new WeatherError('There is no location for the weather report (Settings > Location)', { key: 'weather_no_location' });
+  const forecast = await fetchForecast(place, weatherConfig(ctx.db));
+  // The Canvas's own panel size, so nothing gets cropped or stretched afterwards.
+  const { width, height } = targetSize(frame, cap);
+  return renderWeatherReport(forecast, { width, height, place: place.name, lang: hubLang(ctx.db), look: cfg });
+}
 
 const running = new Set<number>();
 export const isReporting = (collectionId: number) => running.has(collectionId);
@@ -41,13 +66,7 @@ export async function generateReport(ctx: Ctx, collectionId: number): Promise<bo
   try {
     const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
     if (!c || c.type !== 'weather') return false;
-    const frame = framesOf(ctx.db, c.id)[0];
-    const place = frameLocation(ctx.db, frame);
-    if (!place) throw new WeatherError('There is no location for the weather report (Settings > Location)', { key: 'weather_no_location' });
-    const forecast = await fetchForecast(place, weatherConfig(ctx.db));
-    // The Canvas's own panel size, so nothing gets cropped or stretched afterwards.
-    const { width, height } = targetSize(frame, 4000);
-    const buf = await renderWeatherReport(forecast, { width, height, place: place.name, lang: hubLang(ctx.db) });
+    const buf = await buildReport(ctx, c, reportConfig(c));
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `weather-${c.id}-${stamp}.png`);
     addItems(ctx.db, c.id, [img.id]);
