@@ -1,10 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import sharp from 'sharp';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
 import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
-import { fillOf, isCollectionType } from '../lib/sources/index.js';
+import { fillOf, isCollectionType, sources } from '../lib/sources/index.js';
 import { buildReport, reportConfig } from '../lib/weather/report.js';
 import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
@@ -27,14 +27,27 @@ function presentCollection<C extends Collection>(c: C, lang: Lang) {
 export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   const { db } = ctx;
 
+  /** Local pictures that are not made by a source (AI, weather): the ones you uploaded yourself. */
+  const uploadsOnly = () => {
+    const madeTypes = sources().flatMap((src) => (src.fill?.generated ? src.fill.types : []));
+    const made = db
+      .select({ id: schema.collectionItems.imageId })
+      .from(schema.collectionItems)
+      .innerJoin(schema.collections, eq(schema.collections.id, schema.collectionItems.collectionId))
+      .where(inArray(schema.collections.type, madeTypes));
+    return and(eq(schema.images.source, 'local'), notInArray(schema.images.id, made))!;
+  };
+
   // --- Images -----------------------------------------------------------------------------
-  app.get<{ Querystring: { collectionId?: string; source?: 'local' | 'immich'; offset?: string; limit?: string } }>(
+  app.get<{ Querystring: { collectionId?: string; source?: 'local' | 'immich'; origin?: string; offset?: string; limit?: string } }>(
     '/api/images',
     async (req) => {
       const limit = Math.min(Number(req.query.limit ?? 120), 500);
       const offset = Number(req.query.offset ?? 0);
       const filters = [];
       if (req.query.source) filters.push(eq(schema.images.source, req.query.source));
+      // `origin=uploads`: the pictures of the Uploads source, i.e. local files that no source made.
+      if (req.query.origin === 'uploads') filters.push(uploadsOnly());
       if (req.query.collectionId) {
         filters.push(
           inArray(

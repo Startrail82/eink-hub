@@ -2,13 +2,16 @@
 
 ## Collections
 
-A collection is a set of photos a frame rotates through:
+A collection is a set of photos a frame rotates through. **Collections + Sources** has two tabs: **Collections** is what a Canvas shows, **Sources** is where the pictures come from (**Uploads**, **Immich**, **AI generated**).
 
-- **Manual**: photos you upload or pick.
-- **Immich album / person / favourites / smart search**: kept in sync with [Immich](/guide/immich) automatically.
-- **On this day**: Immich memories, captioned "X years ago today".
+A collection is one of two kinds:
 
-To rename a collection, click its name in **Collections**.
+- **Hand-picked**: single pictures from any source, mixed freely: photos you upload, photos from [Immich](/guide/immich), and so on. Press **Add from a source** in the collection, or pick pictures in a source and add them.
+- **Automatic**: filled by one source with its own settings, such as an Immich album, person, favourites, smart search or "on this day" (captioned "X years ago today"), or an [AI prompt](/guide/ai-images). It stays in sync by itself. An automatic collection has exactly one source.
+
+What a source can do differs: **Uploads** only lets you pick pictures, **AI generated** only fills automatic collections, **Immich** does both.
+
+To rename a collection, click its name in **Collections + Sources**.
 
 ## Schedules
 
