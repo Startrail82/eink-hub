@@ -55,6 +55,6 @@ A collection's settings live in its `config` (JSON). A picture is saved with `sa
 1. Decide what the source does: `browse`, `fill`, or both. If it fills, choose the type name(s) it owns (`fill.types`). The list of valid types comes from the sources themselves (`collectionTypes()` in `lib/sources/index.ts`) and is stored as free text, so no migration is needed. 
 2. Write the source in its own folder under `apps/server/src/lib/` and export a `Source`. `lib/sources/uploads.ts` is one that only browses, `lib/ai/source.ts` one that only fills, in the background and with a settings check, and `lib/sources/immich.ts` one that does both and follows an outside server.
 3. List it in `sources` in `lib/sources/index.ts`. The routes, the scheduler and the choice of the next picture pick it up from there.
-4. In the web app, add the texts of the type (`collectionType.<type>`) to every language and add the type to `CollectionType` in `apps/web/src/lib/api.ts`.
+4. In the web app, add a tab to `sources` in `apps/web/src/pages/Sources.tsx` and the texts of the type (`collectionType.<type>`) to every language, and add the type to `CollectionType` in `apps/web/src/lib/api.ts`. A source with settings gets a dialog like `components/AiCollection.tsx`.
 5. Add tests, with a stubbed `fetch` for anything that calls a service (see `apps/server/test/ai.test.ts` and `sources.test.ts`).
 6. Document it for users in `docs-site/guide/`.

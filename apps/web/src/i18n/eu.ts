@@ -2,8 +2,8 @@ import type { Messages } from './es';
 
 export const eu: Messages = {
   'nav.canvas': 'Canvasak',
-  'nav.library': 'Liburutegia',
-  'nav.immich': 'Immich',
+  'nav.library': 'Bildumak',
+  'nav.sources': 'Iturriak',
   'nav.schedule': 'Programazioa',
   'nav.settings': 'Ezarpenak',
 
@@ -411,9 +411,12 @@ export const eu: Messages = {
   'library.empty_dynamic_hint': 'Sakatu «Sinkronizatu» Immich-eko argazkiak ekartzeko.',
   'library.subtitle': 'Zure Canvasetarako argazki-bildumak',
   'library.empty': 'Bildumarik ez',
-  'library.empty_hint': 'Sortu bilduma bat eta igo zure argazkiak, edo konektatu Immich bilduma dinamikoak sortzeko.',
+  'library.empty_hint': 'Sortu bilduma bat eta igo zure argazkiak.',
   'library.mine': 'Nire bildumak',
-  'library.from_immich': 'Immich-etik',
+  'sources.title': 'Iturri dinamikoak',
+  'sources.subtitle': 'Beraiek betetzen diren bildumak: Immich, IA eta gehiago',
+  'sources.synced': 'Sinkronizatutako bildumak',
+  'sources.browse': 'Immich arakatu',
   'library.tip': 'Sakatu bilduma bateko edozein argazki moztu eta Canvas batera bidaltzeko.',
 
   'collectionType.manual': 'Eskuzkoa',

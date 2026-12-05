@@ -2,8 +2,8 @@ import type { Catalogue } from './es';
 
 export const zh: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': '图库',
-  'nav.immich': 'Immich',
+  'nav.library': '收藏集',
+  'nav.sources': '来源',
   'nav.schedule': '计划',
   'nav.settings': '设置',
 
@@ -411,9 +411,12 @@ export const zh: Catalogue = {
   'library.empty_dynamic_hint': '点击“同步”从 Immich 导入照片。',
   'library.subtitle': '用于你的 Canvas 的照片图集',
   'library.empty': '没有图集',
-  'library.empty_hint': '创建图集并上传照片，或连接 Immich 来创建动态图集。',
+  'library.empty_hint': '创建图集并上传照片。',
   'library.mine': '我的图集',
-  'library.from_immich': '来自 Immich',
+  'sources.title': '动态来源',
+  'sources.subtitle': '自动填充的图集：来自 Immich、AI 等',
+  'sources.synced': '已同步的图集',
+  'sources.browse': '浏览 Immich',
   'library.tip': '点击图集中的任意照片即可裁剪并发送到 Canvas。',
 
   'collectionType.manual': '手动',

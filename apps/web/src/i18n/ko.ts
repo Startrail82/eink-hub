@@ -2,8 +2,8 @@ import type { Catalogue } from './es';
 
 export const ko: Catalogue = {
   'nav.canvas': 'Canvas',
-  'nav.library': '라이브러리',
-  'nav.immich': 'Immich',
+  'nav.library': '컬렉션',
+  'nav.sources': '소스',
   'nav.schedule': '일정',
   'nav.settings': '설정',
 
@@ -411,9 +411,12 @@ export const ko: Catalogue = {
   'library.empty_dynamic_hint': '“동기화”를 눌러 Immich에서 사진을 가져오세요.',
   'library.subtitle': 'Canvas용 사진 컬렉션',
   'library.empty': '컬렉션 없음',
-  'library.empty_hint': '컬렉션을 만들고 사진을 업로드하거나, Immich를 연결하여 동적 컬렉션을 만드세요.',
+  'library.empty_hint': '컬렉션을 만들고 사진을 업로드하세요.',
   'library.mine': '내 컬렉션',
-  'library.from_immich': 'Immich에서',
+  'sources.title': '동적 소스',
+  'sources.subtitle': '스스로 채워지는 컬렉션: Immich, AI 등',
+  'sources.synced': '동기화된 컬렉션',
+  'sources.browse': 'Immich 둘러보기',
   'library.tip': '컬렉션의 사진을 탭하면 자르기를 하고 Canvas로 보낼 수 있습니다.',
 
   'collectionType.manual': '수동',
