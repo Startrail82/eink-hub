@@ -7,8 +7,9 @@ import { useAction, useCollections, useImmichStatus } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
-import { Button, Empty, Modal, Segmented, Spinner, cx, inputClass } from '../components/ui';
+import { Button, Empty, Modal, Segmented, Spinner, cx, inputClass, useToast } from '../components/ui';
 import { ErrorDetail } from '../components/ErrorDetail';
+import { TargetBanner, useTarget } from '../components/PickTarget';
 
 type Tab = 'albums' | 'people' | 'favorites' | 'memories' | 'search';
 type SearchBody = { kind: 'smart' | 'metadata'; query?: string; albumId?: string; personIds?: string[]; favorites?: boolean; all?: boolean };
@@ -40,6 +41,8 @@ function SyncButton({ type, config, defaultName, label }: { type: CollectionType
 function AssetBrowser({ assets, loadMore, hasMore, loading, header }: { assets: ImmichAssetLite[]; loadMore?: () => void; hasMore?: boolean; loading?: boolean; header?: ReactNode }) {
   const { t, tn } = useI18n();
   const collections = useCollections();
+  const target = useTarget();
+  const toast = useToast();
   const [selected, setSelected] = useState(new Set<string>());
   const [sendImageId, setSendImageId] = useState<number | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -82,8 +85,19 @@ function AssetBrowser({ assets, loadMore, hasMore, loading, header }: { assets: 
                 {t('device.show')}
               </Button>
             )}
-            <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={() => setAddOpen(true)}>
-              {t('immich.add_to_collection')}
+            <Button
+              size="sm"
+              icon={<FolderPlus className="size-3.5" />}
+              onClick={() =>
+                target
+                  ? importAssets.mutate(
+                      { assetIds: [...selected], collectionId: target.id },
+                      { onSuccess: () => { toast(t('sources.added_to', { name: target.name }), 'ok'); setSelected(new Set()); } },
+                    )
+                  : setAddOpen(true)
+              }
+            >
+              {target ? t('sources.add_to_named', { name: target.name }) : t('immich.add_to_collection')}
             </Button>
             <Button size="sm" variant="ghost" className="text-paper" onClick={() => setSelected(new Set())}>
               {t('common.cancel')}
@@ -113,7 +127,7 @@ function AssetBrowser({ assets, loadMore, hasMore, loading, header }: { assets: 
         {manual.length === 0 ? (
           <p className="text-sm text-muted">
             {t('immich.need_manual')}{' '}
-            <Link to="/library" className="font-semibold text-accent">
+            <Link to="/collections" className="font-semibold text-accent">
               {t('immich.go_library')}
             </Link>
           </p>
@@ -339,6 +353,7 @@ export function ImmichSource() {
 
   return (
     <>
+      <TargetBanner />
       <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('sources.browse')}</h2>
       <p className="mb-4 text-[13px] text-muted">{t('immich.connected_as', { user: status.data.user?.name || status.data.user?.email || '' })}</p>
       <Segmented

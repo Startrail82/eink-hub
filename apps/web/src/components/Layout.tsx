@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { CalendarClock, Frame as FrameIcon, Images, Plug, LogOut, Moon, PanelLeftClose, ScrollText, Settings, Sun } from 'lucide-react';
+import { CalendarClock, Frame as FrameIcon, Images, LogOut, Moon, PanelLeftClose, ScrollText, Settings, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { AboutLinks, UpdateNotice } from './About';
@@ -9,8 +9,7 @@ import { useIsAdmin, useMe } from '../lib/me';
 
 const allNav = [
   { to: '/', label: 'nav.canvas', icon: FrameIcon, end: true },
-  { to: '/library', label: 'nav.library', icon: Images },
-  { to: '/sources', label: 'nav.sources', icon: Plug },
+  { to: '/collections', label: 'nav.collections', icon: Images },
   { to: '/schedule', label: 'nav.schedule', icon: CalendarClock },
   { to: '/logs', label: 'nav.logs', icon: ScrollText, admin: true },
   { to: '/settings', label: 'nav.settings', icon: Settings },

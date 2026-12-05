@@ -1,14 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Flower, Sparkles } from 'lucide-react';
+import { Flower, ImagePlus, Sparkles } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useCollections, useImmichStatus, useSettings } from '../lib/hooks';
 import { AiCollectionDialog } from '../components/AiCollection';
-import { Button, Empty, SectionTitle, Segmented, Spinner } from '../components/ui';
-import { CollectionGrid, CollectionView } from './Library';
+import { Button, Empty, Segmented, Spinner } from '../components/ui';
+import { CollectionGrid } from './Library';
+import { UploadsSource } from './Uploads';
 import { ImmichSource } from './Immich';
 
-type SourceId = 'immich' | 'ai';
+export type SourceId = 'uploads' | 'immich' | 'ai';
 
 /** What a source tab shows: its own collections first, then whatever it needs to make new ones. */
 function SyncedCollections({ match, onOpen }: { match: (c: { type: string }) => boolean; onOpen: (id: number) => void }) {
@@ -56,22 +57,34 @@ function AiSource({ onOpen }: { onOpen: (id: number) => void }) {
   );
 }
 
+/** Which source a collection type belongs to; none for a hand-picked collection. */
+export const sourceOfType = (type: string): SourceId | undefined => (type.startsWith('immich_') ? 'immich' : type === 'ai' ? 'ai' : undefined);
+
 /**
- * Collections that fill themselves. Each source is a tab; a new kind of source (a calendar,
- * an RSS photo feed, Home Assistant...) is one more entry in `sources` below.
+ * The sources: where pictures come from. Each is a tab. A source lets you pick single pictures
+ * for a hand-picked collection (Uploads, Immich), fill an automatic collection by itself
+ * (Immich, AI), or both; a new kind of source (a calendar, an RSS photo feed, Home Assistant...)
+ * is one more entry in `sources` below.
  */
-export function Sources() {
+export function SourcesTab({ onOpen }: { onOpen: (id: number, source: SourceId) => void }) {
   const { t } = useI18n();
   const collections = useCollections();
   const immich = useImmichStatus();
   const settings = useSettings();
-  // Both the open album and the tab live in the URL, so other pages can link straight to them.
   const [params, setParams] = useSearchParams();
-  const openId = Number(params.get('album')) || null;
   const requested = params.get('source');
-  const open = collections.data?.find((c) => c.id === openId);
 
-  const sources: { id: SourceId; label: ReactNode; belongs: (type: string) => boolean; render: () => ReactNode }[] = [
+  const sources: { id: SourceId; label: ReactNode; render: () => ReactNode }[] = [
+    {
+      id: 'uploads',
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <ImagePlus className="size-3.5" />
+          {t('sources.name.uploads')}
+        </span>
+      ),
+      render: () => <UploadsSource />,
+    },
     {
       id: 'immich',
       label: (
@@ -80,10 +93,9 @@ export function Sources() {
           Immich
         </span>
       ),
-      belongs: (type) => type.startsWith('immich_'),
       render: () => (
         <>
-          <SyncedCollections match={(c) => c.type.startsWith('immich_')} onOpen={(id) => setParams({ source: 'immich', album: String(id) })} />
+          <SyncedCollections match={(c) => sourceOfType(c.type) === 'immich'} onOpen={(id) => onOpen(id, 'immich')} />
           <ImmichSource />
         </>
       ),
@@ -96,28 +108,24 @@ export function Sources() {
           {t('library.ai')}
         </span>
       ),
-      belongs: (type) => type === 'ai',
-      render: () => <AiSource onOpen={(id) => setParams({ source: 'ai', album: String(id) })} />,
+      render: () => <AiSource onOpen={(id) => onOpen(id, 'ai')} />,
     },
   ];
 
   if (collections.isLoading || immich.isLoading || settings.isLoading) return <Spinner />;
 
-  // Without a choice in the URL, start on a source that is already connected.
-  const fallback: SourceId = immich.data?.configured ? 'immich' : settings.data?.aiConfigured ? 'ai' : 'immich';
-  const active = sources.find((s) => s.id === (open ? sources.find((x) => x.belongs(open.type))?.id : requested)) ?? sources.find((s) => s.id === fallback)!;
-
-  if (open) return <CollectionView collection={open} onBack={() => setParams({ source: active.id })} backLabel={t('sources.title')} />;
+  const active = sources.find((s) => s.id === requested) ?? sources[0];
+  // The tab changes, the collection being picked for (?target) stays.
+  const choose = (id: string) => {
+    const next = new URLSearchParams(params);
+    next.set('source', id);
+    setParams(next);
+  };
 
   return (
     <>
-      <SectionTitle title={t('sources.title')} subtitle={t('sources.subtitle')} />
-      <Segmented
-        value={active.id}
-        onChange={(id) => setParams({ source: id })}
-        options={sources.map((s) => ({ value: s.id, label: s.label }))}
-        className="mb-6 max-w-full overflow-x-auto scrollbar-none"
-      />
+      <p className="mb-4 text-[13px] text-muted">{t('sources.subtitle')}</p>
+      <Segmented value={active.id} onChange={choose} options={sources.map((s) => ({ value: s.id, label: s.label }))} className="mb-6 max-w-full overflow-x-auto scrollbar-none" />
       {active.render()}
     </>
   );

@@ -4,7 +4,7 @@
 
 1. In Immich, go to **Account settings → API keys** and create a key with the [permissions below](#api-key-permissions).
 2. In the hub, open **Settings**, enter your Immich URL and the key, and test the connection.
-3. Browse Immich from the **Sources** page (tab **Immich**): send single photos, or create collections from an album, a person, your favourites, a smart (CLIP) search or "on this day" memories.
+3. Browse Immich in **Collections + Sources**, on the **Sources** tab, **Immich**: send single photos, add them to a hand-picked collection (also from a collection with **Add from a source**), or create automatic collections from an album, a person, your favourites, a smart (CLIP) search or "on this day" memories.
 
 The key stays on the server: the browser only ever talks to the hub. Dynamic collections are re-synced periodically, so new photos in the album show up on the frame by themselves.
 
