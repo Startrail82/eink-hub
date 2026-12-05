@@ -2,7 +2,7 @@ name: Release
 
 # A tag (always created by scripts/release.mjs) publishes :vX.Y.Z and moves
 # :latest, so whoever deploys by pulling :latest gets deliberately released
-# versions. See docs-site/development/versioning.md.
+# versions. See RELEASING.md.
 on:
   push:
     tags: ['v*']
@@ -27,7 +27,7 @@ jobs:
           EXPECTED="v$(tr -d ' \r\n' < VERSION)"
           if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
             echo "Tag $GITHUB_REF_NAME does not match VERSION (expected $EXPECTED)."
-            echo "Always release with: node scripts/release.mjs (see docs-site/development/versioning.md)"
+            echo "Always release with: node scripts/release.mjs (see RELEASING.md)"
             exit 1
           fi
           echo "$GITHUB_REF_NAME matches VERSION."

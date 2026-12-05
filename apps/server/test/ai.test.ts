@@ -17,7 +17,7 @@ import { openDb, schema, setSetting } from '../src/db/index.js';
 import { aiState, buildPrompt, collectionConfig, generationDue, generateFor, LEAD_MS, prune, RETRY_MS, sizeFor, targetSize, validateCollectionConfig } from '../src/lib/ai/generate.js';
 import { AiError, fillWorkflow, GEMINI_URL, generateImage, imageProviders, openaiSize, testConnection } from '../src/lib/ai/providers.js';
 import { aiConfig, aiConfigured, type AiConfig } from '../src/lib/ai/settings.js';
-import { commonVars, fetchFeed, fillTemplate, nextFeedItem, parseFeed } from '../src/lib/ai/sources.js';
+import { commonVars, fetchFeed, fillTemplate, nextFeedItem, parseFeed } from '../src/lib/ai/prompt.js';
 import { pickFresh } from '../src/lib/selection.js';
 
 const cfg = (c: Partial<AiConfig>): AiConfig => ({ provider: '', url: '', apiKey: '', username: '', model: '', size: '', workflow: '', ...c });

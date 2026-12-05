@@ -1,4 +1,4 @@
-/** Set by scripts/release.mjs — do not edit by hand (see docs-site/development/versioning.md). */
+/** Set by scripts/release.mjs — do not edit by hand (see RELEASING.md). */
 export const APP_VERSION = '0.11.0';
 
 export const CHANGELOG_URL = `https://github.com/yayitazale/eink-hub/blob/v${APP_VERSION}/CHANGELOG.md`;

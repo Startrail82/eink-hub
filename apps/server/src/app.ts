@@ -14,6 +14,7 @@ import { aiRoutes } from './routes/ai.js';
 import { frameRoutes } from './routes/frames.js';
 import { immichRoutes } from './routes/immich.js';
 import { libraryRoutes } from './routes/library.js';
+import { sourceRoutes } from './routes/sources.js';
 import { logRoutes } from './routes/logs.js';
 import { statsRoutes } from './routes/stats.js';
 import { weatherRoutes } from './routes/weather.js';
@@ -63,6 +64,7 @@ export async function buildApp(db: DB, opts: { logger?: boolean; logDir?: string
   trmnlRoutes(app, ctx);
   frameRoutes(app, ctx);
   libraryRoutes(app, ctx);
+  sourceRoutes(app, ctx);
   immichRoutes(app, ctx);
   aiRoutes(app, ctx);
   logRoutes(app, ctx);
