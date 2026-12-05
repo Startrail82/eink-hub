@@ -4,7 +4,7 @@ import { schema } from '../db/index.js';
 import { DeviceError } from '../device/client.js';
 import { describeKind } from '../device/drivers/index.js';
 import { purgeSessions } from '../auth/index.js';
-import { dynamicSources } from '../lib/sources/index.js';
+import { sources } from '../lib/sources/index.js';
 import { needsSync, prepareCollection, syncCollection } from '../lib/collections.js';
 import type { Ctx } from '../lib/context.js';
 import { assignmentOptions, chooseNextImage, deliverQueued, dueAssignment, getAssignments, markOnline, pushImage } from '../lib/display.js';
@@ -97,9 +97,9 @@ export function startScheduler(ctx: Ctx) {
   const jobs = [
     new Cron('* * * * *', { protect: true }, guard('tick', () => tick(ctx))),
     // Making pictures can take minutes, so each source has its own job and never holds up a frame change or another source.
-    ...dynamicSources()
-      .filter((src) => src.pregenerate)
-      .map((src) => new Cron('* * * * *', { protect: true }, guard(src.id, () => src.pregenerate!(ctx)))),
+    ...sources()
+      .filter((src) => src.fill?.pregenerate)
+      .map((src) => new Cron('* * * * *', { protect: true }, guard(src.id, () => src.fill!.pregenerate!(ctx)))),
     new Cron('*/5 * * * *', { protect: true }, guard('status', () => pollStatus(ctx))),
     new Cron('*/15 * * * *', { protect: true }, guard('housekeeping', () => housekeeping(ctx))),
   ];

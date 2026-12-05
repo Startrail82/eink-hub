@@ -4,16 +4,13 @@ import type { Lang } from '../../i18n.js';
 import { aiSource } from '../ai/source.js';
 import type { Ctx } from '../context.js';
 import { immichSource } from './immich.js';
+import { uploadsSource } from './uploads.js';
 
 /**
- * A dynamic source: a kind of collection that fills itself instead of being filled by uploads
- * (Immich, AI pictures). The rest of the hub only knows this interface, so a
- * new source is one object that implements it plus one entry in `dynamicSources` below.
- * See docs-site/development/sources.md.
+ * What a source does when it fills a collection by itself: an automatic collection of one of its
+ * `types`, with the settings of that source. The collection is tied to its source by its type only.
  */
-export interface DynamicSource {
-  /** Stable name, used for the scheduler job and in logs. */
-  id: string;
+export interface FillCapability {
   /** The collection types this source owns (see `collectionTypes` below). */
   types: readonly CollectionType[];
   /**
@@ -44,12 +41,40 @@ export interface DynamicSource {
   forget?(db: DB, collectionId: number): void;
 }
 
-/** Every dynamic source the hub knows. Built on use, so the sources can import what they need. */
-export const dynamicSources = (): DynamicSource[] => [immichSource, aiSource];
+/**
+ * A source: a place pictures come from (Uploads, Immich, AI pictures). What it can do is a set of
+ * optional capabilities, so a new source is one object that implements them plus one entry in
+ * `sources` below. See docs-site/development/sources.md.
+ *
+ * - `fill`: fills automatic collections of its own types by itself (Immich, AI).
+ * - `browse`: lets you look through it and pick single pictures for a hand-picked collection
+ *   (Uploads, Immich). For now this only says the source can do it; there is no generic browse
+ *   endpoint yet, each source brings its own.
+ *
+ * A source does at least one of them. `manual` is not a source's type: it is the collection type
+ * of a hand-picked collection, which holds single pictures from any source that can browse.
+ */
+export interface Source {
+  /** Stable name, used for the scheduler job and in logs. */
+  id: string;
+  fill?: FillCapability;
+  browse?: true;
+  /** Whether the source is ready to use (set up, reachable settings present). Defaults to always. */
+  configured?(db: DB): boolean;
+}
 
-/** The source behind a collection type; none for your own uploads (`manual`). */
-export const sourceOf = (type: CollectionType): DynamicSource | undefined => dynamicSources().find((s) => s.types.includes(type));
+/** Every source the hub knows. Built on use, so the sources can import what they need. */
+export const sources = (): Source[] => [uploadsSource, immichSource, aiSource];
 
-/** Every valid collection type: your own uploads and whatever the sources own. */
-export const collectionTypes = (): CollectionType[] => ['manual', ...dynamicSources().flatMap((s) => s.types)];
+/** The collection types a source fills; none when it only browses. */
+export const typesOf = (s: Source): readonly CollectionType[] => s.fill?.types ?? [];
+
+/** The source behind an automatic collection type; none for a hand-picked one (`manual`). */
+export const sourceOf = (type: CollectionType): Source | undefined => sources().find((s) => typesOf(s).includes(type));
+
+/** How the source behind an automatic collection type fills it. */
+export const fillOf = (type: CollectionType): FillCapability | undefined => sourceOf(type)?.fill;
+
+/** Every valid collection type: `manual` (hand-picked) and whatever the sources fill. */
+export const collectionTypes = (): CollectionType[] => ['manual', ...sources().flatMap(typesOf)];
 export const isCollectionType = (type: unknown): type is CollectionType => typeof type === 'string' && collectionTypes().includes(type);
