@@ -1,13 +1,10 @@
-import type { DynamicSource } from './index.js';
+import type { Source } from './index.js';
 
 /**
- * Your own uploads: pictures you put on the hub yourself. They only ever land in hand-picked
- * collections, so this source has no automatic collection type and nothing to refresh: it just lets
- * you browse the uploads and pick some (`GET /api/images?origin=uploads`).
+ * Your own uploads: pictures you put on the hub yourself. It only browses: it fills no automatic
+ * collection, you pick pictures from it for a hand-picked collection (`manual`).
  */
-export const uploadsSource: DynamicSource = {
+export const uploadsSource: Source = {
   id: 'uploads',
-  types: [],
-  pick: true,
-  async refresh() {},
+  browse: true,
 };
