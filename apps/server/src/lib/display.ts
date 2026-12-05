@@ -14,7 +14,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isDue } from './schedule.js';
 import { matchOrientation, pickFresh, pickNext } from './selection.js';
-import { sourceOf } from './sources/index.js';
+import { fillOf } from './sources/index.js';
 import { recordBattery } from './stats.js';
 import { withWake } from './wake.js';
 
@@ -112,7 +112,7 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
     .map((r) => r.imageId);
   const type = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.type;
   // Generated pictures (AI, weather) are made for the Canvas's own orientation, so only the others are matched.
-  if (type && sourceOf(type)?.generated) return pickFresh(cands, recent);
+  if (type && fillOf(type)?.generated) return pickFresh(cands, recent);
   const pool = a.matchOrientation ? matchOrientation(cands, frame.orientation) : cands;
   return pickNext(pool, recent, a.orderMode);
 }

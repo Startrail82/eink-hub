@@ -91,7 +91,7 @@ export default defineConfig({
             { text: 'Contributing', link: '/development/' },
             { text: 'Adding a weather provider', link: '/development/weather-providers' },
             { text: 'Adding an image provider', link: '/development/image-providers' },
-            { text: 'Adding a dynamic source', link: '/development/sources' },
+            { text: 'Adding a source', link: '/development/sources' },
           ],
         },
       ],
