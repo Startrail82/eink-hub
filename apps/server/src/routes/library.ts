@@ -4,7 +4,7 @@ import { and, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
 import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
-import { dynamicSources, isCollectionType, sourceOf } from '../lib/sources/index.js';
+import { fillOf, isCollectionType, sources } from '../lib/sources/index.js';
 import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
@@ -28,7 +28,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
 
   /** Local pictures that are not made by a source (AI, weather): the ones you uploaded yourself. */
   const uploadsOnly = () => {
-    const madeTypes = dynamicSources().filter((src) => src.generated).flatMap((src) => src.types);
+    const madeTypes = sources().flatMap((src) => (src.fill?.generated ? src.fill.types : []));
     const made = db
       .select({ id: schema.collectionItems.imageId })
       .from(schema.collectionItems)
@@ -135,7 +135,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .all();
     const coverOf = new Map(covers.map((c) => [c.collectionId, c.imageId]));
     const lang = requestLang(req, db);
-    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: sourceOf(c.type)?.isBusy?.(c.id) ?? false }));
+    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: fillOf(c.type)?.isBusy?.(c.id) ?? false }));
   });
 
   app.post<{ Body: { name: string; type: CollectionType; config?: Record<string, unknown>; imageIds?: number[] } }>(
@@ -145,7 +145,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       if (!name?.trim()) throw new HttpError(400, 'name_missing');
       if (!isCollectionType(type)) throw new HttpError(400, 'collection_type_invalid');
       const lang = requestLang(req, db);
-      sourceOf(type)?.checkConfig?.(config, lang);
+      fillOf(type)?.checkConfig?.(config, lang);
       const col = db.insert(schema.collections).values({ name: name.trim(), type, config, createdAt: Date.now() }).returning().get();
       if (imageIds.length) addItems(db, col.id, imageIds);
       return presentCollection(type === 'manual' ? getCollection(db, col.id) : await syncCollection(ctx, col), lang);
@@ -156,14 +156,14 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const col = getCollection(db, +req.params.id);
     const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
     const lang = requestLang(req, db);
-    if (req.body.config) sourceOf(col.type)?.checkConfig?.(req.body.config, lang);
+    if (req.body.config) fillOf(col.type)?.checkConfig?.(req.body.config, lang);
     db.update(schema.collections)
       .set({ ...(name ? { name } : {}), ...(req.body.config ? { config: req.body.config } : {}) })
       .where(eq(schema.collections.id, col.id))
       .run();
     const updated = getCollection(db, col.id);
     // Editing a generated collection (AI, weather) must not cost a new picture; "Generate now" does that.
-    const regenerates = !!req.body.config && updated.type !== 'manual' && !sourceOf(updated.type)?.generated;
+    const regenerates = !!req.body.config && updated.type !== 'manual' && !fillOf(updated.type)?.generated;
     return presentCollection(regenerates ? await syncCollection(ctx, updated) : updated, lang);
   });
 
@@ -173,14 +173,14 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     db.delete(schema.assignments).where(eq(schema.assignments.collectionId, id)).run();
     db.delete(schema.collectionItems).where(eq(schema.collectionItems.collectionId, id)).run();
     db.delete(schema.collections).where(eq(schema.collections.id, id)).run();
-    if (type) sourceOf(type)?.forget?.(db, id);
+    if (type) fillOf(type)?.forget?.(db, id);
     return { ok: true };
   });
 
   /** Make a new picture for a generated collection (AI, weather) right away (runs in the background). */
   app.post<{ Params: { id: string } }>('/api/collections/:id/generate', async (req) => {
     const col = getCollection(db, +req.params.id);
-    const source = sourceOf(col.type);
+    const source = fillOf(col.type);
     if (!source?.generated) throw new HttpError(400, 'collection_type_invalid');
     if (source.isBusy?.(col.id)) return { ok: true, running: true };
     void source.refresh(ctx, col);
