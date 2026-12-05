@@ -83,7 +83,7 @@ export function WeekOverview({ frames, showFrame = false, compact = false }: { f
                   // Two targets per row: the album (time, cover, name) and, on the Schedule page, the Canvas.
                   <li key={`${i.assignmentId}-${i.at}`} className="col-span-full grid grid-cols-subgrid items-center rounded-xl bg-surface-2">
                     <Link
-                      to={`/library?album=${i.collectionId}`}
+                      to={`/collections?album=${i.collectionId}`}
                       className={cx(
                         'grid grid-cols-subgrid items-center rounded-xl transition hover:bg-line',
                         showFrame ? 'col-span-3' : 'col-span-full',

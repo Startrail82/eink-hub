@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'b8hub-sources-'));
 
-const { collectionTypes, dynamicSources, isCollectionType, sourceOf } = await import('../src/lib/sources/index.js');
+const { collectionTypes, dynamicSources, fillsCollections, isCollectionType, sourceOf } = await import('../src/lib/sources/index.js');
 
 describe('dynamic sources', () => {
   it('decide which collection types exist', () => {
@@ -27,9 +27,18 @@ describe('dynamic sources', () => {
     const ids = dynamicSources().map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const s of dynamicSources()) {
+      if (!fillsCollections(s)) continue;
       if (s.generated) expect(s.pregenerate, s.id).toBeTypeOf('function');
       else expect(s.isDue, s.id).toBeTypeOf('function');
     }
+  });
+
+  it('split what they can do: Uploads only picks, AI only fills, Immich does both', () => {
+    const by = (id: string) => dynamicSources().find((s) => s.id === id)!;
+    expect([!!by('uploads').pick, fillsCollections(by('uploads'))]).toEqual([true, false]);
+    expect([!!by('ai').pick, fillsCollections(by('ai'))]).toEqual([false, true]);
+    expect([!!by('immich').pick, fillsCollections(by('immich'))]).toEqual([true, true]);
+    for (const s of dynamicSources()) expect(s.pick || fillsCollections(s), s.id).toBeTruthy();
   });
 
   it('say which collections are made on demand for the Canvas', () => {

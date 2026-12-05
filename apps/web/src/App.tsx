@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './lib/api';
 import { isLang, useI18n } from './i18n';
@@ -8,13 +8,22 @@ import { Spinner } from './components/ui';
 import { Login } from './pages/Login';
 import { Frames } from './pages/Frames';
 import { FrameDetail } from './pages/FrameDetail';
-import { Library } from './pages/Library';
-import { Sources } from './pages/Sources';
+import { Collections } from './pages/Collections';
 import { Schedule } from './pages/Schedule';
 import { SettingsPage } from './pages/Settings';
 import { LogsPage } from './pages/Logs';
 import { Invite } from './pages/Invite';
 import { MeContext, type Me } from './lib/me';
+
+/** Redirect an old page to its new place, keeping what the old link asked for (`?album=`, `?source=`). */
+function Moved({ to, tab, source }: { to: string; tab?: string; source?: string }) {
+  const [old] = useSearchParams();
+  const next = new URLSearchParams(old);
+  if (tab) next.set('tab', tab);
+  if (source) next.set('source', source);
+  const q = next.toString();
+  return <Navigate to={q ? `${to}?${q}` : to} replace />;
+}
 
 export function App() {
   const qc = useQueryClient();
@@ -51,9 +60,11 @@ export function App() {
         <Route element={<Layout authDisabled={me.data.authDisabled} />}>
           <Route index element={<Frames />} />
           <Route path="frames/:id" element={<FrameDetail />} />
-          <Route path="library" element={<Library />} />
-          <Route path="sources" element={<Sources />} />
-          <Route path="immich" element={<Navigate to="/sources?source=immich" replace />} />
+          <Route path="collections" element={<Collections />} />
+          {/* The Library, Sources and Immich pages are now tabs of Collections + Sources: keep old links working. */}
+          <Route path="library" element={<Moved to="/collections" />} />
+          <Route path="sources" element={<Moved to="/collections" tab="sources" />} />
+          <Route path="immich" element={<Moved to="/collections" tab="sources" source="immich" />} />
           <Route path="schedule" element={<Schedule />} />
           <Route path="logs" element={me.data.user?.role === 'admin' ? <LogsPage /> : <Frames />} />
           <Route path="settings" element={<SettingsPage />} />

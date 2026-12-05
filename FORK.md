@@ -19,6 +19,7 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR11 | One interface for dynamic sources, and its developer guide (maintainer asked for this first, issue #52) | `refactor/dynamic-source-interface` |
 | FR12 | Collections for your own pictures, Sources page for Immich and AI (builds on FR11) | `feat/sources-page` |
 | FR13 | Weather report as a dynamic source (builds on FR12) | `feat/weather-report-source` |
+| FR14 | Uploads as a source, hand-picked and automatic collections, menu "Collections + Sources" (builds on FR12, maintainer's model in issue #52) | `feat/uploads-as-source` |
 
 When a feature is merged into `deploy`, raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts`.
 Changes are always made in the feature branch first and then merged into `deploy`, never directly in `deploy`.

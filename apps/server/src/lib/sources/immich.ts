@@ -54,6 +54,7 @@ export function memoriesDay(now = new Date()): string {
 /** Immich collections follow the server: albums, people, favourites, a smart search, today's memories. */
 export const immichSource: DynamicSource = {
   id: 'immich',
+  pick: true,
   types: ['immich_album', 'immich_person', 'immich_favorites', 'immich_smart', 'immich_memories'],
 
   async refresh(ctx, c) {
