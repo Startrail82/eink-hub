@@ -4,18 +4,34 @@ import type { Lang } from '../../i18n.js';
 import { aiSource } from '../ai/source.js';
 import type { Ctx } from '../context.js';
 import { immichSource } from './immich.js';
+import { uploadsSource } from './uploads.js';
 
 /**
- * A dynamic source: a kind of collection that fills itself instead of being filled by uploads
- * (Immich, AI pictures). The rest of the hub only knows this interface, so a
- * new source is one object that implements it plus one entry in `dynamicSources` below.
- * See docs-site/development/sources.md.
+ * A source: a place pictures come from (Uploads, Immich, AI pictures). A source can do two things,
+ * both optional:
+ *
+ * - let you pick single pictures for a hand-picked collection (`pick`), and
+ * - fill an automatic collection by itself (`types` is not empty: each type is one kind of
+ *   automatic collection, with the settings of that source).
+ *
+ * Uploads only picks, AI only fills, Immich does both. The rest of the hub only knows this
+ * interface, so a new source is one object that implements it plus one entry in `dynamicSources`
+ * below. See docs-site/development/sources.md.
+ *
+ * An automatic collection has exactly one source for now. Nothing here assumes that for good:
+ * a collection is tied to a source by its type only, so a collection that mixes several
+ * sources could later be added next to it (a `collection_sources` table) without changing this interface.
  */
 export interface DynamicSource {
   /** Stable name, used for the scheduler job and in logs. */
   id: string;
-  /** The collection types this source owns (see `collectionTypes` below). */
+  /** The automatic collection types this source owns (see `collectionTypes` below); none for a source that only picks. */
   types: readonly CollectionType[];
+  /**
+   * Whether you can browse this source and pick single pictures from it for a hand-picked
+   * collection. The web app shows such a source under Sources with an "add to a collection" action.
+   */
+  pick?: boolean;
   /**
    * Whether its pictures are made on demand for the Canvas's own shape (AI, weather) instead of
    * taken from existing photos. Such a collection shows its newest picture not yet shown, and
@@ -45,11 +61,14 @@ export interface DynamicSource {
 }
 
 /** Every dynamic source the hub knows. Built on use, so the sources can import what they need. */
-export const dynamicSources = (): DynamicSource[] => [immichSource, aiSource];
+export const dynamicSources = (): DynamicSource[] => [uploadsSource, immichSource, aiSource];
 
-/** The source behind a collection type; none for your own uploads (`manual`). */
+/** Whether a source fills automatic collections (as opposed to one that only picks single pictures). */
+export const fillsCollections = (s: DynamicSource): boolean => s.types.length > 0;
+
+/** The source behind an automatic collection type; none for a hand-picked collection (`manual`). */
 export const sourceOf = (type: CollectionType): DynamicSource | undefined => dynamicSources().find((s) => s.types.includes(type));
 
-/** Every valid collection type: your own uploads and whatever the sources own. */
+/** Every valid collection type: `manual` (hand-picked, pictures from any source) and whatever the sources own. */
 export const collectionTypes = (): CollectionType[] => ['manual', ...dynamicSources().flatMap((s) => s.types)];
 export const isCollectionType = (type: unknown): type is CollectionType => typeof type === 'string' && collectionTypes().includes(type);
