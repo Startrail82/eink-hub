@@ -1,0 +1,80 @@
+import type { DB } from '../../db/index.js';
+import type { Collection, CollectionType } from '../../db/schema.js';
+import type { Lang } from '../../i18n.js';
+import { aiSource } from '../ai/source.js';
+import type { Ctx } from '../context.js';
+import { immichSource } from './immich.js';
+import { uploadsSource } from './uploads.js';
+
+/**
+ * What a source does when it fills a collection by itself: an automatic collection of one of its
+ * `types`, with the settings of that source. The collection is tied to its source by its type only.
+ */
+export interface FillCapability {
+  /** The collection types this source owns (see `collectionTypes` below). */
+  types: readonly CollectionType[];
+  /**
+   * Whether its pictures are made on demand for the Canvas's own shape (AI, weather) instead of
+   * taken from existing photos. Such a collection shows its newest picture not yet shown, and
+   * its pictures are not matched to the Canvas's orientation. It also gets "Generate now".
+   */
+  generated?: boolean;
+  /** `refresh` takes long: Sync answers at once and the work goes on in the background. */
+  background?: boolean;
+  /** Reject a collection's settings that could never work; throw an HttpError with the reason. */
+  checkConfig?(config: Record<string, unknown>, lang: Lang): void;
+  /**
+   * Fill the collection now: on creation, on "Sync" and "Generate now". Never throws: a failure is
+   * stored on the collection (`syncError`) and recorded for the service log.
+   */
+  refresh(ctx: Ctx, c: Collection): Promise<void>;
+  /** Whether the collection is stale and should be refreshed right before a Canvas picks from it. */
+  isDue?(c: Collection, now: Date): boolean;
+  /** Whether a refresh of this collection is running (shown as "generating" in the UI). */
+  isBusy?(collectionId: number): boolean;
+  /**
+   * Called every minute by the scheduler, in a job of its own so a slow source never holds up
+   * another: make what is needed ahead of the Canvases that will show it.
+   */
+  pregenerate?(ctx: Ctx, now?: number): Promise<void>;
+  /** Drop what the source keeps outside the collection when the collection is deleted. */
+  forget?(db: DB, collectionId: number): void;
+}
+
+/**
+ * A source: a place pictures come from (Uploads, Immich, AI pictures). What it can do is a set of
+ * optional capabilities, so a new source is one object that implements them plus one entry in
+ * `sources` below. See docs-site/development/sources.md.
+ *
+ * - `fill`: fills automatic collections of its own types by itself (Immich, AI).
+ * - `browse`: lets you look through it and pick single pictures for a hand-picked collection
+ *   (Uploads, Immich). For now this only says the source can do it; there is no generic browse
+ *   endpoint yet, each source brings its own.
+ *
+ * A source does at least one of them. `manual` is not a source's type: it is the collection type
+ * of a hand-picked collection, which holds single pictures from any source that can browse.
+ */
+export interface Source {
+  /** Stable name, used for the scheduler job and in logs. */
+  id: string;
+  fill?: FillCapability;
+  browse?: true;
+  /** Whether the source is ready to use (set up, reachable settings present). Defaults to always. */
+  configured?(db: DB): boolean;
+}
+
+/** Every source the hub knows. Built on use, so the sources can import what they need. */
+export const sources = (): Source[] => [uploadsSource, immichSource, aiSource];
+
+/** The collection types a source fills; none when it only browses. */
+export const typesOf = (s: Source): readonly CollectionType[] => s.fill?.types ?? [];
+
+/** The source behind an automatic collection type; none for a hand-picked one (`manual`). */
+export const sourceOf = (type: CollectionType): Source | undefined => sources().find((s) => typesOf(s).includes(type));
+
+/** How the source behind an automatic collection type fills it. */
+export const fillOf = (type: CollectionType): FillCapability | undefined => sourceOf(type)?.fill;
+
+/** Every valid collection type: `manual` (hand-picked) and whatever the sources fill. */
+export const collectionTypes = (): CollectionType[] => ['manual', ...sources().flatMap(typesOf)];
+export const isCollectionType = (type: unknown): type is CollectionType => typeof type === 'string' && collectionTypes().includes(type);
