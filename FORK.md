@@ -16,7 +16,7 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR8 | Random choices in prompts (merged upstream, v0.11.0) | `feat/ai-random-choice` (branch deleted) |
 | FR9 | Only pick pictures that suit the Canvas (merged upstream) | `feat/match-orientation` |
 | FR10 | Canvas resolution follows the chosen or detected panel size (merged upstream; the maintainer's own implementation in PR #50 replaced the fork version) | `fix/canvas-resolution-from-size` (branch deleted) |
-| FR11 | One interface for dynamic sources, and its developer guide (maintainer asked for this first, issue #52) | `refactor/dynamic-source-interface` |
+| FR11 | One interface for dynamic sources (`Source` with `fill` and `browse`), and its developer guide (merged upstream, #53) | `refactor/dynamic-source-interface` (branch deleted) |
 | FR12 | Collections for your own pictures, Sources page for Immich and AI (builds on FR11) | `feat/sources-page` |
 | FR13 | Weather report as a dynamic source (builds on FR12) | `feat/weather-report-source` |
 | FR14 | Uploads as a source, hand-picked and automatic collections, menu "Collections + Sources" (builds on FR12, maintainer's model in issue #52) | `feat/uploads-as-source` |
