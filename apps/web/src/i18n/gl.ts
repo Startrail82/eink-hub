@@ -416,6 +416,8 @@ export const gl: Catalogue = {
   'sources.subtitle': 'De onde veñen as fotos. Explora unha fonte para escoller fotos soltas ou deixa que encha unha colección soa.',
   'sources.synced': 'Coleccións automáticas',
   'sources.browse': 'Explorar Immich',
+  'sources.not_configured': 'Esta fonte aínda non está configurada.',
+  'sources.generic_fill_hint': 'As súas coleccións créanse fóra desta páxina. Aparecen arriba e en cada Canvas.',
   'collections.subtitle': 'O que amosan os teus Canvas e de onde veñen as fotos',
   'collections.handpicked': 'A man',
   'collections.handpicked_hint': 'Fotos soltas de calquera fonte: as túas subidas, Immich e máis.',

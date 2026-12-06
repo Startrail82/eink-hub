@@ -32,6 +32,8 @@ export const pl: Catalogue = {
   render_not_found: 'Nie znaleziono renderu',
   name_missing: 'Brakuje nazwy',
   collection_type_invalid: 'Nieprawidłowy typ kolekcji',
+  source_not_found: 'Nie znaleziono źródła',
+  source_cannot_browse: 'To źródło nie ma zdjęć do przeglądania',
   manual_only: 'Zdjęcia można dodawać tylko do kolekcji ręcznych',
   canvas_offline: 'Canvas nie odpowiada (czy śpi?)',
   not_authenticated: 'Nie zalogowano',

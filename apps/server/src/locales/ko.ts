@@ -32,6 +32,8 @@ export const ko: Catalogue = {
   render_not_found: '렌더링 결과를 찾을 수 없습니다',
   name_missing: '이름이 없습니다',
   collection_type_invalid: '잘못된 컬렉션 유형입니다',
+  source_not_found: '소스를 찾을 수 없습니다',
+  source_cannot_browse: '이 소스에는 둘러볼 사진이 없습니다',
   manual_only: '사진은 수동 컬렉션에만 추가할 수 있습니다',
   canvas_offline: 'Canvas가 응답하지 않습니다(절전 중인가요?)',
   not_authenticated: '로그인하지 않았습니다',

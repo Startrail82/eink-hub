@@ -416,6 +416,8 @@ export const ca: Catalogue = {
   'sources.subtitle': 'D’on vénen les fotos. Explora una font per triar fotos soltes o deixa que ompli una col·lecció sola.',
   'sources.synced': 'Col·leccions automàtiques',
   'sources.browse': 'Explora Immich',
+  'sources.not_configured': 'Aquesta font encara no està configurada.',
+  'sources.generic_fill_hint': 'Les seves col·leccions es creen fora d’aquesta pàgina. Apareixen a dalt i a cada Canvas.',
   'collections.subtitle': 'El que mostren els teus Canvas i d’on vénen les fotos',
   'collections.handpicked': 'A mà',
   'collections.handpicked_hint': 'Fotos soltes de qualsevol font: les teves pujades, Immich i més.',

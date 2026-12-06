@@ -416,6 +416,8 @@ export const nl: Catalogue = {
   'sources.subtitle': 'Waar foto’s vandaan komen. Blader door een bron om losse foto’s te kiezen, of laat de bron zelf een collectie vullen.',
   'sources.synced': 'Automatische collecties',
   'sources.browse': 'Immich doorbladeren',
+  'sources.not_configured': 'Deze bron is nog niet ingesteld.',
+  'sources.generic_fill_hint': 'De collecties worden buiten deze pagina gemaakt. Ze staan hierboven en op elk Canvas.',
   'collections.subtitle': 'Wat je Canvas toont en waar de foto’s vandaan komen',
   'collections.handpicked': 'Handmatig gekozen',
   'collections.handpicked_hint': 'Losse foto’s uit elke bron: je uploads, Immich en meer.',

@@ -32,6 +32,8 @@ export const zh: Catalogue = {
   render_not_found: '未找到渲染结果',
   name_missing: '缺少名称',
   collection_type_invalid: '无效的图集类型',
+  source_not_found: '未找到来源',
+  source_cannot_browse: '此来源没有可浏览的照片',
   manual_only: '只能向手动图集添加照片',
   canvas_offline: 'Canvas 没有响应（是否在休眠？）',
   not_authenticated: '未登录',

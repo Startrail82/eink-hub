@@ -430,6 +430,8 @@ export const cs: Catalogue = {
   'sources.subtitle': 'Odkud fotky pocházejí. Procházejte zdroj a vybírejte jednotlivé fotky, nebo ho nechte, ať kolekci naplní sám.',
   'sources.synced': 'Automatické kolekce',
   'sources.browse': 'Procházet Immich',
+  'sources.not_configured': 'Tento zdroj ještě není nastaven.',
+  'sources.generic_fill_hint': 'Jeho kolekce vznikají mimo tuto stránku. Zobrazují se výše a na každém Canvasu.',
   'collections.subtitle': 'Co ukazují vaše Canvasy a odkud fotky pocházejí',
   'collections.handpicked': 'Vybrané ručně',
   'collections.handpicked_hint': 'Jednotlivé fotky z libovolného zdroje: vaše nahrané, Immich a další.',

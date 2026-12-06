@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { FolderPlus, ImagePlus, Send, Trash2, Upload } from 'lucide-react';
-import { api, thumbUrl, type Image } from '../lib/api';
+import { api } from '../lib/api';
 import { useI18n } from '../i18n';
 import { useAction, useCollections } from '../lib/hooks';
 import { PhotoGrid } from '../components/PhotoGrid';
+import { useSourceItems } from './Immich';
 import { SendDialog } from '../components/SendDialog';
 import { TargetBanner, useTarget } from '../components/PickTarget';
 import { Button, Empty, Modal, Spinner, useConfirm, useToast } from '../components/ui';
@@ -26,11 +27,13 @@ export function UploadsSource() {
   const [sendId, setSendId] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
-  const images = useQuery({ queryKey: ['images', 'uploads'], queryFn: () => api.get<{ items: Image[]; total: number }>('/api/images?origin=uploads&limit=500') });
-  const invalidate = [['images'], ['collections']];
+  // The pictures come from the generic browse API of the Uploads source, like Immich's.
+  const items = useSourceItems('uploads', {});
+  const uploads = items.data?.pages.flatMap((p) => p.items) ?? [];
+  const invalidate = [['sources', 'uploads'], ['images'], ['collections']];
   const done = () => setSelected(new Set());
 
-  const addTo = useAction((b: { collectionId: number; name: string }) => api.post(`/api/collections/${b.collectionId}/items`, { imageIds: [...selected] }), {
+  const addTo = useAction((b: { collectionId: number; name: string }) => api.post(`/api/sources/uploads/import`, { ids: [...selected].map(String), collectionId: b.collectionId }), {
     success: undefined,
     invalidate,
   });
@@ -46,7 +49,7 @@ export function UploadsSource() {
       for (const f of Array.from(files)) form.append('files', f, f.name);
       await api.post('/api/images', form);
       toast(tn('library.uploaded', files.length), 'ok');
-      qc.invalidateQueries({ queryKey: ['images'] });
+      qc.invalidateQueries({ queryKey: ['sources', 'uploads'] });
     } catch (err) {
       toast((err as Error).message, 'error');
     } finally {
@@ -99,14 +102,21 @@ export function UploadsSource() {
           </div>
         </div>
       )}
-      {images.isLoading ? (
+      {items.isLoading ? (
         <Spinner />
-      ) : images.data?.items.length ? (
-        <PhotoGrid items={images.data.items.map((i) => ({ key: i.id, src: thumbUrl(i.id), label: i.originalName ?? '' }))} selected={selected} onToggle={toggle} onOpen={setSendId} />
+      ) : uploads.length ? (
+        <PhotoGrid items={uploads.map((i) => ({ key: Number(i.id), src: i.thumb ?? '', label: i.name ?? '' }))} selected={selected} onToggle={toggle} onOpen={setSendId} />
       ) : (
         <Empty icon={<ImagePlus className="size-6" />} title={t('sources.uploads_empty')}>
           {t('library.empty_manual_hint')}
         </Empty>
+      )}
+      {items.hasNextPage && (
+        <div className="mt-6 flex justify-center">
+          <Button loading={items.isFetchingNextPage} onClick={() => items.fetchNextPage()}>
+            {t('immich.load_more')}
+          </Button>
+        </div>
       )}
       <SendDialog imageId={sendId} open={sendId !== null} onClose={() => setSendId(null)} />
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title={t('immich.add_to_collection')}>

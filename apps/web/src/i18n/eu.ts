@@ -416,6 +416,8 @@ export const eu: Messages = {
   'sources.subtitle': 'Argazkiak nondik datozen. Arakatu iturri bat argazki bakarrak aukeratzeko, edo utzi bildumak berez betetzen.',
   'sources.synced': 'Bilduma automatikoak',
   'sources.browse': 'Immich arakatu',
+  'sources.not_configured': 'Iturri hau oraindik ez dago konfiguratuta.',
+  'sources.generic_fill_hint': 'Bere bildumak orri honetatik kanpo sortzen dira. Goian eta Canvas guztietan agertzen dira.',
   'collections.subtitle': 'Zure Canvasek erakusten dutena eta argazkiak nondik datozen',
   'collections.handpicked': 'Eskuz aukeratua',
   'collections.handpicked_hint': 'Edozein iturritako argazki bakarrak: zure igoerak, Immich eta gehiago.',

@@ -430,6 +430,8 @@ export const ru: Catalogue = {
   'sources.subtitle': 'Откуда берутся фото. Просматривайте источник, чтобы выбрать отдельные фото, или позвольте ему самому наполнить коллекцию.',
   'sources.synced': 'Автоматические коллекции',
   'sources.browse': 'Обзор Immich',
+  'sources.not_configured': 'Этот источник ещё не настроен.',
+  'sources.generic_fill_hint': 'Его коллекции создаются вне этой страницы. Они показаны выше и на каждом Canvas.',
   'collections.subtitle': 'Что показывают ваши Canvas и откуда берутся фото',
   'collections.handpicked': 'Подобранные вручную',
   'collections.handpicked_hint': 'Отдельные фото из любого источника: ваши загрузки, Immich и другие.',

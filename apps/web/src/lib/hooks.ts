@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type BleStatus, type Collection, type Frame, type Settings } from './api';
+import { api, type BleStatus, type Collection, type Frame, type Settings, type SourceInfo } from './api';
 import { useToast } from '../components/ui';
 
 export const useFrames = () => useQuery({ queryKey: ['frames'], queryFn: () => api.get<Frame[]>('/api/frames'), refetchInterval: 30_000 });
@@ -10,6 +10,9 @@ export const useFrame = (id: number) =>
     queryFn: () => api.get<Frame>(`/api/frames/${id}`),
     refetchInterval: (q) => (q.state.data?.pendingImageId ? 10_000 : 30_000),
   });
+/** The sources the hub knows, what each can do and whether it is set up (`GET /api/sources`). */
+export const useSources = () => useQuery({ queryKey: ['sources'], queryFn: () => api.get<SourceInfo[]>('/api/sources') });
+
 export const useCollections = () =>
   useQuery({
     queryKey: ['collections'],

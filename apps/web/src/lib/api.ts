@@ -253,8 +253,18 @@ export interface Collection {
   generating?: boolean;
 }
 
+/** A source as `GET /api/sources` describes it. */
+export interface SourceInfo {
+  id: string;
+  capabilities: ('browse' | 'fill')[];
+  collectionTypes: string[];
+  configured: boolean;
+}
+
 export interface ImmichAssetLite {
   id: string;
+  /** Thumbnail path, given by the generic browse API. */
+  thumb?: string;
   name?: string;
   takenAt?: string;
   favorite?: boolean;

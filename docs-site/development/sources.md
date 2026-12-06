@@ -24,7 +24,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | Field | Meaning |
 | --- | --- |
 | `id` | Stable name, used for the scheduler job and in logs. |
-| `browse` | `true` when you can look through the source and pick single pictures for a hand-picked collection (`manual`). Uploads and Immich browse. There is no generic browse endpoint yet: each source brings its own. |
+| `browse` | Present when you can look through the source and pick single pictures for a hand-picked collection (`manual`). Uploads and Immich browse. See below. |
 | `fill` | Present when the source fills automatic collections by itself. See below. |
 | `configured(db)` | Optional. Whether the source is set up and ready to use; shown by `GET /api/sources`. Defaults to always. |
 
@@ -35,6 +35,13 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | Uploads (`lib/sources/uploads.ts`) | yes | no |
 | Immich (`lib/sources/immich.ts`) | yes | yes |
 | AI (`lib/ai/source.ts`) | no | yes |
+
+`browse` is a `BrowseCapability`, two functions:
+
+| Field | Meaning |
+| --- | --- |
+| `items(ctx, query)` | One page of what the source has, as `{ items, nextPage }`. `query` holds `page` (from 1) and whatever else the source understands (Immich: `albumId`, `personIds`, `favorites`, `q`, `all`). Each item has an `id` (the source's own), a `name`, optional `takenAt`, `favorite` and `orientation`, and a `thumb`: the path of its thumbnail on this hub. |
+| `import(ctx, ids)` | Brings the chosen pictures into the hub and returns their image ids, in order. Uploads are already pictures, so it only checks they exist; Immich saves a reference to the photo. |
 
 `fill` is a `FillCapability`:
 
@@ -54,22 +61,26 @@ A Canvas change waits for `isDue` and `refresh` of a source that is not `generat
 
 A collection's settings live in its `config` (JSON). A picture is saved with `saveLocalUpload` and put in the collection with `addItems`, as `lib/ai/generate.ts` does; `prune` drops the old ones.
 
-## Asking what sources there are
+## The API
 
-`GET /api/sources` lists every source: its `id`, its `capabilities` (`browse`, `fill`), the `collectionTypes` it fills and whether it is `configured`.
+- `GET /api/sources` lists every source: its `id`, its `capabilities` (`browse`, `fill`), the `collectionTypes` it fills and whether it is `configured`.
+- `GET /api/sources/:id/items?page=1&...` is `browse.items` of that source (`400` when it cannot browse, `404` when there is no such source).
+- `POST /api/sources/:id/import` with `{ ids, collectionId?, frameId?, fit?, bg? }` is `browse.import`, then adds the pictures to a hand-picked collection when `collectionId` is given and shows the first on a Canvas when `frameId` is given. It answers `{ imageIds, display }`.
+
+Immich keeps `POST /api/immich/search` and `POST /api/immich/import` as aliases of the two generic calls, for clients that already use them.
 
 ## Steps
 
 1. Decide what the source does: `browse`, `fill`, or both. If it fills, choose the type name(s) it owns (`fill.types`). The list of valid types comes from the sources themselves (`collectionTypes()` in `lib/sources/index.ts`) and is stored as free text, so no migration is needed. 
 2. Write the source in its own folder under `apps/server/src/lib/` and export a `Source`. `lib/sources/uploads.ts` is one that only browses, `lib/ai/source.ts` one that only fills, in the background and with a settings check, and `lib/sources/immich.ts` one that does both and follows an outside server.
 3. List it in `sources` in `lib/sources/index.ts`. The routes, the scheduler and the choice of the next picture pick it up from there.
-4. In the web app, add a tab to `sources` in `apps/web/src/pages/Sources.tsx` and the texts of the source and of each of its types (`sources.name.<id>`, `collectionType.<type>`) to every language, and add the type to `CollectionType` in `apps/web/src/lib/api.ts`. A source that fills gets a dialog like `components/AiCollection.tsx`. A source that browses gets a browser with an **add to a collection** action: use `useTarget` and `TargetBanner` (`components/PickTarget.tsx`) so the pictures go straight into the collection you came from, and add its id to `pickSources` in `pages/Library.tsx` so a hand-picked collection offers **Add from a source**.
+4. In the web app, the tabs of **Sources** are what `GET /api/sources` lists, so a source needs no change there to show up: an unknown source gets a generic tab with its collections and, when it can browse, a browser of its pictures with **add to a collection** (`GenericSource` in `apps/web/src/pages/Sources.tsx`). Give it a tab of its own only when it needs dialogs: add it to `known` in that file, with the texts of the source and of each of its types (`sources.name.<id>`, `collectionType.<type>`) in every language, and add the type to `CollectionType` in `apps/web/src/lib/api.ts`. A source that fills gets a dialog like `components/AiCollection.tsx`. To let a hand-picked collection offer **Add from a source**, add the source's id to `pickSources` in `pages/Library.tsx`; `useTarget` and `TargetBanner` (`components/PickTarget.tsx`) send the pictures straight into the collection you came from.
 5. Add tests, with a stubbed `fetch` for anything that calls a service (see `apps/server/test/ai.test.ts`, `sources.test.ts` and `uploads-source.test.ts`).
 6. Document it for users in `docs-site/guide/`.
 
 ## Where pictures go
 
-Pictures from every source are rows of the `images` table. `images.source` is `local` (a file in the data folder: an upload or a picture a source made) or `immich`. The Uploads source lists the `local` pictures that no source made: `GET /api/images?origin=uploads`. Only a hand-picked collection accepts single pictures (`POST /api/collections/:id/items`); an automatic collection is filled by its source alone.
+Pictures from every source are rows of the `images` table. `images.source` is `local` (a file in the data folder: an upload or a picture a source made) or `immich`. The Uploads source lists the `local` pictures that no source made (`uploadsOnly` in `lib/sources/uploads.ts`), also as `GET /api/images?origin=uploads`. Only a hand-picked collection accepts single pictures (`POST /api/collections/:id/items`); an automatic collection is filled by its source alone.
 
 ## Links and menu
 

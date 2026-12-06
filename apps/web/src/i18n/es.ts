@@ -415,6 +415,8 @@ export const es = {
   'sources.subtitle': 'De dónde vienen las fotos. Explora una fuente para elegir fotos sueltas o deja que llene una colección sola.',
   'sources.synced': 'Colecciones automáticas',
   'sources.browse': 'Explorar Immich',
+  'sources.not_configured': 'Esta fuente aún no está configurada.',
+  'sources.generic_fill_hint': 'Sus colecciones se crean fuera de esta página. Aparecen arriba y en cada Canvas.',
   'collections.subtitle': 'Lo que muestran tus Canvas y de dónde vienen las fotos',
   'collections.handpicked': 'A mano',
   'collections.handpicked_hint': 'Fotos sueltas de cualquier fuente: tus subidas, Immich y más.',

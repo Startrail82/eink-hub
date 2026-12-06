@@ -32,6 +32,8 @@ export const fr: Catalogue = {
   render_not_found: 'Rendu introuvable',
   name_missing: 'Le nom est manquant',
   collection_type_invalid: 'Type de collection non valide',
+  source_not_found: 'Source introuvable',
+  source_cannot_browse: 'Cette source n’a pas de photos à parcourir',
   manual_only: 'On ne peut ajouter des photos qu’aux collections manuelles',
   canvas_offline: 'Le Canvas ne répond pas (en veille ?)',
   not_authenticated: 'Non connecté',

@@ -32,6 +32,8 @@ export const gl: Catalogue = {
   render_not_found: 'Render non atopado',
   name_missing: 'Falta o nome',
   collection_type_invalid: 'Tipo de colección non válido',
+  source_not_found: 'Fonte non atopada',
+  source_cannot_browse: 'Esta fonte non ten fotos que explorar',
   manual_only: 'Só se poden engadir fotos a coleccións manuais',
   canvas_offline: 'O Canvas non responde (está durmido?)',
   not_authenticated: 'Sesión non iniciada',

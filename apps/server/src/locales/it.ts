@@ -32,6 +32,8 @@ export const it: Catalogue = {
   render_not_found: 'Render non trovato',
   name_missing: 'Manca il nome',
   collection_type_invalid: 'Tipo di raccolta non valido',
+  source_not_found: 'Fonte non trovata',
+  source_cannot_browse: 'Questa fonte non ha foto da sfogliare',
   manual_only: 'Si possono aggiungere foto solo alle raccolte manuali',
   canvas_offline: 'Il Canvas non risponde (è in stand-by?)',
   not_authenticated: 'Accesso non effettuato',

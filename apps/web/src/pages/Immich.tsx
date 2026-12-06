@@ -14,14 +14,32 @@ import { TargetBanner, useTarget } from '../components/PickTarget';
 type Tab = 'albums' | 'people' | 'favorites' | 'memories' | 'search';
 type SearchBody = { kind: 'smart' | 'metadata'; query?: string; albumId?: string; personIds?: string[]; favorites?: boolean; all?: boolean };
 
-function useAssetSearch(body: SearchBody | null) {
+/** One source's pictures, page after page (`GET /api/sources/:id/items`). */
+export function useSourceItems(source: string, query: Record<string, string> | null) {
   return useInfiniteQuery({
-    queryKey: ['immich', 'search', body],
-    enabled: !!body,
+    queryKey: ['sources', source, 'items', query],
+    enabled: !!query,
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => api.post<{ items: ImmichAssetLite[]; nextPage: number | null }>('/api/immich/search', { ...body, page: pageParam }),
+    queryFn: ({ pageParam }) =>
+      api.get<{ items: ImmichAssetLite[]; nextPage: number | null }>(`/api/sources/${source}/items?${new URLSearchParams({ ...query, page: String(pageParam) })}`),
     getNextPageParam: (last) => last.nextPage ?? undefined,
   });
+}
+
+/** What Immich understands of a search: the generic query of its source. */
+function immichQuery(body: SearchBody | null): Record<string, string> | null {
+  if (!body) return null;
+  return {
+    ...(body.kind === 'smart' ? { q: body.query ?? '' } : { kind: 'metadata' }),
+    ...(body.albumId ? { albumId: body.albumId } : {}),
+    ...(body.personIds?.length ? { personIds: body.personIds.join(',') } : {}),
+    ...(body.favorites ? { favorites: '1' } : {}),
+    ...(body.all ? { all: '1' } : {}),
+  };
+}
+
+function useAssetSearch(body: SearchBody | null) {
+  return useSourceItems('immich', immichQuery(body));
 }
 
 /** Creates a dynamic (auto-synced) collection from an Immich source. */
@@ -38,7 +56,8 @@ function SyncButton({ type, config, defaultName, label }: { type: CollectionType
   );
 }
 
-function AssetBrowser({ assets, loadMore, hasMore, loading, header }: { assets: ImmichAssetLite[]; loadMore?: () => void; hasMore?: boolean; loading?: boolean; header?: ReactNode }) {
+/** Pictures of a source, to look at, send to a Canvas or add to a hand-picked collection. */
+export function AssetBrowser({ source = 'immich', assets, loadMore, hasMore, loading, header }: { source?: string; assets: ImmichAssetLite[]; loadMore?: () => void; hasMore?: boolean; loading?: boolean; header?: ReactNode }) {
   const { t, tn } = useI18n();
   const collections = useCollections();
   const target = useTarget();
@@ -46,7 +65,7 @@ function AssetBrowser({ assets, loadMore, hasMore, loading, header }: { assets: 
   const [selected, setSelected] = useState(new Set<string>());
   const [sendImageId, setSendImageId] = useState<number | null>(null);
   const [addOpen, setAddOpen] = useState(false);
-  const importAssets = useAction((b: { assetIds: string[]; collectionId?: number }) => api.post<{ imageIds: number[] }>('/api/immich/import', b), {
+  const importAssets = useAction((b: { assetIds: string[]; collectionId?: number }) => api.post<{ imageIds: number[] }>(`/api/sources/${source}/import`, { ids: b.assetIds, collectionId: b.collectionId }), {
     invalidate: [['collections'], ['images']],
   });
 
@@ -108,7 +127,7 @@ function AssetBrowser({ assets, loadMore, hasMore, loading, header }: { assets: 
       {loading ? (
         <Spinner />
       ) : assets.length ? (
-        <PhotoGrid items={assets.map((a) => ({ key: a.id, src: immichThumb(a.id), label: a.name }))} selected={selected} onToggle={toggle} onOpen={open} />
+        <PhotoGrid items={assets.map((a) => ({ key: a.id, src: a.thumb ?? immichThumb(a.id), label: a.name }))} selected={selected} onToggle={toggle} onOpen={open} />
       ) : (
         <Empty icon={<Images className="size-6" />} title={t('immich.no_photos')} />
       )}

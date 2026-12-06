@@ -416,6 +416,8 @@ export const ko: Catalogue = {
   'sources.subtitle': '사진의 출처입니다. 소스를 둘러보며 개별 사진을 고르거나, 컬렉션을 자동으로 채우게 하세요.',
   'sources.synced': '자동 컬렉션',
   'sources.browse': 'Immich 둘러보기',
+  'sources.not_configured': '이 소스는 아직 설정되지 않았습니다.',
+  'sources.generic_fill_hint': '이 소스의 컬렉션은 이 페이지 밖에서 만들어집니다. 위쪽과 모든 Canvas에 표시됩니다.',
   'collections.subtitle': 'Canvas에 표시되는 것과 사진의 출처',
   'collections.handpicked': '직접 고름',
   'collections.handpicked_hint': '어떤 소스든 개별 사진: 업로드, Immich 등.',

@@ -32,6 +32,8 @@ export const cs: Catalogue = {
   render_not_found: 'Render nebyl nalezen',
   name_missing: 'Chybí název',
   collection_type_invalid: 'Neplatný typ kolekce',
+  source_not_found: 'Zdroj nenalezen',
+  source_cannot_browse: 'Tento zdroj nemá fotky k procházení',
   manual_only: 'Fotky lze přidávat jen do ručních kolekcí',
   canvas_offline: 'Canvas neodpovídá (spí?)',
   not_authenticated: 'Nepřihlášen',

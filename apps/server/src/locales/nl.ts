@@ -32,6 +32,8 @@ export const nl: Catalogue = {
   render_not_found: 'Render niet gevonden',
   name_missing: 'De naam ontbreekt',
   collection_type_invalid: 'Ongeldig collectietype',
+  source_not_found: 'Bron niet gevonden',
+  source_cannot_browse: 'Deze bron heeft geen foto’s om door te bladeren',
   manual_only: 'Foto’s kunnen alleen aan handmatige collecties worden toegevoegd',
   canvas_offline: 'Het Canvas reageert niet (slaapt het?)',
   not_authenticated: 'Niet ingelogd',

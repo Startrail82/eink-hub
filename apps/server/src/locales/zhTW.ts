@@ -32,6 +32,8 @@ export const zhTW: Catalogue = {
   render_not_found: '找不到轉譯結果',
   name_missing: '缺少名稱',
   collection_type_invalid: '無效的相簿類型',
+  source_not_found: '找不到來源',
+  source_cannot_browse: '此來源沒有可瀏覽的照片',
   manual_only: '只能將照片加入手動相簿',
   canvas_offline: 'Canvas 沒有回應（是否正在休眠？）',
   not_authenticated: '尚未登入',

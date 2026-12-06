@@ -416,6 +416,8 @@ export const it: Catalogue = {
   'sources.subtitle': 'Da dove arrivano le foto. Sfoglia una fonte per scegliere foto singole, o lascia che riempia da sola una raccolta.',
   'sources.synced': 'Raccolte automatiche',
   'sources.browse': 'Sfoglia Immich',
+  'sources.not_configured': 'Questa fonte non è ancora configurata.',
+  'sources.generic_fill_hint': 'Le sue raccolte si creano fuori da questa pagina. Compaiono sopra e su ogni Canvas.',
   'collections.subtitle': 'Cosa mostrano i tuoi Canvas e da dove arrivano le foto',
   'collections.handpicked': 'Scelte a mano',
   'collections.handpicked_hint': 'Foto singole da qualsiasi fonte: i tuoi caricamenti, Immich e altro.',

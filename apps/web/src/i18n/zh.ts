@@ -416,6 +416,8 @@ export const zh: Catalogue = {
   'sources.subtitle': '照片的来源。浏览某个来源挑选单张照片，或让它自动填充图集。',
   'sources.synced': '自动图集',
   'sources.browse': '浏览 Immich',
+  'sources.not_configured': '此来源尚未设置。',
+  'sources.generic_fill_hint': '它的图集在此页面之外创建，会显示在上方和每个 Canvas 上。',
   'collections.subtitle': 'Canvas 显示的内容，以及照片的来源',
   'collections.handpicked': '手选',
   'collections.handpicked_hint': '来自任何来源的单张照片：你的上传、Immich 等。',

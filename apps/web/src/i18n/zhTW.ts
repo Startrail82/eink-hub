@@ -416,6 +416,8 @@ export const zhTW: Catalogue = {
   'sources.subtitle': '照片的來源。瀏覽某個來源挑選單張照片，或讓它自動填入相簿。',
   'sources.synced': '自動相簿',
   'sources.browse': '瀏覽 Immich',
+  'sources.not_configured': '此來源尚未設定。',
+  'sources.generic_fill_hint': '它的相簿在此頁面之外建立，會顯示在上方和每個 Canvas 上。',
   'collections.subtitle': 'Canvas 顯示的內容，以及照片的來源',
   'collections.handpicked': '手選',
   'collections.handpicked_hint': '來自任何來源的單張照片：你的上傳、Immich 等。',

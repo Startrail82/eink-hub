@@ -430,6 +430,8 @@ export const pl: Catalogue = {
   'sources.subtitle': 'Skąd pochodzą zdjęcia. Przeglądaj źródło, by wybrać pojedyncze zdjęcia, albo pozwól mu samemu wypełnić kolekcję.',
   'sources.synced': 'Kolekcje automatyczne',
   'sources.browse': 'Przeglądaj Immich',
+  'sources.not_configured': 'To źródło nie jest jeszcze skonfigurowane.',
+  'sources.generic_fill_hint': 'Jego kolekcje powstają poza tą stroną. Widać je powyżej i na każdym Canvasie.',
   'collections.subtitle': 'Co pokazują Twoje Canvasy i skąd pochodzą zdjęcia',
   'collections.handpicked': 'Wybierane ręcznie',
   'collections.handpicked_hint': 'Pojedyncze zdjęcia z dowolnego źródła: Twoje przesłane, Immich i inne.',

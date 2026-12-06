@@ -1,13 +1,68 @@
 import { eq } from 'drizzle-orm';
 import { schema } from '../../db/index.js';
 import type { Collection } from '../../db/schema.js';
-import { matchesOrientation, type ImmichAsset, type ImmichClient, type OrientationFilter } from '../../immich/client.js';
+import { assetOrientation, matchesOrientation, type ImmichAsset, type ImmichClient, type OrientationFilter } from '../../immich/client.js';
 import { refreshCount } from '../collections.js';
 import { immichConfig, immichFor, type Ctx } from '../context.js';
 import { storeError } from '../errors.js';
-import { upsertImmichAssets } from '../images.js';
+import { fillImmichSizes, upsertImmichAssets } from '../images.js';
 import { recordServiceError } from '../servicelog.js';
 import type { Source } from './index.js';
+
+/** What Immich shows of a photo in a list. */
+export const slimAsset = (a: ImmichAsset) => ({
+  id: a.id,
+  name: a.originalFileName,
+  takenAt: a.localDateTime ?? a.fileCreatedAt,
+  favorite: a.isFavorite,
+  thumbhash: a.thumbhash,
+  orientation: assetOrientation(a),
+});
+
+export interface ImmichSearch {
+  kind?: 'smart' | 'metadata';
+  query?: string;
+  albumId?: string;
+  personIds?: string[];
+  favorites?: boolean;
+  page?: number;
+  all?: boolean;
+}
+
+/** One page of Immich photos for a smart search, an album, some people or the favourites. */
+export async function searchImmich(ctx: Ctx, b: ImmichSearch) {
+  const c = immichFor(ctx.db);
+  // Whole album in one go so "select all" / orientation counts cover every photo, not just a page.
+  if (b.all && b.kind === 'metadata' && b.albumId) {
+    const items = await c.allMetadata({ albumIds: [b.albumId] });
+    return { items: items.filter((a) => a.type === 'IMAGE').map(slimAsset), nextPage: null };
+  }
+  const page = Math.max(1, b.page ?? 1);
+  const res =
+    b.kind === 'smart'
+      ? await c.searchSmart(b.query ?? '', page, 100)
+      : await c.searchMetadata(
+          {
+            ...(b.albumId ? { albumIds: [b.albumId] } : {}),
+            ...(b.personIds?.length ? { personIds: b.personIds } : {}),
+            ...(b.favorites ? { isFavorite: true } : {}),
+          },
+          page,
+          100,
+        );
+  return { items: res.assets.items.filter((a) => a.type === 'IMAGE').map(slimAsset), nextPage: res.assets.nextPage ? page + 1 : null };
+}
+
+/** Bring Immich photos into the hub as pictures (references to the photo, not copies). */
+export async function importImmich(ctx: Ctx, assetIds: string[]): Promise<number[]> {
+  const ids = upsertImmichAssets(
+    ctx.db,
+    assetIds.map((id) => ({ id, type: 'IMAGE' })),
+  );
+  // Bare ids carry no size: look it up in the background so orientation filters can use it.
+  void fillImmichSizes(ctx, { ids }).catch((err) => ctx.log.debug({ err }, 'filling Immich sizes failed'));
+  return ids;
+}
 
 /** Replace a collection's members with the given images, keeping source order. */
 function replaceItems(ctx: Ctx, collectionId: number, imageIds: number[]) {
@@ -54,7 +109,22 @@ export function memoriesDay(now = new Date()): string {
 /** Immich collections follow the server: albums, people, favourites, a smart search, today's memories. */
 export const immichSource: Source = {
   id: 'immich',
-  browse: true,
+  browse: {
+    async items(ctx, q) {
+      const kind = q.kind === 'smart' || q.q !== undefined ? 'smart' : 'metadata';
+      const res = await searchImmich(ctx, {
+        kind,
+        query: q.q,
+        albumId: q.albumId,
+        personIds: q.personIds ? q.personIds.split(',').filter(Boolean) : undefined,
+        favorites: q.favorites === '1' || q.favorites === 'true',
+        all: q.all === '1' || q.all === 'true',
+        page: Number(q.page) || 1,
+      });
+      return { ...res, items: res.items.map((a) => ({ ...a, thumb: `/api/immich/assets/${a.id}/thumbnail` })) };
+    },
+    import: importImmich,
+  },
   configured: (db) => {
     const { url, apiKey } = immichConfig(db);
     return !!url && !!apiKey;

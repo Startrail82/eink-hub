@@ -32,6 +32,8 @@ export const ca: Catalogue = {
   render_not_found: 'No s’ha trobat el render',
   name_missing: 'Falta el nom',
   collection_type_invalid: 'Tipus de col·lecció no vàlid',
+  source_not_found: 'Font no trobada',
+  source_cannot_browse: 'Aquesta font no té fotos per explorar',
   manual_only: 'Només es poden afegir fotos a col·leccions manuals',
   canvas_offline: 'El Canvas no respon (està adormit?)',
   not_authenticated: 'Sessió no iniciada',

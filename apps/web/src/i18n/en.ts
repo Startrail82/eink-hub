@@ -416,6 +416,8 @@ export const en: Messages = {
   'sources.subtitle': 'Where pictures come from. Browse a source to pick single pictures, or let it fill a collection by itself.',
   'sources.synced': 'Automatic collections',
   'sources.browse': 'Browse Immich',
+  'sources.not_configured': 'This source is not set up yet.',
+  'sources.generic_fill_hint': 'Its collections are made outside this page. They show above and on every Canvas.',
   'collections.subtitle': 'What your Canvases show, and where the pictures come from',
   'collections.handpicked': 'Hand-picked',
   'collections.handpicked_hint': 'Single pictures from any source: your uploads, Immich and more.',

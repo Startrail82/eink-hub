@@ -416,6 +416,8 @@ export const ja: Catalogue = {
   'sources.subtitle': '写真の出どころです。ソースを開いて個別の写真を選ぶか、コレクションを自動で埋めさせます。',
   'sources.synced': '自動コレクション',
   'sources.browse': 'Immichを見る',
+  'sources.not_configured': 'このソースはまだ設定されていません。',
+  'sources.generic_fill_hint': 'このソースのコレクションはこのページの外で作られます。上と、すべての Canvas に表示されます。',
   'collections.subtitle': 'Canvas に表示されるものと、写真の出どころ',
   'collections.handpicked': '手動選択',
   'collections.handpicked_hint': 'あらゆるソースから選んだ個別の写真：アップロード、Immich など。',

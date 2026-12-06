@@ -32,6 +32,8 @@ export const ja: Catalogue = {
   render_not_found: 'レンダリング結果が見つかりません',
   name_missing: '名前がありません',
   collection_type_invalid: '無効なコレクションの種類です',
+  source_not_found: 'ソースが見つかりません',
+  source_cannot_browse: 'このソースには参照できる写真がありません',
   manual_only: '写真を追加できるのは手動コレクションのみです',
   canvas_offline: 'Canvasが応答しません（スリープ中ですか？）',
   not_authenticated: 'ログインしていません',

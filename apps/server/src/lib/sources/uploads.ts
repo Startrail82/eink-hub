@@ -1,4 +1,22 @@
-import type { Source } from './index.js';
+import { and, desc, eq, inArray, notInArray } from 'drizzle-orm';
+import { schema, type DB } from '../../db/index.js';
+import { HttpError } from '../context.js';
+import { sources, type BrowseItem, type Source } from './index.js';
+
+const PAGE = 120;
+
+/** The pictures of the Uploads source: local files that no source made (AI, weather). */
+export function uploadsOnly(db: DB) {
+  const madeTypes = sources().flatMap((s) => (s.fill?.generated ? s.fill.types : []));
+  const made = db
+    .select({ id: schema.collectionItems.imageId })
+    .from(schema.collectionItems)
+    .innerJoin(schema.collections, eq(schema.collections.id, schema.collectionItems.collectionId))
+    .where(inArray(schema.collections.type, madeTypes));
+  return and(eq(schema.images.source, 'local'), notInArray(schema.images.id, made))!;
+}
+
+const orientationOf = (w: number | null, h: number | null): BrowseItem['orientation'] => (!w || !h ? null : w === h ? 'square' : w > h ? 'landscape' : 'portrait');
 
 /**
  * Your own uploads: pictures you put on the hub yourself. It only browses: it fills no automatic
@@ -6,5 +24,34 @@ import type { Source } from './index.js';
  */
 export const uploadsSource: Source = {
   id: 'uploads',
-  browse: true,
+  browse: {
+    async items(ctx, query) {
+      const page = Math.max(1, Number(query.page) || 1);
+      const rows = ctx.db
+        .select()
+        .from(schema.images)
+        .where(uploadsOnly(ctx.db))
+        .orderBy(desc(schema.images.createdAt), desc(schema.images.id))
+        .limit(PAGE + 1)
+        .offset((page - 1) * PAGE)
+        .all();
+      return {
+        items: rows.slice(0, PAGE).map((i) => ({
+          id: String(i.id),
+          name: i.originalName ?? undefined,
+          takenAt: i.takenAt ?? i.createdAt,
+          orientation: orientationOf(i.width, i.height),
+          thumb: `/api/images/${i.id}/thumb`,
+        })),
+        nextPage: rows.length > PAGE ? page + 1 : null,
+      };
+    },
+    // Uploads are already pictures of the hub: only check that they are still there.
+    async import(ctx, ids) {
+      const wanted = ids.map(Number).filter((n) => Number.isInteger(n));
+      const found = new Set(ctx.db.select({ id: schema.images.id }).from(schema.images).where(inArray(schema.images.id, wanted)).all().map((r) => r.id));
+      if (wanted.length !== ids.length || wanted.some((n) => !found.has(n))) throw new HttpError(404, 'image_not_found');
+      return wanted;
+    },
+  },
 };

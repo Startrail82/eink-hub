@@ -32,6 +32,8 @@ export const ru: Catalogue = {
   render_not_found: 'Рендер не найден',
   name_missing: 'Не указано название',
   collection_type_invalid: 'Недопустимый тип коллекции',
+  source_not_found: 'Источник не найден',
+  source_cannot_browse: 'В этом источнике нет фото для просмотра',
   manual_only: 'Фото можно добавлять только в ручные коллекции',
   canvas_offline: 'Canvas не отвечает (спит?)',
   not_authenticated: 'Вход не выполнен',

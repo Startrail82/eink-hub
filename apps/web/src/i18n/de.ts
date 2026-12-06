@@ -416,6 +416,8 @@ export const de: Catalogue = {
   'sources.subtitle': 'Woher die Bilder kommen. Durchsuche eine Quelle, um einzelne Bilder zu wählen, oder lass sie eine Sammlung selbst füllen.',
   'sources.synced': 'Automatische Sammlungen',
   'sources.browse': 'Immich durchsuchen',
+  'sources.not_configured': 'Diese Quelle ist noch nicht eingerichtet.',
+  'sources.generic_fill_hint': 'Ihre Sammlungen werden außerhalb dieser Seite angelegt. Sie erscheinen oben und auf jedem Canvas.',
   'collections.subtitle': 'Was deine Canvas zeigen und woher die Bilder kommen',
   'collections.handpicked': 'Von Hand',
   'collections.handpicked_hint': 'Einzelne Bilder aus jeder Quelle: deine Uploads, Immich und mehr.',
