@@ -8,7 +8,7 @@ import { useIsAdmin } from '../lib/me';
 import { useI18n } from '../i18n';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
-import { Button, Empty, Segmented, Spinner, cx, inputClass } from '../components/ui';
+import { Button, Empty, Segmented, Spinner, cx, inputClass, useStayInStep } from '../components/ui';
 import { ErrorDetail } from '../components/ErrorDetail';
 
 type Tab = 'albums' | 'people' | 'favorites' | 'memories' | 'search';
@@ -223,10 +223,17 @@ function Albums() {
   const { t, tn } = useI18n();
   const albums = useQuery({ queryKey: ['immich', 'albums'], queryFn: () => api.get<{ id: string; name: string; count: number; thumbAssetId: string | null }[]>('/api/immich/albums') });
   const [open, setOpen] = useState<{ id: string; name: string } | null>(null);
-  if (open) return <AlbumView album={open} onBack={() => setOpen(null)} />;
+  const ref = useStayInStep(open?.id);
+  // Keeps its height while the album loads, so the dialog does not jump to the top.
+  if (open)
+    return (
+      <div ref={ref} className="min-h-[calc(92dvh-4rem)]">
+        <AlbumView album={open} onBack={() => setOpen(null)} />
+      </div>
+    );
   if (albums.isLoading) return <Spinner />;
   return (
-    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+    <div ref={ref} className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
       {albums.data?.map((a) => (
         <button key={a.id} className="group text-left" onClick={() => setOpen(a)}>
           <div className="aspect-square overflow-hidden rounded-3xl bg-surface-2">
