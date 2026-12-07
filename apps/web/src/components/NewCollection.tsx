@@ -8,7 +8,7 @@ import { useIsAdmin } from '../lib/me';
 import { AiCollectionForm } from './AiCollection';
 import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
-import { Button, Empty, Field, Modal, OptionCard, Spinner, cx, inputClass, useToast } from './ui';
+import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, useToast } from './ui';
 
 /**
  * The sources this web app has a form for, in the order they are offered. A source the server adds
@@ -50,7 +50,7 @@ function NotConfigured({ name }: { name: string }) {
 
 /**
  * The name of a new hand-picked collection, typed right where you are (not in a dialog on top):
- * a field and a button on one line, with what the collection will hold below.
+ * the same field as the other collection forms, what it will hold, and the button below.
  */
 function NameForm({ suggested, count, busy, onSubmit, onCancel, autoFocus = true }: { suggested: string; count: number; busy: boolean; onSubmit: (name: string) => void; onCancel?: () => void; autoFocus?: boolean }) {
   const { t, tn } = useI18n();
@@ -64,21 +64,20 @@ function NameForm({ suggested, count, busy, onSubmit, onCancel, autoFocus = true
       }}
       className="space-y-2"
     >
-      <Field label={t('common.name')} hint={count ? tn('sources.will_contain', count) : t('sources.empty_collection_hint')}>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input className={cx(inputClass, 'min-w-0 flex-1')} autoFocus={autoFocus} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
-          <div className="flex gap-2">
-            <Button type="submit" variant="primary" className="flex-1 sm:flex-none" disabled={!name.trim()} loading={busy}>
-              {t('common.create')}
-            </Button>
-            {onCancel && (
-              <Button type="button" variant="ghost" onClick={onCancel}>
-                {t('common.cancel')}
-              </Button>
-            )}
-          </div>
-        </div>
+      <Field label={t('common.name')}>
+        <input className={inputClass} autoFocus={autoFocus} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
       </Field>
+      <p className="text-xs text-muted">{count ? tn('sources.will_contain', count) : t('sources.empty_collection_hint')}</p>
+      <div className="flex gap-2 pt-1">
+        <Button type="submit" variant="primary" className="flex-1" disabled={!name.trim()} loading={busy}>
+          {t('common.create')}
+        </Button>
+        {onCancel && (
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
