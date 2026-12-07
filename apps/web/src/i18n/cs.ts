@@ -441,6 +441,8 @@ export const cs: Catalogue = {
   'sources.card_immich': "Alba, lidé a hledání z tvého serveru",
   'sources.card_ai': "Obrázky vytvořené podle popisu",
   'sources.card_disabled': "Vypnuto",
+  'sources.card_collections': "Fotky z ostatních kolekcí, i z AI",
+  'sources.no_other_collections': "Žádné další kolekce",
   'sources.card_not_configured': "Nenastaveno",
   'sources.card_empty': "Prázdná",
   'sources.card_empty_hint': "Pojmenuj ji a fotky přidej později",

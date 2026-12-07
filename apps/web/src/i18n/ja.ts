@@ -427,6 +427,8 @@ export const ja: Catalogue = {
   'sources.card_immich': "サーバーのアルバム・人物・検索",
   'sources.card_ai': "説明文から生成される画像",
   'sources.card_disabled': "無効",
+  'sources.card_collections': "ほかのコレクションの写真（AIも含む）",
+  'sources.no_other_collections': "ほかのコレクションはありません",
   'sources.card_not_configured': "未設定",
   'sources.card_empty': "空",
   'sources.card_empty_hint': "名前を付けて、写真はあとで追加",

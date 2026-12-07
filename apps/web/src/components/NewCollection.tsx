@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderPlus, Flower, ImagePlus, Plug, Sparkles } from 'lucide-react';
-import { api, type Collection, type SourceInfo } from '../lib/api';
+import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Plug, Sparkles } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { api, thumbUrl, type Collection, type Image, type SourceInfo } from '../lib/api';
 import { useI18n, type MsgKey } from '../i18n';
 import { useAction, useCollections, useSources } from '../lib/hooks';
 import { useIsAdmin } from '../lib/me';
 import { AiCollectionForm } from './AiCollection';
 import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
+import { CollectionGrid } from '../pages/Library';
+import { PhotoGrid } from './PhotoGrid';
 import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, useToast } from './ui';
 
 /**
@@ -195,6 +198,78 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
   );
 }
 
+/**
+ * Your other collections as a place to pick pictures from, any kind (AI, synced, hand-picked): open
+ * one, select pictures, add them. The way back of "Add to collection…" in a collection.
+ */
+function CollectionsSource({ exclude, picking }: { exclude: number; picking: Picking }) {
+  const { t, tn } = useI18n();
+  const collections = useCollections();
+  const [open, setOpen] = useState<Collection | null>(null);
+  const [selected, setSelected] = useState(new Set<number>());
+  const images = useQuery({
+    queryKey: ['images', open?.id],
+    enabled: !!open,
+    queryFn: () => api.get<{ items: Image[] }>(`/api/images?collectionId=${open!.id}&limit=500`),
+  });
+  const others = collections.data?.filter((c) => c.id !== exclude) ?? [];
+  if (collections.isLoading) return <Spinner />;
+  if (!open)
+    return others.length ? (
+      <CollectionGrid
+        items={others}
+        onOpen={(id) => {
+          setSelected(new Set());
+          setOpen(others.find((c) => c.id === id) ?? null);
+        }}
+      />
+    ) : (
+      <Empty icon={<Images className="size-6" />} title={t('sources.no_other_collections')} />
+    );
+  const items = images.data?.items ?? [];
+  const toggle = (id: number) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <button onClick={() => setOpen(null)} className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+          <ArrowLeft className="size-4 shrink-0" /> <span className="truncate">{open.name}</span>
+        </button>
+        {selected.size === 0 && items.length > 1 && (
+          <Button size="sm" variant="ghost" icon={<CheckCheck className="size-4" />} onClick={() => setSelected(new Set(items.map((i) => i.id)))}>
+            {t('immich.select_all', { n: items.length })}
+          </Button>
+        )}
+      </div>
+      {selected.size > 0 && (
+        <div className="sticky top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-3xl bg-ink px-5 py-2.5 text-paper shadow-lift sm:rounded-full">
+          <span className="text-sm font-semibold">{tn('common.selected', selected.size)}</span>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" icon={<FolderPlus className="size-3.5" />} loading={picking.busy} onClick={() => picking.onPick([...selected].map(String), open.name)}>
+              {picking.pickLabel(selected.size)}
+            </Button>
+            <Button size="sm" variant="ghost" className="text-paper" onClick={() => setSelected(new Set())}>
+              {t('common.cancel')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {images.isLoading ? (
+        <Spinner />
+      ) : items.length ? (
+        <PhotoGrid items={items.map((i) => ({ key: i.id, src: thumbUrl(i.id), label: i.originalName ?? '' }))} selected={selected} onToggle={toggle} onOpen={toggle} />
+      ) : (
+        <Empty icon={<Images className="size-6" />} title={t('library.empty_collection')} />
+      )}
+    </div>
+  );
+}
+
 /** Add pictures from a source to a hand-picked collection, right where you are. */
 export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; onClose: () => void; collection: Collection }) {
   const { t, tn } = useI18n();
@@ -204,9 +279,16 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
   useEffect(() => {
     if (open) setSource(null);
   }, [open]);
-  const add = useAction(({ ids, from }: { ids: string[]; from: string }) => api.post(`/api/sources/${from}/import`, { ids, collectionId: collection.id }), {
+  // Pictures of another collection are already on the hub: they are only added. A source imports them first.
+  const add = useAction(
+    ({ ids, from }: { ids: string[]; from: string }) =>
+      from === 'collections'
+        ? api.post(`/api/collections/${collection.id}/items`, { imageIds: ids.map(Number) })
+        : api.post(`/api/sources/${from}/import`, { ids, collectionId: collection.id }),
+    {
     invalidate: [['collections'], ['images']],
-  });
+    },
+  );
   const picking: Picking = {
     onPick: (ids) =>
       add.mutate(
@@ -239,12 +321,20 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
                 disabled={isOff(s)}
               />
             ))}
+            <OptionCard
+              selected={source === 'collections'}
+              onSelect={() => setSource('collections')}
+              icon={<Images className="size-6" />}
+              title={t('nav.collections')}
+              hint={t('sources.card_collections')}
+            />
           </div>
         </div>
         {source && (
           <div className="border-t border-line pt-6">
             {source === 'uploads' && <UploadsSource picking={picking} />}
             {source === 'immich' && <ImmichSource picking={picking} />}
+            {source === 'collections' && <CollectionsSource exclude={collection.id} picking={picking} />}
           </div>
         )}
       </div>

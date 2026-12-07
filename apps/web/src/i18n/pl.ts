@@ -441,6 +441,8 @@ export const pl: Catalogue = {
   'sources.card_immich': "Albumy, osoby i wyszukiwania z twojego serwera",
   'sources.card_ai': "Obrazy generowane z opisu",
   'sources.card_disabled': "Wyłączone",
+  'sources.card_collections': "Zdjęcia z innych kolekcji, także AI",
+  'sources.no_other_collections': "Brak innych kolekcji",
   'sources.card_not_configured': "Nieskonfigurowane",
   'sources.card_empty': "Pusta",
   'sources.card_empty_hint': "Nadaj nazwę i dodaj zdjęcia później",

@@ -427,6 +427,8 @@ export const zh: Catalogue = {
   'sources.card_immich': "服务器中的相册、人物和搜索",
   'sources.card_ai': "根据描述生成的图像",
   'sources.card_disabled': "已关闭",
+  'sources.card_collections': "其他图集中的照片，包括 AI 图集",
+  'sources.no_other_collections': "没有其他图集",
   'sources.card_not_configured': "未设置",
   'sources.card_empty': "空",
   'sources.card_empty_hint': "先命名，稍后添加照片",

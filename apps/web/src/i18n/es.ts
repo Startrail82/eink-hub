@@ -426,6 +426,8 @@ export const es = {
   'sources.card_immich': "Álbumes, personas y búsquedas de tu servidor",
   'sources.card_ai': "Imágenes generadas a partir de una descripción",
   'sources.card_disabled': "Desactivada",
+  'sources.card_collections': "Fotos de tus otras colecciones, también las de IA",
+  'sources.no_other_collections': "No hay otras colecciones",
   'sources.card_not_configured': "Sin configurar",
   'sources.card_empty': "Vacía",
   'sources.card_empty_hint': "Ponle nombre y añade fotos después",

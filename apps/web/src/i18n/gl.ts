@@ -427,6 +427,8 @@ export const gl: Catalogue = {
   'sources.card_immich': "Álbums, persoas e buscas do teu servidor",
   'sources.card_ai': "Imaxes xeradas a partir dunha descrición",
   'sources.card_disabled': "Desactivada",
+  'sources.card_collections': "Fotos das túas outras coleccións, tamén as de IA",
+  'sources.no_other_collections': "Non hai outras coleccións",
   'sources.card_not_configured': "Sen configurar",
   'sources.card_empty': "Baleira",
   'sources.card_empty_hint': "Ponlle nome e engade fotos despois",

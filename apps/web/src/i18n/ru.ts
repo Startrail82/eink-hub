@@ -441,6 +441,8 @@ export const ru: Catalogue = {
   'sources.card_immich': "Альбомы, люди и поиск с вашего сервера",
   'sources.card_ai': "Изображения, созданные по описанию",
   'sources.card_disabled': "Отключено",
+  'sources.card_collections': "Фото из других коллекций, включая ИИ",
+  'sources.no_other_collections': "Других коллекций нет",
   'sources.card_not_configured': "Не настроен",
   'sources.card_empty': "Пустая",
   'sources.card_empty_hint': "Назовите её и добавьте фото позже",
