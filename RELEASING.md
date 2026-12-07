@@ -130,10 +130,13 @@ Pushes to `main` without a tag only run the tests.
 deploys by pulling `:latest` gets deliberately released versions and not
 every merge.
 
-Tags also rebuild the docs website on GitHub Pages (the `pages` job): the latest release at the
-root and older releases under `/vX.Y.Z/`. Docs merged to `main` go live with
-the next release, which can be a docs-only one; pull requests still check
-the docs build (`docs-build`).
+Tags also rebuild the docs website on GitHub Pages (the `pages` job, which runs
+`.github/workflows/pages.yml`): the latest release at the root and older releases
+under `/vX.Y.Z/`. Docs merged to `main` go live with the next release, which can
+be a docs-only one; pull requests still check the docs build (`docs-build`). If a
+deploy fails, run **Actions > Pages > Run workflow** on `main`: it builds the
+site from the release tags again, so it publishes the same docs without a new
+release.
 
 Pull requests run `commit-messages`, `test`, `npm-audit` and `docker-build` (plus `docs-build` when they touch
 the docs or examples); they never publish an image.

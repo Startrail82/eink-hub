@@ -103,43 +103,14 @@ jobs:
           aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 0
           "$GHCR_IMAGE:$GITHUB_REF_NAME"
 
-  # The project website (docs-site/, VitePress) on GitHub Pages. Every deploy
-  # rebuilds the docs of the last 5 releases from their tags (Pages replaces the
-  # whole site), so people on a recent older version can still read theirs:
-  # latest release at the root, older ones under /vX.Y.Z/. Only on tags:
-  # unreleased docs describe what no image ships, so they go live with the next
-  # release. Needs the full history and tags, also for the "last updated" dates.
+  # The project website, rebuilt for every release (see pages.yml).
   pages:
     needs: [check-version, test]
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: docs-site/package-lock.json
-      - run: npm ci
-        working-directory: docs-site
-      - run: npm run build:all
-        working-directory: docs-site
-        env:
-          # https://yayitazale.github.io/eink-hub/
-          DOCS_ROOT: /eink-hub/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - id: deploy
-        uses: actions/deploy-pages@v4
+    uses: ./.github/workflows/pages.yml
 
   # Records the release in the Releases tab, linking the changelog frozen at
   # that tag. Uploads no assets: what gets published is the image.

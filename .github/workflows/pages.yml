@@ -1,0 +1,63 @@
+name: Pages
+
+# The project website (docs-site/, VitePress) on GitHub Pages. Every deploy
+# rebuilds the docs of the last 5 releases from their tags (Pages replaces the
+# whole site), so people on a recent older version can still read theirs:
+# latest release at the root, older ones under /vX.Y.Z/. What gets built comes
+# from the tags, not from the branch it runs on: unreleased docs describe what
+# no image ships, so they go live with the next release.
+#
+# release.yml calls it for every tag. Run it by hand (Actions > Pages > Run
+# workflow) to publish the site again without a release, for example when a
+# deploy failed.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer one waits instead of cancelling a running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Needs the full history and tags, also for the "last updated" dates.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - run: npm ci
+        working-directory: docs-site
+      - run: npm run build:all
+        working-directory: docs-site
+        env:
+          # https://yayitazale.github.io/eink-hub/
+          DOCS_ROOT: /eink-hub/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  # A job of its own: deploy-pages looks the artifact up through the API, and
+  # right after the upload, in the same job, the API may not list it yet
+  # ("No artifacts named github-pages were found").
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
