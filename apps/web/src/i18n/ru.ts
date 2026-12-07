@@ -480,7 +480,7 @@ export const ru: Catalogue = {
   'sources.added_to': 'Добавлено в «{name}»',
   'sources.confirm_delete': 'Удалить выбранные фото навсегда? Они исчезнут и из всех коллекций, где они есть.',
   'sources.deleted': 'Фото удалены',
-  'library.add_from': 'Добавить из источника',
+  'library.add_from': "Добавить ещё",
   'library.tip': 'Нажмите на любое фото в коллекции, чтобы обрезать его и отправить на Canvas.',
 
   'collectionType.manual': 'Вручную',

@@ -8,7 +8,7 @@ import { useIsAdmin } from '../lib/me';
 import { AiCollectionForm } from './AiCollection';
 import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
-import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, useToast } from './ui';
+import { Button, Empty, Field, Modal, OptionCard, Spinner, cx, inputClass, useToast } from './ui';
 
 /**
  * The sources this web app has a form for, in the order they are offered. A source the server adds
@@ -48,29 +48,38 @@ function NotConfigured({ name }: { name: string }) {
   );
 }
 
-/** Ask for a collection's name, with a suggestion. */
-function NamePrompt({ open, suggested, count, busy, onClose, onSubmit }: { open: boolean; suggested: string; count: number; busy: boolean; onClose: () => void; onSubmit: (name: string) => void }) {
+/**
+ * The name of a new hand-picked collection, typed right where you are (not in a dialog on top):
+ * a field and a button on one line, with what the collection will hold below.
+ */
+function NameForm({ suggested, count, busy, onSubmit, onCancel, autoFocus = true }: { suggested: string; count: number; busy: boolean; onSubmit: (name: string) => void; onCancel?: () => void; autoFocus?: boolean }) {
   const { t, tn } = useI18n();
   const [name, setName] = useState(suggested);
-  useEffect(() => {
-    if (open) setName(suggested);
-  }, [open, suggested]);
+  useEffect(() => setName(suggested), [suggested]);
   return (
-    <Modal open={open} onClose={onClose} title={t('library.new')} wide="sm">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim()) onSubmit(name.trim());
-        }}
-      >
-        <Field label={t('common.name')} hint={count ? tn('sources.will_contain', count) : t('sources.empty_collection_hint')}>
-          <input className={inputClass} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
-        </Field>
-        <Button type="submit" variant="primary" className="mt-4 w-full" disabled={!name.trim()} loading={busy}>
-          {t('common.create')}
-        </Button>
-      </form>
-    </Modal>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) onSubmit(name.trim());
+      }}
+      className="space-y-2"
+    >
+      <Field label={t('common.name')} hint={count ? tn('sources.will_contain', count) : t('sources.empty_collection_hint')}>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input className={cx(inputClass, 'min-w-0 flex-1')} autoFocus={autoFocus} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
+          <div className="flex gap-2">
+            <Button type="submit" variant="primary" className="flex-1 sm:flex-none" disabled={!name.trim()} loading={busy}>
+              {t('common.create')}
+            </Button>
+            {onCancel && (
+              <Button type="button" variant="ghost" onClick={onCancel}>
+                {t('common.cancel')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </Field>
+    </form>
   );
 }
 
@@ -114,6 +123,16 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
     pickLabel: (n) => tn('sources.create_with', n),
     onSynced: done,
   };
+  const make = (name: string, ids: string[]) =>
+    create.mutate(
+      { name, source: info?.id ?? 'uploads', ids },
+      {
+        onSuccess: (c) => {
+          toast(t('library.created'), 'ok');
+          done(c);
+        },
+      },
+    );
   const info = offered.list.find((s) => s.id === source);
   const nameOf = (id: string) => (cards[id].title ? t(cards[id].title!) : cards[id].name!);
 
@@ -130,7 +149,10 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
                 <OptionCard
                   key={s.id}
                   selected={source === s.id}
-                  onSelect={() => setSource(s.id)}
+                  onSelect={() => {
+                    setSource(s.id);
+                    setPending(null);
+                  }}
                   icon={cards[s.id].icon}
                   title={nameOf(s.id)}
                   hint={hintOf(s, t)}
@@ -142,7 +164,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
                 selected={source === 'empty'}
                 onSelect={() => {
                   setSource('empty');
-                  setPending({ ids: [], name: '' });
+                  setPending(null);
                 }}
                 icon={<FolderPlus className="size-6" />}
                 title={t('sources.card_empty')}
@@ -150,6 +172,11 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
               />
             </div>
           </div>
+          {source === 'empty' && (
+            <div className="border-t border-line pt-6">
+              <NameForm suggested="" count={0} busy={create.isPending} onSubmit={(name) => make(name, [])} />
+            </div>
+          )}
           {info && (
             <div className="border-t border-line pt-6">
               {info.id === 'uploads' && <UploadsSource picking={picking} />}
@@ -157,30 +184,14 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
               {info.id === 'ai' && (info.configured ? <AiCollectionForm onSaved={done} /> : <NotConfigured name={nameOf('ai')} />)}
             </div>
           )}
+          {/* The photos are chosen: name the collection at the bottom of this same window. */}
+          {pending && info && (
+            <div className="sticky bottom-0 z-30 -mx-6 -mb-6 border-t border-line bg-surface px-6 pt-4 pb-6 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)]">
+              <NameForm key={pending.ids.join(',')} suggested={pending.name} count={pending.ids.length} busy={create.isPending} onSubmit={(name) => make(name, pending.ids)} onCancel={() => setPending(null)} />
+            </div>
+          )}
         </div>
       )}
-      <NamePrompt
-        open={!!pending}
-        suggested={pending?.name ?? ''}
-        count={pending?.ids.length ?? 0}
-        busy={create.isPending}
-        onClose={() => {
-          setPending(null);
-          if (source === 'empty') setSource(null);
-        }}
-        onSubmit={(name) =>
-          create.mutate(
-            { name, source: source === 'empty' || !source ? 'uploads' : source, ids: pending?.ids ?? [] },
-            {
-              onSuccess: (c) => {
-                toast(t('library.created'), 'ok');
-                setPending(null);
-                done(c);
-              },
-            },
-          )
-        }
-      />
     </Modal>
   );
 }
@@ -248,6 +259,9 @@ export function CopyToCollectionDialog({ open, onClose, from, imageIds, onDone }
   const toast = useToast();
   const collections = useCollections();
   const [naming, setNaming] = useState(false);
+  useEffect(() => {
+    if (open) setNaming(false);
+  }, [open]);
   const targets = collections.data?.filter((c) => c.type === 'manual' && c.id !== from.id) ?? [];
   const finish = (name: string) => {
     toast(t('sources.added_to', { name }), 'ok');
@@ -272,21 +286,19 @@ export function CopyToCollectionDialog({ open, onClose, from, imageIds, onDone }
             <span className="shrink-0 text-sm font-normal text-muted">{tn('common.photos', c.itemCount)}</span>
           </button>
         ))}
-        <button
-          className="flex w-full items-center gap-2 rounded-2xl border-2 border-dashed border-line px-4 py-3 text-left font-semibold hover:bg-surface-2"
-          onClick={() => setNaming(true)}
-        >
-          <FolderPlus className="size-4" /> {t('sources.copy_new')}
-        </button>
+        {naming ? (
+          <div className="rounded-2xl border-2 border-dashed border-line p-4">
+            <NameForm suggested="" count={imageIds.length} busy={createWith.isPending} onSubmit={(name) => createWith.mutate(name, { onSuccess: () => finish(name) })} onCancel={() => setNaming(false)} />
+          </div>
+        ) : (
+          <button
+            className="flex w-full items-center gap-2 rounded-2xl border-2 border-dashed border-line px-4 py-3 text-left font-semibold hover:bg-surface-2"
+            onClick={() => setNaming(true)}
+          >
+            <FolderPlus className="size-4" /> {t('sources.copy_new')}
+          </button>
+        )}
       </div>
-      <NamePrompt
-        open={naming}
-        suggested=""
-        count={imageIds.length}
-        busy={createWith.isPending}
-        onClose={() => setNaming(false)}
-        onSubmit={(name) => createWith.mutate(name, { onSuccess: () => finish(name) })}
-      />
     </Modal>
   );
 }

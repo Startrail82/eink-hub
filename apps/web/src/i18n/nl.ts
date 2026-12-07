@@ -458,7 +458,7 @@ export const nl: Catalogue = {
   'sources.added_to': 'Toegevoegd aan “{name}”',
   'sources.confirm_delete': 'De gekozen foto’s definitief verwijderen? Ze verdwijnen ook uit elke collectie die ze bevat.',
   'sources.deleted': 'Foto’s verwijderd',
-  'library.add_from': 'Toevoegen vanuit een bron',
+  'library.add_from': "Meer toevoegen",
   'library.tip': 'Tik op een foto in een collectie om hem bij te snijden en naar een Canvas te sturen.',
 
   'collectionType.manual': 'Handmatig gekozen',

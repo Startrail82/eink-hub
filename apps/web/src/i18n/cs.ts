@@ -480,7 +480,7 @@ export const cs: Catalogue = {
   'sources.added_to': 'Přidáno do „{name}“',
   'sources.confirm_delete': 'Smazat vybrané fotky navždy? Zmizí i ze všech kolekcí, které je obsahují.',
   'sources.deleted': 'Fotky smazány',
-  'library.add_from': 'Přidat ze zdroje',
+  'library.add_from': "Přidat další",
   'library.tip': 'Klepněte na libovolnou fotku v kolekci, oříznete ji a odešlete do Canvasu.',
 
   'collectionType.manual': 'Vybraná ručně',

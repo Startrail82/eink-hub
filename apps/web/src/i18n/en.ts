@@ -458,7 +458,7 @@ export const en: Messages = {
   'sources.added_to': 'Added to “{name}”',
   'sources.confirm_delete': 'Delete the selected pictures for good? They also leave every collection that holds them.',
   'sources.deleted': 'Pictures deleted',
-  'library.add_from': 'Add from a source',
+  'library.add_from': "Add more",
   'library.tip': 'Tap any photo in a collection to crop it and send it to a Canvas.',
 
   'collectionType.manual': 'Hand-picked',

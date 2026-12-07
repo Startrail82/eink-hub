@@ -457,7 +457,7 @@ export const es = {
   'sources.added_to': 'Añadido a “{name}”',
   'sources.confirm_delete': '¿Borrar las fotos seleccionadas para siempre? También salen de todas las colecciones que las contienen.',
   'sources.deleted': 'Fotos borradas',
-  'library.add_from': 'Añadir desde una fuente',
+  'library.add_from': "Añadir más",
   'library.tip': 'Toca cualquier foto dentro de una colección para recortarla y enviarla a un Canvas.',
 
   'collectionType.manual': 'A mano',

@@ -480,7 +480,7 @@ export const pl: Catalogue = {
   'sources.added_to': 'Dodano do „{name}”',
   'sources.confirm_delete': 'Usunąć zaznaczone zdjęcia na zawsze? Znikną też ze wszystkich kolekcji, które je zawierają.',
   'sources.deleted': 'Zdjęcia usunięte',
-  'library.add_from': 'Dodaj ze źródła',
+  'library.add_from': "Dodaj więcej",
   'library.tip': 'Dotknij dowolnego zdjęcia w kolekcji, aby je przyciąć i wysłać do Canvasa.',
 
   'collectionType.manual': 'Wybierana ręcznie',

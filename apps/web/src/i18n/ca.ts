@@ -458,7 +458,7 @@ export const ca: Catalogue = {
   'sources.added_to': 'Afegit a “{name}”',
   'sources.confirm_delete': 'Vols esborrar les fotos seleccionades per sempre? També surten de totes les col·leccions que les contenen.',
   'sources.deleted': 'Fotos esborrades',
-  'library.add_from': 'Afegeix des d’una font',
+  'library.add_from': "Afegeix-ne més",
   'library.tip': 'Toca qualsevol foto d’una col·lecció per retallar-la i enviar-la a un Canvas.',
 
   'collectionType.manual': 'A mà',

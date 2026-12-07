@@ -458,7 +458,7 @@ export const ko: Catalogue = {
   'sources.added_to': '“{name}”에 추가했습니다',
   'sources.confirm_delete': '선택한 사진을 완전히 삭제할까요? 사진이 들어 있는 모든 컬렉션에서도 사라집니다.',
   'sources.deleted': '사진을 삭제했습니다',
-  'library.add_from': '소스에서 추가',
+  'library.add_from': "더 추가",
   'library.tip': '컬렉션의 사진을 탭하면 자르기를 하고 Canvas로 보낼 수 있습니다.',
 
   'collectionType.manual': '직접 고름',

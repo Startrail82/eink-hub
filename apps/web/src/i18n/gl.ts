@@ -458,7 +458,7 @@ export const gl: Catalogue = {
   'sources.added_to': 'Engadido a “{name}”',
   'sources.confirm_delete': 'Queres borrar as fotos seleccionadas para sempre? Tamén saen de todas as coleccións que as conteñen.',
   'sources.deleted': 'Fotos borradas',
-  'library.add_from': 'Engadir desde unha fonte',
+  'library.add_from': "Engadir máis",
   'library.tip': 'Toca calquera foto dunha colección para recortala e envíala a un Canvas.',
 
   'collectionType.manual': 'A man',

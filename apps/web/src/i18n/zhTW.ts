@@ -458,7 +458,7 @@ export const zhTW: Catalogue = {
   'sources.added_to': '已加入「{name}」',
   'sources.confirm_delete': '永久刪除所選照片？它們也會從包含它們的所有相簿中消失。',
   'sources.deleted': '照片已刪除',
-  'library.add_from': '從來源加入',
+  'library.add_from': "加入更多",
   'library.tip': '點選相簿中的任一張照片即可裁切並傳送到 Canvas。',
 
   'collectionType.manual': '手選',

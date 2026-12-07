@@ -458,7 +458,7 @@ export const zh: Catalogue = {
   'sources.added_to': '已添加到“{name}”',
   'sources.confirm_delete': '永久删除所选照片？它们也会从包含它们的所有图集中消失。',
   'sources.deleted': '照片已删除',
-  'library.add_from': '从来源添加',
+  'library.add_from': "添加更多",
   'library.tip': '点击图集中的任意照片即可裁剪并发送到 Canvas。',
 
   'collectionType.manual': '手选',

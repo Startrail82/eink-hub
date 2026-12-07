@@ -458,7 +458,7 @@ export const ja: Catalogue = {
   'sources.added_to': '「{name}」に追加しました',
   'sources.confirm_delete': '選択した写真を完全に削除しますか？ それを含むすべてのコレクションからも消えます。',
   'sources.deleted': '写真を削除しました',
-  'library.add_from': 'ソースから追加',
+  'library.add_from': "さらに追加",
   'library.tip': 'コレクション内の写真をタップすると、トリミングしてCanvasに送信できます。',
 
   'collectionType.manual': '手動選択',

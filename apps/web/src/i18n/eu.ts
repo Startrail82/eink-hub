@@ -458,7 +458,7 @@ export const eu: Messages = {
   'sources.added_to': '“{name}” bildumara gehituta',
   'sources.confirm_delete': 'Aukeratutako argazkiak betiko ezabatu? Dauzkaten bilduma guztietatik ere desagertuko dira.',
   'sources.deleted': 'Argazkiak ezabatuta',
-  'library.add_from': 'Gehitu iturri batetik',
+  'library.add_from': "Gehitu gehiago",
   'library.tip': 'Sakatu bilduma bateko edozein argazki moztu eta Canvas batera bidaltzeko.',
 
   'collectionType.manual': 'Eskuz aukeratua',

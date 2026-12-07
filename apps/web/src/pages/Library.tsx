@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, FolderPlus, ImagePlus, Plug, Images, Pencil, Plus, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, FolderPlus, ImagePlus, Images, Pencil, Plus, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
 import { api, thumbUrl, type Collection, type Image } from '../lib/api';
 import { relativeTime } from '../lib/format';
 import { useI18n } from '../i18n';
@@ -204,7 +204,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                     </Button>
                   </>
                 )}
-                <Button variant={canUpload ? 'secondary' : 'primary'} icon={<Plug className="size-4" />} onClick={() => setPicking(true)}>
+                <Button variant={canUpload ? 'secondary' : 'primary'} icon={<Plus className="size-4" />} onClick={() => setPicking(true)}>
                   {t('library.add_from')}
                 </Button>
               </>
@@ -218,7 +218,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                 </Button>
               </>
             ) : (
-              <Button icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
+              <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
                 {t('library.sync')}
               </Button>
             )}

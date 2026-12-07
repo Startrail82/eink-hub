@@ -458,7 +458,7 @@ export const fr: Catalogue = {
   'sources.added_to': 'Ajouté à « {name} »',
   'sources.confirm_delete': 'Supprimer définitivement les photos sélectionnées ? Elles quittent aussi toutes les collections qui les contiennent.',
   'sources.deleted': 'Photos supprimées',
-  'library.add_from': 'Ajouter depuis une source',
+  'library.add_from': "Ajouter d’autres",
   'library.tip': 'Touchez une photo d’une collection pour la recadrer et l’envoyer à un Canvas.',
 
   'collectionType.manual': 'Choisie à la main',

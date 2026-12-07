@@ -458,7 +458,7 @@ export const it: Catalogue = {
   'sources.added_to': 'Aggiunto a “{name}”',
   'sources.confirm_delete': 'Eliminare per sempre le foto selezionate? Escono anche da tutte le raccolte che le contengono.',
   'sources.deleted': 'Foto eliminate',
-  'library.add_from': 'Aggiungi da una fonte',
+  'library.add_from': "Aggiungi altre",
   'library.tip': 'Tocca una foto di una raccolta per ritagliarla e inviarla a un Canvas.',
 
   'collectionType.manual': 'Scelta a mano',

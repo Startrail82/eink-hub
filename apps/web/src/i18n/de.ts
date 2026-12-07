@@ -458,7 +458,7 @@ export const de: Catalogue = {
   'sources.added_to': 'Zu „{name}“ hinzugefügt',
   'sources.confirm_delete': 'Die ausgewählten Bilder endgültig löschen? Sie verschwinden auch aus allen Sammlungen, die sie enthalten.',
   'sources.deleted': 'Bilder gelöscht',
-  'library.add_from': 'Aus einer Quelle hinzufügen',
+  'library.add_from': "Weitere hinzufügen",
   'library.tip': 'Tippe auf ein Foto in einer Sammlung, um es zuzuschneiden und an ein Canvas zu senden.',
 
   'collectionType.manual': 'Von Hand',
