@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { CheckCircle2, Flower, Sparkles, ShieldCheck, SlidersHorizontal, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Images, ShieldCheck, SlidersHorizontal, Trash2, Users, XCircle } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Place } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
@@ -16,7 +17,8 @@ import { Button, Card, Field, SectionTitle, Segmented, Spinner, Toggle, cx, fiel
 import { Select } from '../components/Select';
 import { ErrorDetail } from '../components/ErrorDetail';
 
-type Tab = 'general' | 'immich' | 'ai' | 'security' | 'users';
+type Tab = 'general' | 'sources' | 'security' | 'users';
+const tabs: readonly Tab[] = ['general', 'sources', 'security', 'users'];
 
 function LanguageSettings() {
   const { t, lang, setLang } = useI18n();
@@ -196,6 +198,56 @@ function HubSettings() {
   );
 }
 
+const formatBytes = (n: number) => {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024;
+    i++;
+  }
+  return `${n < 10 && i ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
+};
+
+/** Settings → Photo sources → Uploads: allow uploading or not, how much it takes, and delete them all. */
+function UploadsSettings() {
+  const { t } = useI18n();
+  const confirm = useConfirm();
+  const usage = useQuery({ queryKey: ['uploads-usage'], queryFn: () => api.get<{ enabled: boolean; count: number; bytes: number }>('/api/settings/uploads') });
+  const toggle = useAction((on: boolean) => api.put('/api/settings', { uploadsEnabled: on }), { invalidate: [['settings'], ['uploads-usage'], ['sources']] });
+  const wipe = useAction(() => api.del('/api/settings/uploads/items'), {
+    success: t('settings.uploads_deleted'),
+    invalidate: [['uploads-usage'], ['collections'], ['images'], ['sources']],
+  });
+  const count = usage.data?.count ?? 0;
+  return (
+    <Card className="p-6">
+      <h2 className="text-lg font-bold">{t('sources.name.uploads')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('settings.uploads_hint')}</p>
+      <div className="mt-5 space-y-4">
+        <Toggle label={t('settings.uploads_toggle')} checked={usage.data?.enabled ?? true} onChange={(on) => toggle.mutate(on)} />
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+          <span className="font-semibold">{t('settings.uploads_usage')}</span>
+          <span className="text-muted">{usage.data ? t('settings.uploads_usage_value', { count, size: formatBytes(usage.data.bytes) }) : '…'}</span>
+          {count > 0 && (
+            <Button
+              variant="danger"
+              size="sm"
+              className="sm:ml-auto"
+              icon={<Trash2 className="size-4" />}
+              loading={wipe.isPending}
+              onClick={async () =>
+                (await confirm({ title: t('settings.uploads_delete_all'), message: t('settings.uploads_confirm_delete', { count }), danger: true })) && wipe.mutate()
+              }
+            >
+              {t('settings.uploads_delete_all')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function StatsSettings() {
   const { t } = useI18n();
   const settings = useSettings();
@@ -216,7 +268,11 @@ export function SettingsPage() {
   const me = useMe();
   const admin = useIsAdmin();
   const accounts = !me?.authDisabled;
-  const [tab, setTab] = useState<Tab>('general');
+  // The tab is in the URL, so a "set it up in Settings" link can open the right one.
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('tab') as Tab | null;
+  const tab: Tab = asked && tabs.includes(asked) ? asked : 'general';
+  const setTab = (v: Tab) => setParams(v === 'general' ? {} : { tab: v }, { replace: true });
   if (settings.isLoading) return <Spinner />;
   const label = (icon: ReactNode, text: string) => (
     <span className="inline-flex items-center gap-1.5">
@@ -233,8 +289,7 @@ export function SettingsPage() {
         className="mb-6 max-w-full overflow-x-auto scrollbar-none"
         options={[
           { value: 'general' as const, label: label(<SlidersHorizontal className="size-3.5" />, t('settings.tab_general')) },
-          ...(admin ? [{ value: 'immich' as const, label: label(<Flower className="size-3.5" />, 'Immich') }] : []),
-          ...(admin ? [{ value: 'ai' as const, label: label(<Sparkles className="size-3.5" />, t('settings.tab_ai')) }] : []),
+          ...(admin ? [{ value: 'sources' as const, label: label(<Images className="size-3.5" />, t('settings.tab_sources')) }] : []),
           ...(accounts ? [{ value: 'security' as const, label: label(<ShieldCheck className="size-3.5" />, t('settings.tab_security')) }] : []),
           ...(admin && accounts ? [{ value: 'users' as const, label: label(<Users className="size-3.5" />, t('settings.tab_users')) }] : []),
         ]}
@@ -257,13 +312,11 @@ export function SettingsPage() {
           </div>
         </div>
       )}
-      {tab === 'immich' && admin && (
-        <div className="max-w-2xl">
+      {tab === 'sources' && admin && (
+        <div className="grid max-w-2xl gap-6">
+          <p className="text-sm text-muted">{t('settings.sources_hint')}</p>
+          <UploadsSettings />
           <ImmichSettings />
-        </div>
-      )}
-      {tab === 'ai' && admin && (
-        <div className="max-w-2xl">
           <AiSettings />
         </div>
       )}

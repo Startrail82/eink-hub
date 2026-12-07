@@ -5,8 +5,8 @@ import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
 import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
 import { fillOf, isCollectionType } from '../lib/sources/index.js';
-import { uploadsOnly } from '../lib/sources/uploads.js';
-import { addItems, getCollection, refreshCount, syncCollection } from '../lib/collections.js';
+import { uploadsEnabled, uploadsOnly } from '../lib/sources/uploads.js';
+import { addItems, getCollection, manualCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
 import { checkSchedule, overview } from '../lib/plan.js';
@@ -56,11 +56,14 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   );
 
   app.post('/api/images', async (req) => {
+    if (!uploadsEnabled(db)) throw new HttpError(403, 'uploads_disabled');
+    // Check the collection before saving anything.
+    const collectionId = Number((req.query as Record<string, string>).collectionId);
+    if (collectionId) manualCollection(db, collectionId);
     const created = [];
     for await (const part of req.files({ limits: { fileSize: 80 * 1024 * 1024 } })) {
       created.push(await saveLocalUpload(db, await part.toBuffer(), part.filename));
     }
-    const collectionId = Number((req.query as Record<string, string>).collectionId);
     if (collectionId) addItems(db, collectionId, created.map((i) => i.id));
     return created;
   });
@@ -134,6 +137,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       const { name, type, config = {}, imageIds = [] } = req.body ?? ({} as never);
       if (!name?.trim()) throw new HttpError(400, 'name_missing');
       if (!isCollectionType(type)) throw new HttpError(400, 'collection_type_invalid');
+      // Only a hand-picked collection starts with pictures; an automatic one is filled by its source.
+      if (imageIds.length && type !== 'manual') throw new HttpError(400, 'manual_only');
       const lang = requestLang(req, db);
       fillOf(type)?.checkConfig?.(config, lang);
       const col = db.insert(schema.collections).values({ name: name.trim(), type, config, createdAt: Date.now() }).returning().get();
@@ -182,8 +187,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   );
 
   app.post<{ Params: { id: string }; Body: { imageIds: number[] } }>('/api/collections/:id/items', async (req) => {
-    const col = getCollection(db, +req.params.id);
-    if (col.type !== 'manual') throw new HttpError(400, 'manual_only');
+    const col = manualCollection(db, +req.params.id);
     addItems(db, col.id, req.body.imageIds ?? []);
     return presentCollection(getCollection(db, col.id), requestLang(req, db));
   });

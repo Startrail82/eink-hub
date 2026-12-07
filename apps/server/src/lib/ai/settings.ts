@@ -1,7 +1,7 @@
 import { getSetting, setSetting, type DB } from '../../db/index.js';
 import { aiProviderIds, imageProviders, OPENAI_DEFAULT_URL } from './providers.js';
 
-/** The hub-wide connection to the image generator (Settings > AI images). */
+/** The hub-wide connection to the image generator (Settings > Photo sources). */
 export interface AiConfig {
   /** The id of one of the providers in providers.ts, or empty when none is chosen. */
   provider: string;

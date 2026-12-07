@@ -423,3 +423,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export const useToast = () => useContext(ToastCtx);
+
+/** A choice shown as a card, one of a `role="radiogroup"` (the Canvas brand, the source of a collection). */
+export function OptionCard({ selected, onSelect, icon, title, hint, muted }: { selected: boolean; onSelect: () => void; icon: ReactNode; title: string; hint: string; muted?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={cx(
+        'flex min-h-28 flex-col items-center justify-center gap-1.5 rounded-3xl border-2 p-4 text-center transition',
+        selected ? 'border-ink bg-surface-2' : 'border-line hover:border-ink/30 hover:bg-surface-2/60',
+        muted && !selected && 'opacity-60',
+      )}
+    >
+      <span className={selected ? 'text-ink' : 'text-muted'}>{icon}</span>
+      <span className="text-sm font-bold">{title}</span>
+      <span className="text-xs text-muted">{hint}</span>
+    </button>
+  );
+}

@@ -1,15 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CheckCheck, RectangleHorizontal, RectangleVertical, Heart, History, Search, Flower, Users, Images, Plus, Send, FolderPlus } from 'lucide-react';
 import { api, immichThumb, type Collection, type CollectionType, type ImmichAssetLite } from '../lib/api';
-import { useAction, useCollections, useImmichStatus } from '../lib/hooks';
+import { useAction, useImmichStatus } from '../lib/hooks';
+import { useIsAdmin } from '../lib/me';
 import { useI18n } from '../i18n';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
-import { Button, Empty, Modal, Segmented, Spinner, cx, inputClass, useToast } from '../components/ui';
+import { Button, Empty, Segmented, Spinner, cx, inputClass } from '../components/ui';
 import { ErrorDetail } from '../components/ErrorDetail';
-import { TargetBanner, useTarget } from '../components/PickTarget';
 
 type Tab = 'albums' | 'people' | 'favorites' | 'memories' | 'search';
 type SearchBody = { kind: 'smart' | 'metadata'; query?: string; albumId?: string; personIds?: string[]; favorites?: boolean; all?: boolean };
@@ -42,34 +42,63 @@ function useAssetSearch(body: SearchBody | null) {
   return useSourceItems('immich', immichQuery(body));
 }
 
-/** Creates a dynamic (auto-synced) collection from an Immich source. */
+/**
+ * What picking pictures does where a source's browser is shown: make a new collection of them, or
+ * add them to the one being edited. `onSynced` is only there when a synced collection may be made.
+ */
+export interface Picking {
+  /** The chosen pictures (source ids), and a name that fits what was being looked at. */
+  onPick: (ids: string[], suggestedName: string) => void;
+  /** The text of the button, for this many pictures. */
+  pickLabel: (n: number) => string;
+  busy?: boolean;
+  onSynced?: (c: Collection) => void;
+}
+const PickingContext = createContext<Picking | null>(null);
+const usePicking = () => useContext(PickingContext)!;
+
+/** Creates a dynamic (auto-synced) collection from an Immich source; only when making a new collection. */
 function SyncButton({ type, config, defaultName, label }: { type: CollectionType; config: Record<string, unknown>; defaultName: string; label?: string }) {
   const { t, tn } = useI18n();
+  const { onSynced } = usePicking();
   const create = useAction(() => api.post<Collection>('/api/collections', { name: defaultName, type, config }), {
     success: (c) => tn('immich.collection_created', c.itemCount, { name: c.name }),
     invalidate: [['collections']],
   });
+  if (!onSynced) return null;
   return (
-    <Button variant="primary" icon={<Plus className="size-4" />} loading={create.isPending} onClick={() => create.mutate(undefined)}>
+    <Button variant="primary" icon={<Plus className="size-4" />} loading={create.isPending} onClick={() => create.mutate(undefined, { onSuccess: onSynced })}>
       {label ?? t('immich.create_synced')}
     </Button>
   );
 }
 
-/** Pictures of a source, to look at, send to a Canvas or add to a hand-picked collection. */
-export function AssetBrowser({ source = 'immich', assets, loadMore, hasMore, loading, header }: { source?: string; assets: ImmichAssetLite[]; loadMore?: () => void; hasMore?: boolean; loading?: boolean; header?: ReactNode }) {
+/** Pictures of a source, to look at, send to a Canvas, or pick for a hand-picked collection. */
+export function AssetBrowser({
+  source = 'immich',
+  assets,
+  loadMore,
+  hasMore,
+  loading,
+  header,
+  name = '',
+}: {
+  source?: string;
+  assets: ImmichAssetLite[];
+  loadMore?: () => void;
+  hasMore?: boolean;
+  loading?: boolean;
+  header?: ReactNode;
+  /** A name for a collection made of these pictures. */
+  name?: string;
+}) {
   const { t, tn } = useI18n();
-  const collections = useCollections();
-  const target = useTarget();
-  const toast = useToast();
+  const picking = usePicking();
   const [selected, setSelected] = useState(new Set<string>());
   const [sendImageId, setSendImageId] = useState<number | null>(null);
-  const [addOpen, setAddOpen] = useState(false);
-  const importAssets = useAction((b: { assetIds: string[]; collectionId?: number }) => api.post<{ imageIds: number[] }>(`/api/sources/${source}/import`, { ids: b.assetIds, collectionId: b.collectionId }), {
-    invalidate: [['collections'], ['images']],
-  });
+  const importOne = useAction((id: string) => api.post<{ imageIds: number[] }>(`/api/sources/${source}/import`, { ids: [id] }), { invalidate: [['images']] });
 
-  const open = (id: string) => importAssets.mutate({ assetIds: [id] }, { onSuccess: (r) => setSendImageId(r.imageIds[0]) });
+  const open = (id: string) => importOne.mutate(id, { onSuccess: (r) => setSendImageId(r.imageIds[0]) });
   const toggle = (id: string) =>
     setSelected((s) => {
       const n = new Set(s);
@@ -77,23 +106,23 @@ export function AssetBrowser({ source = 'immich', assets, loadMore, hasMore, loa
       else n.add(id);
       return n;
     });
-  const manual = collections.data?.filter((c) => c.type === 'manual') ?? [];
   const selectAll = () => setSelected(new Set(assets.map((a) => a.id)));
 
   return (
     <div>
       {header}
       {selected.size === 0 && assets.length > 1 && (
-        <div className="mb-3 flex justify-end">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-muted">{t('sources.pick_hint')}</p>
           <Button size="sm" variant="ghost" icon={<CheckCheck className="size-4" />} onClick={selectAll}>
             {t('immich.select_all', { n: assets.length })}
           </Button>
         </div>
       )}
       {selected.size > 0 && (
-        <div className="sticky top-16 z-20 mb-4 flex items-center justify-between gap-2 rounded-full bg-ink px-5 py-2.5 text-paper shadow-lift md:top-4">
+        <div className="sticky top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-3xl bg-ink px-5 py-2.5 text-paper shadow-lift sm:rounded-full">
           <span className="text-sm font-semibold">{tn('common.selected', selected.size)}</span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {selected.size < assets.length && (
               <Button size="sm" variant="ghost" className="text-paper" onClick={selectAll}>
                 {t('immich.all')}
@@ -104,19 +133,8 @@ export function AssetBrowser({ source = 'immich', assets, loadMore, hasMore, loa
                 {t('device.show')}
               </Button>
             )}
-            <Button
-              size="sm"
-              icon={<FolderPlus className="size-3.5" />}
-              onClick={() =>
-                target
-                  ? importAssets.mutate(
-                      { assetIds: [...selected], collectionId: target.id },
-                      { onSuccess: () => { toast(t('sources.added_to', { name: target.name }), 'ok'); setSelected(new Set()); } },
-                    )
-                  : setAddOpen(true)
-              }
-            >
-              {target ? t('sources.add_to_named', { name: target.name }) : t('immich.add_to_collection')}
+            <Button size="sm" icon={<FolderPlus className="size-3.5" />} loading={picking.busy} onClick={() => picking.onPick([...selected], name)}>
+              {picking.pickLabel(selected.size)}
             </Button>
             <Button size="sm" variant="ghost" className="text-paper" onClick={() => setSelected(new Set())}>
               {t('common.cancel')}
@@ -136,53 +154,20 @@ export function AssetBrowser({ source = 'immich', assets, loadMore, hasMore, loa
           <Button onClick={loadMore}>{t('immich.load_more')}</Button>
         </div>
       )}
-      {importAssets.isPending && (
+      {importOne.isPending && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/10">
           <Spinner className="size-8" />
         </div>
       )}
       <SendDialog imageId={sendImageId} open={sendImageId !== null} onClose={() => setSendImageId(null)} />
-      <Modal open={addOpen} onClose={() => setAddOpen(false)} title={t('immich.add_to_collection')}>
-        {manual.length === 0 ? (
-          <p className="text-sm text-muted">
-            {t('immich.need_manual')}{' '}
-            <Link to="/collections" className="font-semibold text-accent">
-              {t('immich.go_library')}
-            </Link>
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {manual.map((c) => (
-              <button
-                key={c.id}
-                className="flex w-full items-center justify-between rounded-2xl bg-surface-2 px-4 py-3 text-left font-semibold hover:bg-line/50"
-                onClick={() =>
-                  importAssets.mutate(
-                    { assetIds: [...selected], collectionId: c.id },
-                    {
-                      onSuccess: () => {
-                        setAddOpen(false);
-                        setSelected(new Set());
-                      },
-                    },
-                  )
-                }
-              >
-                {c.name}
-                <span className="text-sm font-normal text-muted">{tn('common.photos', c.itemCount)}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }
 
-function SearchResults({ body, header }: { body: SearchBody; header?: ReactNode }) {
+function SearchResults({ body, header, name }: { body: SearchBody; header?: ReactNode; name: string }) {
   const q = useAssetSearch(body);
   const assets = q.data?.pages.flatMap((p) => p.items) ?? [];
-  return <AssetBrowser assets={assets} loading={q.isLoading} hasMore={q.hasNextPage} loadMore={() => q.fetchNextPage()} header={header} />;
+  return <AssetBrowser assets={assets} loading={q.isLoading} hasMore={q.hasNextPage} loadMore={() => q.fetchNextPage()} header={header} name={name} />;
 }
 
 type OrientationFilter = 'all' | 'landscape' | 'portrait';
@@ -199,6 +184,7 @@ function AlbumView({ album, onBack }: { album: { id: string; name: string }; onB
       key={filter}
       assets={assets}
       loading={q.isLoading}
+      name={album.name}
       header={
         <div className="mb-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -282,6 +268,7 @@ function People() {
       {ids.length > 0 ? (
         <SearchResults
           body={{ kind: 'metadata', personIds: ids }}
+          name={names.join(t('immich.and'))}
           header={
             <div className="mb-5 flex justify-end">
               <SyncButton type="immich_person" config={{ personIds: ids }} defaultName={names.join(t('immich.and'))} />
@@ -306,6 +293,7 @@ function Memories() {
     <AssetBrowser
       assets={assets}
       loading={memories.isLoading}
+      name={t('collectionType.immich_memories')}
       header={
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted">
@@ -339,6 +327,7 @@ function SmartSearch() {
       {query ? (
         <SearchResults
           body={{ kind: 'smart', query }}
+          name={query}
           header={
             <div className="mb-5 flex justify-end">
               <SyncButton type="immich_smart" config={{ query, limit: 150 }} defaultName={query} />
@@ -352,10 +341,14 @@ function SmartSearch() {
   );
 }
 
-/** The Immich source: browse the server and create synced collections from what you find. */
-export function ImmichSource() {
+/**
+ * The Immich source: look through the server, then make a synced collection of what you find or
+ * pick single photos (`picking` says what picking does).
+ */
+export function ImmichSource({ picking }: { picking: Picking }) {
   const { t } = useI18n();
   const status = useImmichStatus();
+  const admin = useIsAdmin();
   const [tab, setTab] = useState<Tab>('albums');
 
   if (status.isLoading) return <Spinner />;
@@ -364,16 +357,18 @@ export function ImmichSource() {
       <Empty icon={<Flower className="size-6" />} title={t(status.data?.configured ? 'immich.cannot_connect' : 'immich.connect')}>
         <p>{status.data?.error ?? t('immich.connect_hint')}</p>
         <ErrorDetail detail={status.data?.detail} className="mt-2" />
-        <Link to="/settings" className="mt-4 inline-block font-semibold text-accent">
-          {t('immich.go_settings')} →
-        </Link>
+        {admin ? (
+          <Link to="/settings?tab=sources" className="mt-4 inline-block font-semibold text-accent">
+            {t('immich.go_settings')} →
+          </Link>
+        ) : (
+          <p className="mt-4 text-sm">{t('sources.ask_admin')}</p>
+        )}
       </Empty>
     );
 
   return (
-    <>
-      <TargetBanner />
-      <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('sources.browse')}</h2>
+    <PickingContext.Provider value={picking}>
       <p className="mb-4 text-[13px] text-muted">{t('immich.connected_as', { user: status.data.user?.name || status.data.user?.email || '' })}</p>
       <Segmented
         value={tab}
@@ -392,6 +387,7 @@ export function ImmichSource() {
       {tab === 'favorites' && (
         <SearchResults
           body={{ kind: 'metadata', favorites: true }}
+          name={t('immich.favorites')}
           header={
             <div className="mb-5 flex justify-end">
               <SyncButton type="immich_favorites" config={{}} defaultName={t('immich.favorites')} />
@@ -401,7 +397,7 @@ export function ImmichSource() {
       )}
       {tab === 'memories' && <Memories />}
       {tab === 'search' && <SmartSearch />}
-    </>
+    </PickingContext.Provider>
   );
 }
 

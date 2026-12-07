@@ -94,3 +94,77 @@ describe('the generic browse API', () => {
     expect([generic.statusCode, old.statusCode]).toEqual([412, 412]);
   });
 });
+
+describe('only a hand-picked collection takes pictures by hand', () => {
+  const pic = image('loose.jpg');
+  const auto = collection('Made', 'ai');
+  const hand = collection('Mine', 'manual');
+
+  it('refuses an import into an automatic collection, before importing anything', async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/sources/uploads/import', payload: { ids: [String(pic.id)], collectionId: auto.id } });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code ?? res.json().error).toBeTruthy();
+    expect((await app.inject({ url: `/api/images?collectionId=${auto.id}` })).json().total).toBe(0);
+  });
+
+  it('refuses an import into a collection that does not exist', async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/sources/uploads/import', payload: { ids: [String(pic.id)], collectionId: 999999 } });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('refuses the old Immich import into an automatic collection before asking Immich', async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/immich/import', payload: { assetIds: ['a'], collectionId: auto.id } });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('refuses an upload into an automatic collection', async () => {
+    const res = await app.inject({ method: 'POST', url: `/api/images?collectionId=${auto.id}` });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('refuses to create an automatic collection with pictures in it', async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'x', type: 'ai', config: {}, imageIds: [pic.id] } });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('copies a picture of an automatic collection into a hand-picked one', async () => {
+    const made = image('drawn-2.png');
+    db.insert(schema.collectionItems).values({ collectionId: auto.id, imageId: made.id, position: 0 }).run();
+    const res = await app.inject({ method: 'POST', url: `/api/collections/${hand.id}/items`, payload: { imageIds: [made.id] } });
+    expect(res.statusCode).toBe(200);
+    expect((await app.inject({ url: `/api/images?collectionId=${auto.id}` })).json().total).toBe(1);
+  });
+});
+
+describe('Settings → Uploads', () => {
+  it('turns uploading off and on', async () => {
+    await app.inject({ method: 'PUT', url: '/api/settings', payload: { uploadsEnabled: false } });
+    expect((await app.inject({ url: '/api/settings' })).json().uploadsEnabled).toBe(false);
+    expect((await app.inject({ method: 'POST', url: '/api/images' })).statusCode).toBe(403);
+    const uploads = ((await app.inject({ url: '/api/sources' })).json() as { id: string; configured: boolean }[]).find((s) => s.id === 'uploads');
+    expect(uploads?.configured).toBe(false);
+    await app.inject({ method: 'PUT', url: '/api/settings', payload: { uploadsEnabled: true } });
+    expect((await app.inject({ url: '/api/settings' })).json().uploadsEnabled).toBe(true);
+  });
+
+  it('sums up and deletes every upload, leaving made pictures alone', async () => {
+    const file = 'usage-test.jpg';
+    fs.writeFileSync(path.join(config.originalsDir, file), Buffer.alloc(1234));
+    const up = db.insert(schema.images).values({ source: 'local', originalName: 'sized.jpg', filePath: file, createdAt: now }).returning().get();
+    const hand = collection('With upload', 'manual');
+    db.insert(schema.collectionItems).values({ collectionId: hand.id, imageId: up.id, position: 0 }).run();
+    const usage = (await app.inject({ url: '/api/settings/uploads' })).json();
+    expect(usage.enabled).toBe(true);
+    expect(usage.count).toBeGreaterThan(0);
+    expect(usage.bytes).toBeGreaterThanOrEqual(1234);
+
+    const madeBefore = (await names('/api/images')).filter((n) => n.startsWith('drawn') || n === 'made.png');
+    const res = await app.inject({ method: 'DELETE', url: '/api/settings/uploads/items' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().deleted).toBe(usage.count);
+    expect(await names('/api/images?origin=uploads')).toEqual([]);
+    expect(fs.existsSync(path.join(config.originalsDir, file))).toBe(false);
+    expect((await app.inject({ url: '/api/collections' })).json().find((c: { id: number }) => c.id === hand.id).itemCount).toBe(0);
+    expect((await names('/api/images')).filter((n) => n.startsWith('drawn') || n === 'made.png')).toEqual(madeBefore);
+  });
+});

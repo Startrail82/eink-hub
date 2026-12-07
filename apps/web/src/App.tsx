@@ -16,12 +16,10 @@ import { Invite } from './pages/Invite';
 import { MeContext, type Me } from './lib/me';
 
 /** Redirect an old page to its new place, keeping what the old link asked for (`?album=`, `?source=`). */
-function Moved({ to, tab, source }: { to: string; tab?: string; source?: string }) {
+/** An old page's address, kept working: the same query (`?album=`) on the new page. */
+function Moved({ to }: { to: string }) {
   const [old] = useSearchParams();
-  const next = new URLSearchParams(old);
-  if (tab) next.set('tab', tab);
-  if (source) next.set('source', source);
-  const q = next.toString();
+  const q = old.toString();
   return <Navigate to={q ? `${to}?${q}` : to} replace />;
 }
 
@@ -61,10 +59,10 @@ export function App() {
           <Route index element={<Frames />} />
           <Route path="frames/:id" element={<FrameDetail />} />
           <Route path="collections" element={<Collections />} />
-          {/* The Library, Sources and Immich pages are now tabs of Collections + Sources: keep old links working. */}
+          {/* The Library, Sources and Immich pages are now Collections: keep old links working. */}
           <Route path="library" element={<Moved to="/collections" />} />
-          <Route path="sources" element={<Moved to="/collections" tab="sources" />} />
-          <Route path="immich" element={<Moved to="/collections" tab="sources" source="immich" />} />
+          <Route path="sources" element={<Navigate to="/collections" replace />} />
+          <Route path="immich" element={<Navigate to="/collections" replace />} />
           <Route path="schedule" element={<Schedule />} />
           <Route path="logs" element={me.data.user?.role === 'admin' ? <LogsPage /> : <Frames />} />
           <Route path="settings" element={<SettingsPage />} />

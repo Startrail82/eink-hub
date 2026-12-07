@@ -311,7 +311,9 @@ export interface Settings {
   defaultFit: FitMode;
   /** Per-Canvas statistics tab on, and battery samples recorded. */
   statsEnabled: boolean;
-  /** An AI image service is set up (Settings > AI images), so AI collections can be made. */
+  /** People may upload pictures (Settings > Photo sources > Uploads). */
+  uploadsEnabled: boolean;
+  /** An AI image service is set up (Settings > Photo sources), so AI collections can be made. */
   aiConfigured: boolean;
   /** The image service that is set up, e.g. 'comfyui'. */
   aiProvider: string;

@@ -1,9 +1,10 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getSetting, setSetting } from '../db/index.js';
 import { statsEnabled } from '../lib/stats.js';
+import { uploadsEnabled } from '../lib/sources/uploads.js';
 import { isLang, requestLang } from '../i18n.js';
 import { ImmichClient } from '../immich/client.js';
-import { addItems, memoriesDay } from '../lib/collections.js';
+import { addItems, manualCollection, memoriesDay } from '../lib/collections.js';
 import { HttpError, configuredExternalUrl, detectLocalUrl, externalUrlSetting, externalUrlSource, immichConfig, immichFor, type Ctx } from '../lib/context.js';
 import { displayImage } from '../lib/display.js';
 import { importImmich, searchImmich, slimAsset, type ImmichSearch } from '../lib/sources/immich.js';
@@ -81,6 +82,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     async (req) => {
       const assetIds = req.body.assetIds ?? [];
       if (!assetIds.length) throw new HttpError(400, 'no_photos_selected');
+      if (req.body.collectionId) manualCollection(db, req.body.collectionId);
       const ids = await importImmich(ctx, assetIds);
       if (req.body.collectionId) addItems(db, req.body.collectionId, ids);
       let display;
@@ -108,6 +110,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       homeCountry: getSetting(db, 'homeCountry') ?? '',
       defaultFit: getSetting(db, 'defaultFit') ?? 'cover',
       statsEnabled: statsEnabled(db),
+      // Everyone may read it, to offer uploading or not.
+      uploadsEnabled: uploadsEnabled(db),
       // Whether an AI image service is set up: everyone may read it, to offer AI collections.
       aiConfigured: aiConfigured(aiConfig(db)),
       // Which service it is, so the collection form can show the fields that service has (GET /api/settings/ai is admin-only).
@@ -115,7 +119,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     };
   });
 
-  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean } }>('/api/settings', async (req) => {
+  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean; uploadsEnabled?: boolean } }>('/api/settings', async (req) => {
     const b = req.body ?? {};
     if (isLang(b.language)) setSetting(db, 'language', b.language);
     if (b.location !== undefined) setHubLocation(db, parsePlace(b.location));
@@ -124,6 +128,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     if (b.externalUrl !== undefined) setSetting(db, 'externalUrl', b.externalUrl.trim().replace(/\/+$/, ''));
     if (b.localUrl !== undefined) setSetting(db, 'localUrl', b.localUrl.trim().replace(/\/+$/, ''));
     if (typeof b.statsEnabled === 'boolean') setSetting(db, 'statsEnabled', b.statsEnabled ? '1' : '0');
+    if (typeof b.uploadsEnabled === 'boolean') setSetting(db, 'uploadsEnabled', b.uploadsEnabled ? '1' : '0');
     if (b.defaultFit) setSetting(db, 'defaultFit', b.defaultFit);
     return { ok: true };
   });
