@@ -37,8 +37,8 @@ npm test -w apps/server -- ai.test
 
 **Against the real service.** This is required: only a service that was tried for real is added. Start the Hub with `npm run dev:server` and `npm run dev:web`, open `http://localhost:5173`, and with a real key:
 
-1. Under **Settings > AI images**, choose your service, fill in its fields and press **Test connection**. It should say what answered and, if your provider lists models, offer them.
-2. Save, create an AI collection in **Collections + Sources**, and use **Generate now**. Check that the picture has the shape of the collection's screen type and orientation; try a portrait and a landscape one.
+1. Under **Settings > Photo sources**, in the **AI images** block, choose your service, fill in its fields and press **Test connection**. It should say what answered and, if your provider lists models, offer them.
+2. Save, create an AI collection in **Collections** (**New collection > AI images**), and use **Generate now**. Check that the picture has the shape of the collection's screen type and orientation; try a portrait and a landscape one.
 3. Try a wrong key and an unreachable address, and check that the error on the collection says what went wrong.
 
 ## Send it

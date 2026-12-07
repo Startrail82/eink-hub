@@ -61,6 +61,8 @@ In **Collections**, press **New collection**, choose **AI images** as the photo 
 - **A fixed prompt.** The same description every time. The result still differs from picture to picture.
 - **An RSS feed.** Each picture is made from the newest feed item that has not been drawn yet. When all items were drawn, it starts again with the newest. Leave the prompt empty for a cartoon of the headline, or write your own with `{title}` and `{description}`. RSS 2.0 and Atom feeds are supported.
 
+![A new collection from AI images: pick the source, name it and describe the pictures](/screenshots/new-collection.gif)
+
 ### Placeholders
 
 A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (random choice, date and time, location and weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.

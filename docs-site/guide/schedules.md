@@ -28,6 +28,8 @@ To pause a schedule without losing it, open it and turn off **Rotation enabled**
 
 Changes less than 12 hours apart cost battery on battery-powered frames; the form warns you. Twice a day, 12 hours apart, is fine.
 
+![A new schedule: the Canvas, the collection, when it changes and a date label](/screenshots/add-schedule.gif)
+
 ### Several schedules on one frame
 
 Add as many schedules as you like to a frame, for example one collection in the morning and another in the evening. Every schedule changes the picture on its own, at its own time, with its own collection, order, fit and active hours. Nothing has to be "active" at a given moment: whichever schedule comes up changes the picture, and the picture stays until the next change of any schedule.

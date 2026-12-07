@@ -19,12 +19,11 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 - Weather from Open-Meteo (no account) or OpenWeatherMap, for the hub's or each frame's location
 - An open protocol for DIY frames, with ESP32 and Raspberry Pi [examples](examples)
 
-![My Canvases: every frame with its current photo, battery and status](docs-site/public/screenshots/canvases.webp)
+![Adding a simulated Canvas: Add Canvas, Add Canvas manually, Simulated Canvas, landscape, a name](docs-site/public/screenshots/add-canvas.gif)
 
 <p>
-  <img src="docs-site/public/screenshots/canvas.webp" alt="A Canvas: device details and its schedule" width="32%" />
-  <img src="docs-site/public/screenshots/immich.webp" alt="Browsing an Immich album, filtered to landscape photos" width="32%" />
-  <img src="docs-site/public/screenshots/schedule.webp" alt="Schedule: what each Canvas shows and when it changes" width="32%" />
+  <img src="docs-site/public/screenshots/new-collection.gif" alt="A new collection from AI images: pick the source, name it and describe the pictures" width="49%" />
+  <img src="docs-site/public/screenshots/add-schedule.gif" alt="A new schedule: the Canvas, the collection, when it changes and a date label" width="49%" />
 </p>
 
 ## Quick start

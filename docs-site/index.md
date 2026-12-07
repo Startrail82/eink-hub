@@ -61,22 +61,20 @@ features:
 
 ## A quick look
 
-![My Canvases: every frame with its current photo, battery and status](/screenshots/canvases.webp)
+![Adding a simulated Canvas: Add Canvas, Add Canvas manually, Simulated Canvas, landscape, a name](/screenshots/add-canvas.gif)
 
 <div class="screenshots">
 
-![A Canvas: device details and its schedule](/screenshots/canvas.webp)
+![A new collection from AI images: pick the source, name it and describe the pictures](/screenshots/new-collection.gif)
 
-![Browsing an Immich album, filtered to landscape photos](/screenshots/immich.webp)
-
-![Schedule: what each Canvas shows and when it changes](/screenshots/schedule.webp)
+![A new schedule: the Canvas, the collection, when it changes and a date label](/screenshots/add-schedule.gif)
 
 </div>
 
 <style>
 .screenshots {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   align-items: start;
 }
