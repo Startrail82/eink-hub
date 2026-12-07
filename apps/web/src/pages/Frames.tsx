@@ -7,7 +7,7 @@ import { useAction, useCollections, useFrames } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { FrameMockup } from '../components/FrameMockup';
 import { OrientationField, type Orientation } from '../components/OrientationField';
-import { Button, Empty, Field, Modal, Pill, SectionTitle, Segmented, Spinner, inputClass } from '../components/ui';
+import { Button, Empty, Field, Modal, OptionCard, Pill, SectionTitle, Segmented, Spinner, inputClass } from '../components/ui';
 import { Select } from '../components/Select';
 import { PanelSizeFields, usePanelSize } from '../components/PanelSizeFields';
 import { useIsAdmin } from '../lib/me';
@@ -101,24 +101,6 @@ function FrameCard({ frame }: { frame: Frame }) {
         ) : null}
       </div>
     </Link>
-  );
-}
-
-function BrandOption({ selected, onSelect, icon, title, hint }: { selected: boolean; onSelect: () => void; icon: ReactNode; title: string; hint: string }) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`flex min-h-28 flex-col items-center justify-center gap-1.5 rounded-3xl border-2 p-4 text-center transition ${
-        selected ? 'border-ink bg-surface-2' : 'border-line hover:border-ink/30 hover:bg-surface-2/60'
-      }`}
-    >
-      <span className={selected ? 'text-ink' : 'text-muted'}>{icon}</span>
-      <span className="text-sm font-bold">{title}</span>
-      <span className="text-xs text-muted">{hint}</span>
-    </button>
   );
 }
 
@@ -377,35 +359,35 @@ function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () =
           <div className="space-y-3">
             <p className="text-[13px] font-semibold text-ink-2">{t('canvas.brand')}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup">
-              <BrandOption
+              <OptionCard
                 selected={brand === 'bloomin8'}
                 onSelect={() => setBrand('bloomin8')}
                 icon={<FrameIcon className="size-6" />}
                 title="BLOOMIN8"
                 hint={t('canvas.brand_bloomin8_hint')}
               />
-              <BrandOption
+              <OptionCard
                 selected={brand === 'switchbot'}
                 onSelect={() => setBrand('switchbot')}
                 icon={<Cloud className="size-6" />}
                 title="SwitchBot"
                 hint={t('canvas.brand_switchbot_hint')}
               />
-              <BrandOption
+              <OptionCard
                 selected={brand === 'trmnl'}
                 onSelect={() => setBrand('trmnl')}
                 icon={<Tablet className="size-6" />}
                 title="TRMNL"
                 hint={t('canvas.brand_trmnl_hint')}
               />
-              <BrandOption
+              <OptionCard
                 selected={brand === 'openframe'}
                 onSelect={() => setBrand('openframe')}
                 icon={<Cpu className="size-6" />}
                 title={t('canvas.brand_diy')}
                 hint={t('canvas.brand_diy_hint')}
               />
-              <BrandOption
+              <OptionCard
                 selected={brand === 'simulated'}
                 onSelect={() => setBrand('simulated')}
                 icon={<FlaskConical className="size-6" />}

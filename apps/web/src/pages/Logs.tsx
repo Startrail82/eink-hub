@@ -135,7 +135,7 @@ function ServiceErrorLine({ entry: e, serviceName }: { entry: ServiceErrorEntry;
         {e.collectionId !== null && (
           <>
             {' · '}
-            <Link to="/library" className="underline-offset-2 hover:text-ink hover:underline">
+            <Link to={`/collections?album=${e.collectionId}`} className="underline-offset-2 hover:text-ink hover:underline">
               {e.collectionName ?? `#${e.collectionId}`}
             </Link>
           </>

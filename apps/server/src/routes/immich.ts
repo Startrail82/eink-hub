@@ -1,26 +1,18 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getSetting, setSetting } from '../db/index.js';
 import { statsEnabled } from '../lib/stats.js';
+import { uploadsEnabled } from '../lib/sources/uploads.js';
 import { isLang, requestLang } from '../i18n.js';
-import { ImmichClient, assetOrientation, type ImmichAsset } from '../immich/client.js';
-import { addItems, memoriesDay } from '../lib/collections.js';
+import { ImmichClient } from '../immich/client.js';
+import { addItems, manualCollection, memoriesDay } from '../lib/collections.js';
 import { HttpError, configuredExternalUrl, detectLocalUrl, externalUrlSetting, externalUrlSource, immichConfig, immichFor, type Ctx } from '../lib/context.js';
 import { displayImage } from '../lib/display.js';
-import { fillImmichSizes, upsertImmichAssets } from '../lib/images.js';
+import { importImmich, searchImmich, slimAsset, type ImmichSearch } from '../lib/sources/immich.js';
 import { nearestPlace, searchPlaces } from '../lib/geo.js';
 import { hubLocation, parsePlace, setHubLocation } from '../lib/location.js';
 import { aiConfig, aiConfigured } from '../lib/ai/settings.js';
 import { errorBody } from '../lib/errors.js';
 import { recordServiceError } from '../lib/servicelog.js';
-
-const slimAsset = (a: ImmichAsset) => ({
-  id: a.id,
-  name: a.originalFileName,
-  takenAt: a.localDateTime ?? a.fileCreatedAt,
-  favorite: a.isFavorite,
-  thumbhash: a.thumbhash,
-  orientation: assetOrientation(a),
-});
 
 async function pipeImage(reply: FastifyReply, res: Response) {
   return reply
@@ -73,31 +65,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     pipeImage(reply, await immichFor(db).thumbnail(req.params.id, req.query.size === 'preview' ? 'preview' : 'thumbnail')),
   );
 
-  app.post<{
-    Body: { kind: 'smart' | 'metadata'; query?: string; albumId?: string; personIds?: string[]; favorites?: boolean; page?: number; all?: boolean };
-  }>('/api/immich/search', async (req) => {
-    const b = req.body ?? ({} as never);
-    const c = immichFor(db);
-    // Whole album in one go so "select all" / orientation counts cover every photo, not just a page.
-    if (b.all && b.kind === 'metadata' && b.albumId) {
-      const items = await c.allMetadata({ albumIds: [b.albumId] });
-      return { items: items.filter((a) => a.type === 'IMAGE').map(slimAsset), nextPage: null };
-    }
-    const page = Math.max(1, b.page ?? 1);
-    const res =
-      b.kind === 'smart'
-        ? await c.searchSmart(b.query ?? '', page, 100)
-        : await c.searchMetadata(
-            {
-              ...(b.albumId ? { albumIds: [b.albumId] } : {}),
-              ...(b.personIds?.length ? { personIds: b.personIds } : {}),
-              ...(b.favorites ? { isFavorite: true } : {}),
-            },
-            page,
-            100,
-          );
-    return { items: res.assets.items.filter((a) => a.type === 'IMAGE').map(slimAsset), nextPage: res.assets.nextPage ? page + 1 : null };
-  });
+  /** The same as `GET /api/sources/immich/items`, kept for existing clients. */
+  app.post<{ Body: ImmichSearch }>('/api/immich/search', async (req) => searchImmich(ctx, req.body ?? {}));
 
   app.get('/api/immich/memories', async () =>
     (await immichFor(db).memories(memoriesDay())).map((m) => ({
@@ -107,19 +76,15 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     })),
   );
 
-  /** Bring Immich assets into the hub (as references) and optionally a collection / frame. */
+  /** The same as `POST /api/sources/immich/import`, kept for existing clients. */
   app.post<{ Body: { assetIds: string[]; collectionId?: number; frameId?: number; fit?: 'cover' | 'contain' | 'blur'; bg?: string } }>(
     '/api/immich/import',
     async (req) => {
       const assetIds = req.body.assetIds ?? [];
       if (!assetIds.length) throw new HttpError(400, 'no_photos_selected');
-      const ids = upsertImmichAssets(
-        db,
-        assetIds.map((id) => ({ id, type: 'IMAGE' })),
-      );
+      if (req.body.collectionId) manualCollection(db, req.body.collectionId);
+      const ids = await importImmich(ctx, assetIds);
       if (req.body.collectionId) addItems(db, req.body.collectionId, ids);
-      // Bare ids carry no size: look it up in the background so orientation filters can use it.
-      void fillImmichSizes(ctx, { ids }).catch((err) => ctx.log.debug({ err }, 'filling Immich sizes failed'));
       let display;
       if (req.body.frameId) display = await displayImage(ctx, req.body.frameId, ids[0], { fit: req.body.fit, bg: req.body.bg });
       return { imageIds: ids, display };
@@ -145,6 +110,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       homeCountry: getSetting(db, 'homeCountry') ?? '',
       defaultFit: getSetting(db, 'defaultFit') ?? 'cover',
       statsEnabled: statsEnabled(db),
+      // Everyone may read it, to offer uploading or not.
+      uploadsEnabled: uploadsEnabled(db),
       // Whether an AI image service is set up: everyone may read it, to offer AI collections.
       aiConfigured: aiConfigured(aiConfig(db)),
       // Which service it is, so the collection form can show the fields that service has (GET /api/settings/ai is admin-only).
@@ -152,7 +119,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     };
   });
 
-  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean } }>('/api/settings', async (req) => {
+  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean; uploadsEnabled?: boolean } }>('/api/settings', async (req) => {
     const b = req.body ?? {};
     if (isLang(b.language)) setSetting(db, 'language', b.language);
     if (b.location !== undefined) setHubLocation(db, parsePlace(b.location));
@@ -161,6 +128,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     if (b.externalUrl !== undefined) setSetting(db, 'externalUrl', b.externalUrl.trim().replace(/\/+$/, ''));
     if (b.localUrl !== undefined) setSetting(db, 'localUrl', b.localUrl.trim().replace(/\/+$/, ''));
     if (typeof b.statsEnabled === 'boolean') setSetting(db, 'statsEnabled', b.statsEnabled ? '1' : '0');
+    if (typeof b.uploadsEnabled === 'boolean') setSetting(db, 'uploadsEnabled', b.uploadsEnabled ? '1' : '0');
     if (b.defaultFit) setSetting(db, 'defaultFit', b.defaultFit);
     return { ok: true };
   });

@@ -197,7 +197,7 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
     if (!c || c.type !== 'ai') return false;
     const provider = aiConfig(ctx.db);
-    if (!aiConfigured(provider)) throw new AiError('No AI image service is set up yet (Settings > AI images)', { key: 'ai_not_configured' });
+    if (!aiConfigured(provider)) throw new AiError('No AI image service is set up yet (Settings > Photo sources)', { key: 'ai_not_configured' });
     const saved = collectionConfig(c);
     validateCollectionConfig(saved);
     // Choose the {pick: …} options first: a tag in an option that was not chosen needs no location or weather.

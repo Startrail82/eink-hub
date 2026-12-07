@@ -1,50 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, FolderPlus, ImagePlus, Images, Pencil, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, FolderPlus, ImagePlus, Images, Pencil, Plus, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
 import { api, thumbUrl, type Collection, type Image } from '../lib/api';
 import { relativeTime } from '../lib/format';
 import { useI18n } from '../i18n';
 import { useAction, useCollections, useSettings } from '../lib/hooks';
+import { AddPhotosDialog, CopyToCollectionDialog, NewCollectionDialog } from '../components/NewCollection';
 import { AiCollectionDialog } from '../components/AiCollection';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
-import { Button, Card, Empty, Field, Modal, Pill, SectionTitle, Spinner, inputClass, useConfirm, useToast } from '../components/ui';
+import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from '../components/ui';
 
-export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated?: (c: Collection) => void }) {
-  const { t } = useI18n();
-  const [name, setName] = useState('');
-  const create = useAction((n: string) => api.post<Collection>('/api/collections', { name: n, type: 'manual' }), {
-    success: t('library.created'),
-    invalidate: [['collections']],
-  });
-  return (
-    <Modal open={open} onClose={onClose} title={t('library.new')}>
-      <Field label={t('common.name')}>
-        <input className={inputClass} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t('library.name_placeholder')} />
-      </Field>
-      <Button
-        variant="primary"
-        className="mt-4 w-full"
-        disabled={!name.trim()}
-        loading={create.isPending}
-        onClick={() =>
-          create.mutate(name, {
-            onSuccess: (c) => {
-              setName('');
-              onCreated?.(c);
-              onClose();
-            },
-          })
-        }
-      >
-        {t('common.create')}
-      </Button>
-    </Modal>
-  );
-}
-
-function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => void }) {
+export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => void }) {
   const { t, tn } = useI18n();
   return (
     <button onClick={onOpen} className="group text-left">
@@ -129,7 +96,19 @@ function CollectionName({ collection }: { collection: Collection }) {
   );
 }
 
-function CollectionView({ collection, onBack }: { collection: Collection; onBack: () => void }) {
+/** A grid of collection cards. */
+export function CollectionGrid({ items, onOpen }: { items: Collection[]; onOpen: (id: number) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
+      {items.map((c) => (
+        <CollectionCard key={c.id} c={c} onOpen={() => onOpen(c.id)} />
+      ))}
+    </div>
+  );
+}
+
+/** One collection's photos with its actions (upload, sync, generate); `backLabel` names the page it returns to. */
+export function CollectionView({ collection, onBack, backLabel }: { collection: Collection; onBack: () => void; backLabel: string }) {
   const { t, tn } = useI18n();
   const confirm = useConfirm();
   const qc = useQueryClient();
@@ -152,6 +131,9 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
   const isManual = collection.type === 'manual';
   const isAi = collection.type === 'ai';
   const [editing, setEditing] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const canUpload = useSettings().data?.uploadsEnabled ?? true;
   // When a picture is finished, show it without a reload.
   const wasGenerating = useRef(false);
   useEffect(() => {
@@ -187,15 +169,15 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
 
   return (
     <div
-      onDragOver={(e) => isManual && e.preventDefault()}
+      onDragOver={(e) => isManual && canUpload && e.preventDefault()}
       onDrop={(e) => {
-        if (!isManual) return;
+        if (!isManual || !canUpload) return;
         e.preventDefault();
         upload(e.dataTransfer.files);
       }}
     >
       <button onClick={onBack} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
-        <ArrowLeft className="size-4" /> {t('nav.library')}
+        <ArrowLeft className="size-4" /> {backLabel}
       </button>
       <SectionTitle
         title={<CollectionName collection={collection} />}
@@ -214,9 +196,16 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
           <div className="flex flex-wrap gap-2">
             {isManual ? (
               <>
-                <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
-                <Button variant="primary" icon={<Upload className="size-4" />} loading={uploading} onClick={() => fileRef.current?.click()}>
-                  {t('library.upload')}
+                {canUpload && (
+                  <>
+                    <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
+                    <Button variant="primary" icon={<Upload className="size-4" />} loading={uploading} onClick={() => fileRef.current?.click()}>
+                      {t('library.upload')}
+                    </Button>
+                  </>
+                )}
+                <Button variant={canUpload ? 'secondary' : 'primary'} icon={<Plus className="size-4" />} onClick={() => setPicking(true)}>
+                  {t('library.add_from')}
                 </Button>
               </>
             ) : isAi ? (
@@ -229,7 +218,7 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
                 </Button>
               </>
             ) : (
-              <Button icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
+              <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
                 {t('library.sync')}
               </Button>
             )}
@@ -247,9 +236,12 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
         }
       />
       {selected.size > 0 && (
-        <div className="sticky top-16 z-20 mb-4 flex items-center justify-between rounded-full bg-ink px-5 py-2.5 text-paper shadow-lift md:top-4">
+        <div className="sticky top-16 z-20 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-3xl bg-ink px-5 py-2.5 text-paper shadow-lift sm:rounded-full md:top-4">
           <span className="text-sm font-semibold">{tn('common.selected', selected.size)}</span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" icon={<FolderPlus className="size-3.5" />} onClick={() => setCopying(true)}>
+              {t('sources.copy_to')}
+            </Button>
             {isManual && (
               <Button size="sm" variant="secondary" onClick={() => removeItems.mutate([...selected], { onSuccess: () => setSelected(new Set()) })}>
                 {t('library.remove_from')}
@@ -276,94 +268,46 @@ function CollectionView({ collection, onBack }: { collection: Collection; onBack
         </Empty>
       )}
       <SendDialog imageId={sendId} open={sendId !== null} onClose={() => setSendId(null)} />
+      {isManual && <AddPhotosDialog open={picking} onClose={() => setPicking(false)} collection={collection} />}
+      <CopyToCollectionDialog open={copying} onClose={() => setCopying(false)} from={collection} imageIds={[...selected]} onDone={() => setSelected(new Set())} />
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
     </div>
   );
 }
 
-export function Library() {
+/** The hand-picked and automatic collections, side by side: what a Canvas can show. `creating` opens "New collection". */
+export function CollectionsList({ onOpen, creating, setCreating }: { onOpen: (id: number) => void; creating: boolean; setCreating: (on: boolean) => void }) {
   const { t } = useI18n();
   const collections = useCollections();
-  // Like the Immich page: AI collections are only offered once an AI service is set up.
-  const aiReady = !!useSettings().data?.aiConfigured;
-  // The open album lives in the URL (?album=ID), so other pages can link straight to it.
-  const [params, setParams] = useSearchParams();
-  const openId = Number(params.get('album')) || null;
-  const setOpenId = (id: number | null) => setParams(id ? { album: String(id) } : {});
-  const [creating, setCreating] = useState(false);
-  const [creatingAi, setCreatingAi] = useState(false);
-  const open = collections.data?.find((c) => c.id === openId);
+  const handpicked = collections.data?.filter((c) => c.type === 'manual') ?? [];
+  const automatic = collections.data?.filter((c) => c.type !== 'manual') ?? [];
 
-  if (open) return <CollectionView collection={open} onBack={() => setOpenId(null)} />;
-
-  const manual = collections.data?.filter((c) => c.type === 'manual') ?? [];
-  const dynamic = collections.data?.filter((c) => c.type !== 'manual' && c.type !== 'ai') ?? [];
-  const generated = collections.data?.filter((c) => c.type === 'ai') ?? [];
-
+  if (collections.isLoading) return <Spinner />;
   return (
     <>
-      <SectionTitle
-        title={t('nav.library')}
-        subtitle={t('library.subtitle')}
-        action={
-          <div className="flex flex-wrap gap-2">
-            {aiReady && (
-              <Button icon={<Sparkles className="size-4" />} onClick={() => setCreatingAi(true)}>
-                {t('library.new_ai')}
-              </Button>
-            )}
-            <Button variant="primary" icon={<FolderPlus className="size-4" />} onClick={() => setCreating(true)}>
-              {t('library.new')}
-            </Button>
-          </div>
-        }
-      />
-      {collections.isLoading ? (
-        <Spinner />
-      ) : !collections.data?.length ? (
-        <Empty icon={<Images className="size-6" />} title={t('library.empty')}>
-          {t('library.empty_hint')}
-        </Empty>
-      ) : (
-        <div className="space-y-10">
-          {manual.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted">{t('library.mine')}</h2>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                {manual.map((c) => (
-                  <CollectionCard key={c.id} c={c} onOpen={() => setOpenId(c.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-          {dynamic.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted">{t('library.from_immich')}</h2>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                {dynamic.map((c) => (
-                  <CollectionCard key={c.id} c={c} onOpen={() => setOpenId(c.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-          {generated.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-muted">{t('library.ai')}</h2>
-              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                {generated.map((c) => (
-                  <CollectionCard key={c.id} c={c} onOpen={() => setOpenId(c.id)} />
-                ))}
-              </div>
-            </section>
-          )}
-        </div>
+      <section className="mb-10">
+        <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('collections.handpicked')}</h2>
+        <p className="mb-4 text-[13px] text-muted">{t('collections.handpicked_hint')}</p>
+        {handpicked.length ? (
+          <CollectionGrid items={handpicked} onOpen={onOpen} />
+        ) : (
+          <Empty icon={<Images className="size-6" />} title={t('library.empty')}>
+            {t('library.empty_hint')}
+          </Empty>
+        )}
+      </section>
+      {automatic.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('collections.automatic')}</h2>
+          <p className="mb-4 text-[13px] text-muted">{t('collections.automatic_hint')}</p>
+          <CollectionGrid items={automatic} onOpen={onOpen} />
+        </section>
       )}
       <p className="mt-10 flex items-center justify-center gap-2 text-center text-xs text-muted">
         <Send className="size-3.5 shrink-0" />
         {t('library.tip')}
       </p>
-      <NewCollectionDialog open={creating} onClose={() => setCreating(false)} onCreated={(c) => setOpenId(c.id)} />
-      <AiCollectionDialog open={creatingAi} onClose={() => setCreatingAi(false)} onCreated={(c) => setOpenId(c.id)} />
+      <NewCollectionDialog open={creating} onClose={() => setCreating(false)} onCreated={(c) => onOpen(c.id)} />
     </>
   );
 }

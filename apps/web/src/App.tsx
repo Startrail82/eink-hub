@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './lib/api';
 import { isLang, useI18n } from './i18n';
@@ -8,13 +8,20 @@ import { Spinner } from './components/ui';
 import { Login } from './pages/Login';
 import { Frames } from './pages/Frames';
 import { FrameDetail } from './pages/FrameDetail';
-import { Library } from './pages/Library';
-import { Immich } from './pages/Immich';
+import { Collections } from './pages/Collections';
 import { Schedule } from './pages/Schedule';
 import { SettingsPage } from './pages/Settings';
 import { LogsPage } from './pages/Logs';
 import { Invite } from './pages/Invite';
 import { MeContext, type Me } from './lib/me';
+
+/** Redirect an old page to its new place, keeping what the old link asked for (`?album=`, `?source=`). */
+/** An old page's address, kept working: the same query (`?album=`) on the new page. */
+function Moved({ to }: { to: string }) {
+  const [old] = useSearchParams();
+  const q = old.toString();
+  return <Navigate to={q ? `${to}?${q}` : to} replace />;
+}
 
 export function App() {
   const qc = useQueryClient();
@@ -51,8 +58,11 @@ export function App() {
         <Route element={<Layout authDisabled={me.data.authDisabled} />}>
           <Route index element={<Frames />} />
           <Route path="frames/:id" element={<FrameDetail />} />
-          <Route path="library" element={<Library />} />
-          <Route path="immich" element={<Immich />} />
+          <Route path="collections" element={<Collections />} />
+          {/* The Library, Sources and Immich pages are now Collections: keep old links working. */}
+          <Route path="library" element={<Moved to="/collections" />} />
+          <Route path="sources" element={<Navigate to="/collections" replace />} />
+          <Route path="immich" element={<Navigate to="/collections" replace />} />
           <Route path="schedule" element={<Schedule />} />
           <Route path="logs" element={me.data.user?.role === 'admin' ? <LogsPage /> : <Frames />} />
           <Route path="settings" element={<SettingsPage />} />

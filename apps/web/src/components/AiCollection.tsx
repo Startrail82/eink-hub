@@ -113,9 +113,30 @@ function configOf(c?: Collection): AiCollectionConfig {
   };
 }
 
-/** Create an AI collection, or change the settings of an existing one. */
+/** Create an AI collection, or change the settings of an existing one, in a dialog. */
 export function AiCollectionDialog({ open, onClose, collection, onCreated }: { open: boolean; onClose: () => void; collection?: Collection; onCreated?: (c: Collection) => void }) {
   const { t } = useI18n();
+  return (
+    <Modal open={open} onClose={onClose} title={collection ? t('ai.collection_edit') : t('library.new_ai')}>
+      <AiCollectionForm
+        active={open}
+        collection={collection}
+        onSaved={(c) => {
+          if (!collection) onCreated?.(c);
+          onClose();
+        }}
+      />
+    </Modal>
+  );
+}
+
+/**
+ * The settings of an AI collection: what to draw, for which panel, how many to keep. A new collection
+ * when `collection` is not given. `active` restarts the form (a dialog that opens again).
+ */
+export function AiCollectionForm({ active = true, collection, onSaved }: { active?: boolean; collection?: Collection; onSaved: (c: Collection) => void }) {
+  const { t } = useI18n();
+  const open = active;
   const settings = useSettings();
   const frames = useFrames();
   const [name, setName] = useState('');
@@ -181,7 +202,7 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
   const usesTime = [...TIME_TAGS.tags, ...WEATHER_TAGS.tags].some((tag) => tag !== 'place' && cfg.prompt.includes(`{${tag}}`));
 
   return (
-    <Modal open={open} onClose={onClose} title={collection ? t('ai.collection_edit') : t('library.new_ai')}>
+    <>
       <div className="space-y-4">
         {settings.data && !settings.data.aiConfigured && <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{t('ai.setup_needed')}</p>}
         <Field label={t('common.name')}>
@@ -263,16 +284,11 @@ export function AiCollectionDialog({ open, onClose, collection, onCreated }: { o
         disabled={!complete}
         loading={save.isPending}
         onClick={() =>
-          save.mutate(undefined, {
-            onSuccess: (c) => {
-              if (!collection) onCreated?.(c);
-              onClose();
-            },
-          })
+          save.mutate(undefined, { onSuccess: onSaved })
         }
       >
         {collection ? t('common.save') : t('common.create')}
       </Button>
-    </Modal>
+    </>
   );
 }

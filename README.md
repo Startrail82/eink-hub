@@ -12,7 +12,7 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 | [Your own ESP32 / Raspberry Pi frame](https://yayitazale.github.io/eink-hub/diy/) | 🏠 Local | ✅ ⚠️ not tested |
 
 - Exact previews with smart crop, manual crop, border or blurred background
-- Collections from uploads or Immich (albums, people, favourites, smart search, "on this day")
+- Hand-picked collections of single pictures (uploads, Immich), and automatic ones from one source (albums, people, favourites, smart search, "on this day")
 - Several schedules per frame with active hours and a week view; battery-friendly pull mode; Bluetooth wake for BLOOMIN8
 - A label on photos with the date, the place (offline place lookup, nothing sent to outside services) and the weather
 - AI-generated collections (Gemini, OpenAI, ComfyUI or any OpenAI-compatible service) from a prompt or a news feed, with the date, time and weather in the prompt

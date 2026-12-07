@@ -41,6 +41,33 @@ export interface FillCapability {
   forget?(db: DB, collectionId: number): void;
 }
 
+/** One picture a source offers, as the web app lists it. */
+export interface BrowseItem {
+  /** The source's own id for the picture (an Immich asset id, an image id of the Uploads source). */
+  id: string;
+  name?: string;
+  takenAt?: string | number;
+  favorite?: boolean;
+  orientation?: 'landscape' | 'portrait' | 'square' | null;
+  /** Where its thumbnail is (a path on this hub). */
+  thumb: string;
+}
+
+/**
+ * What a source does when you look through it and pick single pictures: list what it has, and bring
+ * the chosen pictures into the hub as pictures of its own, which a hand-picked collection can hold.
+ */
+export interface BrowseCapability {
+  /**
+   * One page of pictures. `query` is what the request asked for: `page` (from 1) and whatever else
+   * the source understands (Immich: `albumId`, `personIds`, `favorites`, `q`, `all`). `nextPage` is
+   * null on the last page.
+   */
+  items(ctx: Ctx, query: Record<string, string>): Promise<{ items: BrowseItem[]; nextPage: number | null }>;
+  /** Bring the chosen pictures (by the ids `items` gave) into the hub; returns their image ids, in order. */
+  import(ctx: Ctx, ids: string[]): Promise<number[]>;
+}
+
 /**
  * A source: a place pictures come from (Uploads, Immich, AI pictures). What it can do is a set of
  * optional capabilities, so a new source is one object that implements them plus one entry in
@@ -48,8 +75,7 @@ export interface FillCapability {
  *
  * - `fill`: fills automatic collections of its own types by itself (Immich, AI).
  * - `browse`: lets you look through it and pick single pictures for a hand-picked collection
- *   (Uploads, Immich). For now this only says the source can do it; there is no generic browse
- *   endpoint yet, each source brings its own.
+ *   (Uploads, Immich). The hub serves it at `GET /api/sources/:id/items` and `POST /api/sources/:id/import`.
  *
  * A source does at least one of them. `manual` is not a source's type: it is the collection type
  * of a hand-picked collection, which holds single pictures from any source that can browse.
@@ -58,7 +84,7 @@ export interface Source {
   /** Stable name, used for the scheduler job and in logs. */
   id: string;
   fill?: FillCapability;
-  browse?: true;
+  browse?: BrowseCapability;
   /** Whether the source is ready to use (set up, reachable settings present). Defaults to always. */
   configured?(db: DB): boolean;
 }

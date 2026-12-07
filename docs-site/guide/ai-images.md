@@ -4,7 +4,7 @@ An **AI collection** fills itself with pictures drawn by an image generator: a c
 
 ## 1. Connect a generator
 
-Open **Settings > AI images** (admins only). One connection is used by the whole Hub.
+Open **Settings > Photo sources** (admins only); the AI block is under Uploads and Immich. One connection is used by the whole Hub.
 
 Pick the **Service**:
 
@@ -52,11 +52,11 @@ In ComfyUI, build a workflow you are happy with, then use **Save (API Format)** 
 
 **Test connection** checks the address (and your key) without generating a picture.
 
-**Remove configuration** forgets the service, its address and its key. AI collections and their pictures stay, but no new pictures are made until a service is set up again. Until one is, the Library doesn't offer **New AI collection**.
+**Remove configuration** forgets the service, its address and its key. AI collections and their pictures stay, but no new pictures are made until a service is set up again. Until one is, **New collection** shows the AI source as not set up.
 
 ## 2. Create an AI collection
 
-In the **Library**, choose **New AI collection** and pick what to draw:
+In **Collections**, press **New collection**, choose **AI images** as the photo source and pick what to draw:
 
 - **A fixed prompt.** The same description every time. The result still differs from picture to picture.
 - **An RSS feed.** Each picture is made from the newest feed item that has not been drawn yet. When all items were drawn, it starts again with the newest. Leave the prompt empty for a cartoon of the headline, or write your own with `{title}` and `{description}`. RSS 2.0 and Atom feeds are supported.

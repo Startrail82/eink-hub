@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Loader2, X } from 'lucide-react';
 import { useI18n } from '../i18n';
@@ -423,3 +423,54 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export const useToast = () => useContext(ToastCtx);
+
+/** A choice shown as a card, one of a `role="radiogroup"` (the Canvas brand, the source of a collection). */
+export function OptionCard({ selected, onSelect, icon, title, hint, muted, disabled }: { selected: boolean; onSelect: () => void; icon: ReactNode; title: string; hint: string; muted?: boolean; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onSelect}
+      className={cx(
+        'flex min-h-28 flex-col items-center justify-center gap-1.5 rounded-3xl border-2 p-4 text-center transition',
+        selected ? 'border-ink bg-surface-2' : 'border-line enabled:hover:border-ink/30 enabled:hover:bg-surface-2/60',
+        (muted || disabled) && !selected && 'opacity-60',
+        disabled && 'cursor-not-allowed',
+      )}
+    >
+      <span className={selected ? 'text-ink' : 'text-muted'}>{icon}</span>
+      <span className="text-sm font-bold">{title}</span>
+      <span className="text-xs text-muted">{hint}</span>
+    </button>
+  );
+}
+
+/**
+ * Scroll a dialog so that `step` starts at its top (the separator under the cards that chose it).
+ * `onlyUp`: only when the step starts above what is shown (the view under it was swapped).
+ */
+export function scrollToStep(step: HTMLElement | null | undefined, onlyUp = false) {
+  const scroller = step?.closest<HTMLElement>('.overflow-y-auto');
+  if (!step || !scroller) return;
+  const above = step.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+  if (above < 0 || !onlyUp) scroller.scrollTop += above;
+}
+
+/**
+ * Opening or leaving an album or a collection swaps the whole grid, which would leave the dialog
+ * scrolled to its top: go back to the start of the step (`data-source-step`) instead, only if it is above.
+ */
+export function useStayInStep(key: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    scrollToStep(ref.current?.closest<HTMLElement>('[data-source-step]'), true);
+  }, [key]);
+  return ref;
+}

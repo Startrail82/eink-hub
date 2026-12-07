@@ -10,6 +10,13 @@ export function getCollection(db: DB, id: number): Collection {
   return c;
 }
 
+/** A hand-picked collection, the only kind pictures can be put into by hand (automatic ones are filled by their source). */
+export function manualCollection(db: DB, id: number): Collection {
+  const c = getCollection(db, id);
+  if (c.type !== 'manual') throw new HttpError(400, 'manual_only');
+  return c;
+}
+
 export function refreshCount(db: DB, collectionId: number) {
   db.update(schema.collections)
     .set({

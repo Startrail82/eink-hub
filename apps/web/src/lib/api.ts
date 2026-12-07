@@ -253,8 +253,18 @@ export interface Collection {
   generating?: boolean;
 }
 
+/** A source as `GET /api/sources` describes it. */
+export interface SourceInfo {
+  id: string;
+  capabilities: ('browse' | 'fill')[];
+  collectionTypes: string[];
+  configured: boolean;
+}
+
 export interface ImmichAssetLite {
   id: string;
+  /** Thumbnail path, given by the generic browse API. */
+  thumb?: string;
   name?: string;
   takenAt?: string;
   favorite?: boolean;
@@ -301,7 +311,9 @@ export interface Settings {
   defaultFit: FitMode;
   /** Per-Canvas statistics tab on, and battery samples recorded. */
   statsEnabled: boolean;
-  /** An AI image service is set up (Settings > AI images), so AI collections can be made. */
+  /** People may upload pictures (Settings > Photo sources > Uploads). */
+  uploadsEnabled: boolean;
+  /** An AI image service is set up (Settings > Photo sources), so AI collections can be made. */
   aiConfigured: boolean;
   /** The image service that is set up, e.g. 'comfyui'. */
   aiProvider: string;
