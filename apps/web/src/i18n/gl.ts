@@ -426,6 +426,7 @@ export const gl: Catalogue = {
   'sources.card_uploads': "Fotos que subes ao hub",
   'sources.card_immich': "Álbums, persoas e buscas do teu servidor",
   'sources.card_ai': "Imaxes xeradas a partir dunha descrición",
+  'sources.card_disabled': "Desactivada",
   'sources.card_not_configured': "Sen configurar",
   'sources.card_empty': "Baleira",
   'sources.card_empty_hint': "Ponlle nome e engade fotos despois",

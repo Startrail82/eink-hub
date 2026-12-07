@@ -426,6 +426,7 @@ export const en: Messages = {
   'sources.card_uploads': "Photos you upload to the hub",
   'sources.card_immich': "Albums, people and searches from your server",
   'sources.card_ai': "Pictures generated from a description",
+  'sources.card_disabled': "Turned off",
   'sources.card_not_configured': "Not set up",
   'sources.card_empty': "Empty",
   'sources.card_empty_hint': "Name it and add photos later",

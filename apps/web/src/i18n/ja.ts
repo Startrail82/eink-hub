@@ -426,6 +426,7 @@ export const ja: Catalogue = {
   'sources.card_uploads': "ハブにアップロードする写真",
   'sources.card_immich': "サーバーのアルバム・人物・検索",
   'sources.card_ai': "説明文から生成される画像",
+  'sources.card_disabled': "無効",
   'sources.card_not_configured': "未設定",
   'sources.card_empty': "空",
   'sources.card_empty_hint': "名前を付けて、写真はあとで追加",

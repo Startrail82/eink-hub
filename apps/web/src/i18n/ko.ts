@@ -426,6 +426,7 @@ export const ko: Catalogue = {
   'sources.card_uploads': "허브에 업로드하는 사진",
   'sources.card_immich': "서버의 앨범, 인물, 검색",
   'sources.card_ai': "설명으로 생성한 이미지",
+  'sources.card_disabled': "꺼짐",
   'sources.card_not_configured': "설정 안 됨",
   'sources.card_empty': "비어 있음",
   'sources.card_empty_hint': "이름을 정하고 사진은 나중에 추가",

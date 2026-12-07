@@ -426,6 +426,7 @@ export const zhTW: Catalogue = {
   'sources.card_uploads': "你上傳到集線器的照片",
   'sources.card_immich': "伺服器中的相簿、人物與搜尋",
   'sources.card_ai': "依描述生成的圖像",
+  'sources.card_disabled': "已關閉",
   'sources.card_not_configured': "未設定",
   'sources.card_empty': "空白",
   'sources.card_empty_hint': "先命名，稍後再加入照片",

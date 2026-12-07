@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { FolderPlus, Flower, ImagePlus, Plug, Sparkles } from 'lucide-react';
-import { api, type Collection } from '../lib/api';
+import { api, type Collection, type SourceInfo } from '../lib/api';
 import { useI18n, type MsgKey } from '../i18n';
 import { useAction, useCollections, useSources } from '../lib/hooks';
 import { useIsAdmin } from '../lib/me';
@@ -26,6 +26,10 @@ function useOffered(browseOnly: boolean) {
   const list = (sources.data ?? []).filter((s) => cards[s.id] && (!browseOnly || cards[s.id].browse));
   return { loading: sources.isLoading, list };
 }
+
+/** Uploads turned off in Settings is not "not set up": it is off, and cannot be chosen. */
+const isOff = (s: SourceInfo) => s.id === 'uploads' && !s.configured;
+const hintOf = (s: SourceInfo, t: (k: MsgKey) => string) => t(isOff(s) ? 'sources.card_disabled' : s.configured ? cards[s.id].hint : 'sources.card_not_configured');
 
 /** A source that is not set up: an admin is sent to Settings, anyone else is told to ask one. */
 function NotConfigured({ name }: { name: string }) {
@@ -129,8 +133,9 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
                   onSelect={() => setSource(s.id)}
                   icon={cards[s.id].icon}
                   title={nameOf(s.id)}
-                  hint={s.configured ? t(cards[s.id].hint) : t('sources.card_not_configured')}
+                  hint={hintOf(s, t)}
                   muted={!s.configured}
+                  disabled={isOff(s)}
                 />
               ))}
               <OptionCard
@@ -219,8 +224,9 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
                 onSelect={() => setSource(s.id)}
                 icon={cards[s.id].icon}
                 title={cards[s.id].title ? t(cards[s.id].title!) : cards[s.id].name!}
-                hint={s.configured ? t(cards[s.id].hint) : t('sources.card_not_configured')}
+                hint={hintOf(s, t)}
                 muted={!s.configured}
+                disabled={isOff(s)}
               />
             ))}
           </div>

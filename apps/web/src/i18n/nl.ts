@@ -426,6 +426,7 @@ export const nl: Catalogue = {
   'sources.card_uploads': "Foto’s die je naar de hub uploadt",
   'sources.card_immich': "Albums, personen en zoekopdrachten van je server",
   'sources.card_ai': "Beelden gemaakt op basis van een beschrijving",
+  'sources.card_disabled': "Uitgeschakeld",
   'sources.card_not_configured': "Niet ingesteld",
   'sources.card_empty': "Leeg",
   'sources.card_empty_hint': "Geef een naam en voeg later foto’s toe",

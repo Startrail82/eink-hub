@@ -426,6 +426,7 @@ export const eu: Messages = {
   'sources.card_uploads': "Hubera igotzen dituzun argazkiak",
   'sources.card_immich': "Zure zerbitzariko albumak, pertsonak eta bilaketak",
   'sources.card_ai': "Deskribapen batetik sortutako irudiak",
+  'sources.card_disabled': "Desgaituta",
   'sources.card_not_configured': "Konfiguratu gabe",
   'sources.card_empty': "Hutsik",
   'sources.card_empty_hint': "Jarri izena eta gehitu argazkiak gero",

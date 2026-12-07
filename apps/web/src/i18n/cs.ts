@@ -440,6 +440,7 @@ export const cs: Catalogue = {
   'sources.card_uploads': "Fotky, které nahráváš do hubu",
   'sources.card_immich': "Alba, lidé a hledání z tvého serveru",
   'sources.card_ai': "Obrázky vytvořené podle popisu",
+  'sources.card_disabled': "Vypnuto",
   'sources.card_not_configured': "Nenastaveno",
   'sources.card_empty': "Prázdná",
   'sources.card_empty_hint': "Pojmenuj ji a fotky přidej později",

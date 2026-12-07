@@ -426,6 +426,7 @@ export const it: Catalogue = {
   'sources.card_uploads': "Foto che carichi sull’hub",
   'sources.card_immich': "Album, persone e ricerche del tuo server",
   'sources.card_ai': "Immagini generate da una descrizione",
+  'sources.card_disabled': "Disattivata",
   'sources.card_not_configured': "Non configurata",
   'sources.card_empty': "Vuota",
   'sources.card_empty_hint': "Dalle un nome e aggiungi foto dopo",
