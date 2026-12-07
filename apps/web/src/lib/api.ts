@@ -66,6 +66,8 @@ export interface Assignment {
   hideHomeCountry: boolean;
   /** The weather in the label, or null for none. */
   showWeather: WeatherLabel | null;
+  /** The picture's title and description (when its source gave them), as a plate. */
+  showText: boolean;
   /** Only pick pictures that suit the way the Canvas hangs. */
   matchOrientation: boolean;
   enabled: boolean;

@@ -34,6 +34,7 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
   const [showLocation, setShowLocation] = useState<LocationMode>('off');
   const [weather, setWeather] = useState<WeatherLabel | null>(null);
   const [hideHome, setHideHome] = useState(false);
+  const [showText, setShowText] = useState(false);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Crop | null>(null);
@@ -58,19 +59,20 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
     });
   }, [open, imageId, frame?.id]);
 
-  useEffect(() => setPreview(null), [mode, bg, area, showDate, showLocation, hideHome, weather, frame?.id]);
+  useEffect(() => setPreview(null), [mode, bg, area, showDate, showLocation, hideHome, weather, showText, frame?.id]);
 
   const options = useMemo(() => {
     const date = {
       ...(showDate ? { showDate } : {}),
       ...(showLocation !== 'off' ? { showLocation, hideHomeCountry: hideHome } : {}),
       ...(weather && (weather.icon || weather.highLow || weather.rain) ? { weather } : {}),
+      ...(showText ? { showText } : {}),
     };
     if (mode === 'crop' && area) return { fit: 'cover' as FitMode, crop: area, ...date };
     if (mode === 'contain') return { fit: 'contain' as FitMode, bg, crop: null, ...date };
     if (mode === 'blur') return { fit: 'blur' as FitMode, crop: null, ...date };
     return { fit: 'cover' as FitMode, crop: null, ...date };
-  }, [mode, area, bg, showDate, showLocation, hideHome, weather]);
+  }, [mode, area, bg, showDate, showLocation, hideHome, weather, showText]);
 
   const showPreview = async () => {
     if (!imageId || !frame) return;
@@ -163,6 +165,8 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
               onHideHome={setHideHome}
               weather={weather}
               onWeather={setWeather}
+              showText={showText}
+              onShowText={setShowText}
               frameId={frame?.id}
             />
           </div>

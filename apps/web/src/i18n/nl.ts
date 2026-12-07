@@ -270,6 +270,8 @@ export const nl: Catalogue = {
   'assign.caption_date': 'Datum',
   'assign.caption_place': 'Plaats',
   'assign.caption_weather': 'Weer',
+  'assign.caption_text': 'Titel en tekst',
+  'assign.caption_text_hint': 'Alleen bij foto’s met een titel of beschrijving, zoals de foto van de dag. Getekend als een kaart onderaan.',
   'assign.weather_icon': 'Icoon van de lucht',
   'assign.weather_icon_hint': 'De lucht op dat moment, voor de temperaturen.',
   'assign.weather_high_low': 'Minimum en maximum',

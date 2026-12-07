@@ -90,6 +90,7 @@ export function assignmentOptions(db: DB, a?: Assignment): DisplayOptions {
     showLocation: a.showLocation,
     hideHomeCountry: a.hideHomeCountry,
     weather: a.showWeather ?? null,
+    showText: a.showText,
     ...(c?.type === 'immich_memories' ? { memories: true } : {}),
   };
 }
@@ -140,8 +141,8 @@ export async function renderWelcomeFor(db: DB, frame: Frame, hubUrl: string): Pr
   const landscape = frame.orientation === 'landscape';
   const lang = hubLang(db);
   const params = {
-    // v4: bigger logo, smaller QR and even margins in both orientations.
-    v: 4,
+    // v4: bigger logo, smaller QR and even margins in both orientations. v5: Manrope.
+    v: 5,
     welcome: true,
     width: frame.width,
     height: frame.height,

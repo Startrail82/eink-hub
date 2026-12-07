@@ -154,7 +154,9 @@ export function Chips<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cx('flex w-full gap-1.5 rounded-full border border-line/60 bg-surface-2 p-1', className)}>
+    // Equal widths while the labels fit; a chip never shrinks below its label, so they wrap
+    // onto another row instead (long translations, narrow dialogs).
+    <div className={cx('flex w-full flex-wrap gap-1.5 rounded-[20px] border border-line/60 bg-surface-2 p-1', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -162,7 +164,7 @@ export function Chips<T extends string>({
           aria-pressed={o.on}
           onClick={() => o.onChange(!o.on)}
           className={cx(
-            'relative min-w-0 flex-1 truncate rounded-full px-7 py-1.5 text-center text-[13px] font-semibold whitespace-nowrap transition',
+            'relative min-w-fit flex-1 rounded-full px-7 py-1.5 text-center text-[13px] font-semibold whitespace-nowrap transition',
             o.on ? 'bg-surface text-ink shadow-soft' : 'text-muted hover:text-ink',
           )}
         >

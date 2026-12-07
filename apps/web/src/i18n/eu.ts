@@ -270,6 +270,8 @@ export const eu: Messages = {
   'assign.caption_date': 'Data',
   'assign.caption_place': 'Kokalekua',
   'assign.caption_weather': 'Eguraldia',
+  'assign.caption_text': 'Izenburua eta testua',
+  'assign.caption_text_hint': 'Izenburua edo deskribapena duten argazkietan bakarrik, eguneko argazkia esaterako. Beheko aldean txartel gisa marrazten da.',
   'assign.weather_icon': 'Zeruaren ikonoa',
   'assign.weather_icon_hint': 'Une horretako zerua, tenperaturen aurretik.',
   'assign.weather_high_low': 'Minimoa eta maximoa',

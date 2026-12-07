@@ -9,8 +9,7 @@ each package's `node_modules` folder.
 
 | Component | License | Where |
 | --- | --- | --- |
-| [Manrope](https://github.com/sharanda/manrope) (via `@fontsource-variable/manrope`) | SIL Open Font License 1.1 | Web UI font |
-| [Inter](https://rsms.me/inter/) (Debian `fonts-inter`) | SIL Open Font License 1.1 | Text drawn on photos |
+| [Manrope](https://github.com/sharanda/manrope) (via `@fontsource-variable/manrope`, and `apps/server/assets/fonts/Manrope.ttf` from Google Fonts) | SIL Open Font License 1.1 | Web UI font, and text drawn on photos |
 | [sharp](https://sharp.pixelplumbing.com/) / libvips | Apache-2.0 / LGPL-3.0-or-later | Image processing |
 | [Lucide](https://lucide.dev/) (`lucide-react`, `lucide`) | ISC | Icons in the web UI, and the weather icon drawn on photos |
 | [node-ble](https://github.com/chrvadala/node-ble) with [`@jellybrick/dbus-next`](https://github.com/JellyBrick/node-dbus-next) | MIT | Bluetooth wake through BlueZ |
