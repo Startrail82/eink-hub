@@ -104,11 +104,11 @@ jobs:
           "$GHCR_IMAGE:$GITHUB_REF_NAME"
 
   # The project website (docs-site/, VitePress) on GitHub Pages. Every deploy
-  # rebuilds the docs of every release from its tag (Pages replaces the whole
-  # site), so people on an older version can still read theirs: latest release
-  # at the root, older ones under /vX.Y.Z/. Only on tags: unreleased docs
-  # describe what no image ships, so they go live with the next release. Needs
-  # the full history and tags, also for the "last updated" dates.
+  # rebuilds the docs of the last 5 releases from their tags (Pages replaces the
+  # whole site), so people on a recent older version can still read theirs:
+  # latest release at the root, older ones under /vX.Y.Z/. Only on tags:
+  # unreleased docs describe what no image ships, so they go live with the next
+  # release. Needs the full history and tags, also for the "last updated" dates.
   pages:
     needs: [check-version, test]
     runs-on: ubuntu-latest

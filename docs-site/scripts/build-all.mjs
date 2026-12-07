@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Builds the docs of every release, so people on an older version can read their own docs.
+ * Builds the docs of the last few releases, so people on a recent older version can read
+ * their own docs.
  *
  *   public/            latest release (what the site opens with)
- *   public/vX.Y.Z/     every older release that has a docs-site/
+ *   public/vX.Y.Z/     the older releases kept (DOCS_KEEP in all, latest included; default 5)
  *   (main's docs only until there is a release: no image ships them, so nobody runs it)
  *   public/versions.json   the list the version switcher reads at runtime
  *
- * GitHub Pages replaces the whole site on every deploy, so all versions are rebuilt from their
- * git tags each time (CI needs the full history and tags: fetch-depth 0).
+ * GitHub Pages replaces the whole site on every deploy, so the kept versions are rebuilt from
+ * their git tags each time (CI needs the full history and tags: fetch-depth 0).
  *
  * Usage: node docs-site/scripts/build-all.mjs   (from anywhere inside the repo)
  */
@@ -20,6 +21,8 @@ import path from 'node:path';
 // In CI the Pages workflow sets DOCS_ROOT to where the site is served: /eink-hub/ on
 // yayitazale.github.io.
 const ROOT_BASE = process.env.DOCS_ROOT ?? '/';
+// How many releases get docs, the latest included. Older ones drop off the site and the switcher.
+const KEEP = Math.max(1, Number.parseInt(process.env.DOCS_KEEP ?? '5', 10) || 5);
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const repo = git('rev-parse', '--show-toplevel');
 const out = path.join(repo, 'public');
@@ -38,7 +41,8 @@ const hasDocs = (ref) => {
 
 const releases = git('tag', '--list', 'v*', '--sort=-v:refname')
   .split('\n')
-  .filter((t) => /^v\d+\.\d+\.\d+$/.test(t) && hasDocs(t));
+  .filter((t) => /^v\d+\.\d+\.\d+$/.test(t) && hasDocs(t))
+  .slice(0, KEEP);
 const latest = releases[0] ?? null;
 
 function build(dir, base, version, outDir) {
