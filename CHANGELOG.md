@@ -10,23 +10,56 @@ Generated automatically from commit messages. The 0.1.0 entry is written by
 hand: it summarises everything before the first release. Notes under
 Unreleased are also written by hand and move into the next release.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-07
 
 ### Added
 
 - **frames**: A frame's resolution can be set when the device doesn't report it. For a BLOOMIN8 whose firmware leaves it out, picking the screen size fills in that panel's resolution, which stays editable, and adding such a Canvas asks for its size right away (detected automatically, and locked, when the Canvas reports its panel model) (a 28.5" Canvas no longer stays at 1200 × 1600). A SwitchBot's follows its size. A resolution the device reports is shown as detected and can't be changed. Thanks to [@Startrail82](https://github.com/Startrail82) for finding and first fixing it in [#48](https://github.com/yayitazale/eink-hub/pull/48) ([#49](https://github.com/yayitazale/eink-hub/issues/49))
+- **logs**: Translated service errors and a Logs page with an error log ([e4d4d3be](https://github.com/yayitazale/eink-hub/commit/e4d4d3be1ae18767d832a27d92f1925580e76ba4))
+- **simulator**: Test Canvases sleep and wake like the real one ([d861731c](https://github.com/yayitazale/eink-hub/commit/d861731c52f0edabd220724c79d887d1cb7befd1))
+- **canvas**: Gallery thumbnails, and a preview before showing on the Canvas ([1bdb18f1](https://github.com/yayitazale/eink-hub/commit/1bdb18f16d29b494634c8560f2abdf94365b5b1d))
+- **switchbot**: Upload pictures as base64, no public address needed ([3516cd12](https://github.com/yayitazale/eink-hub/commit/3516cd1257593154fef39bac789a4aaa319a755b))
+- **switchbot**: Log SwitchBot's answers to uploads, and note the change in the changelog ([d7cfa543](https://github.com/yayitazale/eink-hub/commit/d7cfa543b630ef0d1f900576dfd65bcaee6c927f))
+- **openframe**: Require the panel resolution on every poll ([e7f43519](https://github.com/yayitazale/eink-hub/commit/e7f435192a0d045e08b4a3bc787d678d97b4f061))
+- **frames**: Set the resolution from the screen size, or by hand ([5216f585](https://github.com/yayitazale/eink-hub/commit/5216f5857ca1d8b0fffb0f529465404cfeb1f9bc))
+- **frames**: Lock the screen size detected from the panel part number ([26a03d4d](https://github.com/yayitazale/eink-hub/commit/26a03d4d25cae997a7e0897b1038d8c89302f4ff))
+- **sources**: Uploads as a source, and what a source can do (pick, fill) ([60fc2c6e](https://github.com/yayitazale/eink-hub/commit/60fc2c6ea4bacf0626a0ea9938515d4e8beb9679))
+- **sources**: Tabs from GET /api/sources and a generic browse API ([cdd98452](https://github.com/yayitazale/eink-hub/commit/cdd98452050147b0bdd6f4608e6f40c260c90ccc)) by [@Startrail82](https://github.com/Startrail82)
+- **collections**: Source-first New collection, Photo sources settings, manual-only fix ([beac36f4](https://github.com/yayitazale/eink-hub/commit/beac36f47477de63fe011bcf4a59c9608cd4848e))
+- **collections**: Name new collections in place, primary Sync, "Add more" ([fa78ffd1](https://github.com/yayitazale/eink-hub/commit/fa78ffd1e80ebddd15a87e7d7057deda58f7e227))
+- **collections**: Pick pictures from your other collections in "Add more" ([b1e81cbc](https://github.com/yayitazale/eink-hub/commit/b1e81cbc0d6297c3db41a289c35a2cdaa0c6f0d1))
 
 ### Changed
 
-- **ui**: **Breaking for the menu and for bookmarks:** the **Library** and the **Immich** page are now one menu entry, **Collections**. It holds what a Canvas shows: **hand-picked** collections (single pictures from any source) and **automatic** ones (filled by one source with its settings). **New collection** starts by asking where the photos come from (**Uploads**, **Immich**, **AI images**, or an empty collection) and then shows that source's step: upload or pick photos, browse Immich to make a synced collection or pick single photos, or describe the AI pictures. In a hand-picked collection, **Add more** opens the same pickers, plus your other collections (AI ones included) to pick pictures from. From any collection, selected pictures can be added to a hand-picked one. **Settings** has one **Photo sources** tab with the Uploads, Immich and AI blocks instead of the separate Immich and AI tabs; uploading can be turned off there, and it shows how much space uploads take and can delete them all. Only a hand-picked collection accepts single pictures: every way of adding them now refuses an automatic collection. Collections you already have are unchanged and keep working on every Canvas. The API gains `GET /api/sources` (what each source can do and whether it is set up), a generic way to look through a source and pick its pictures (`GET /api/sources/:id/items` and `POST /api/sources/:id/import`), `GET /api/settings/uploads` and `DELETE /api/settings/uploads/items`, and `uploadsEnabled` in `/api/settings`; `/api/immich/search` and `/api/immich/import` keep working as before, and `GET /api/images` gains `origin=uploads`. The old pages are now `/collections` (a collection opens with `?album=ID`); `/library`, `/sources` and `/immich` redirect there, so bookmarks keep working. ([#52](https://github.com/yayitazale/eink-hub/issues/52))
-
+- **ui**: **Breaking for the menu and for bookmarks:** the **Library** and the **Immich** page are now one menu entry, **Collections**. It holds what a Canvas shows: **hand-picked** collections (single pictures from any source) and **automatic** ones (filled by one source with its settings). **New collection** starts by asking where the photos come from (**Uploads**, **Immich**, **AI images**, or an empty collection) and then shows that source's step: upload or pick photos, browse Immich to make a synced collection or pick single photos, or describe the AI pictures. In a hand-picked collection, **Add more** opens the same pickers, plus your other collections (AI ones included) to pick pictures from. From any collection, selected pictures can be added to a hand-picked one. **Settings** has one **Photo sources** tab with the Uploads, Immich and AI blocks instead of the separate Immich and AI tabs; uploading can be turned off there, and it shows how much space uploads take and can delete them all. Only a hand-picked collection accepts single pictures: every way of adding them now refuses an automatic collection. Collections you already have are unchanged and keep working on every Canvas. The API gains `GET /api/sources` (what each source can do and whether it is set up), a generic way to look through a source and pick its pictures (`GET /api/sources/:id/items` and `POST /api/sources/:id/import`), `GET /api/settings/uploads` and `DELETE /api/settings/uploads/items`, and `uploadsEnabled` in `/api/settings`; `/api/immich/search` and `/api/immich/import` keep working as before, and `GET /api/images` gains `origin=uploads`. The old pages are now `/collections` (a collection opens with `?album=ID`); `/library`, `/sources` and `/immich` redirect there, so bookmarks keep working. ([#52](https://github.com/yayitazale/eink-hub/issues/52)) Thanks to [@Startrail82](https://github.com/Startrail82), who proposed it and built it in [#53](https://github.com/yayitazale/eink-hub/pull/53) and [#54](https://github.com/yayitazale/eink-hub/pull/54).
 - **openframe**: **Breaking for your own Open Frame clients:** `w` and `h` are now required on every `GET /of/v1/display`; a poll without them gets `400 {"error": "resolution_required"}`. The example ESP32 and Raspberry Pi clients already send them ([#49](https://github.com/yayitazale/eink-hub/issues/49))
-
 - **switchbot**: The hub uploads pictures to SwitchBot's cloud itself (base64), so SwitchBot frames no longer need a public https address. Also supports the AI Art Frame 2, makes room in a full album by deleting the oldest picture, and logs SwitchBot's answers in Server logs ([#47](https://github.com/yayitazale/eink-hub/pull/47))
+- **sources**: One interface for dynamic sources ([a44f6dbc](https://github.com/yayitazale/eink-hub/commit/a44f6dbcaa0a262cbc00cf1f4995e10fcaa49eb7))
+- **sources**: Fill and browse as optional capabilities, Uploads as a browse-only source, GET /api/sources ([07c48b1c](https://github.com/yayitazale/eink-hub/commit/07c48b1cd9cc927bd7b43d7fdf1610542e27ca1e))
 
 ### Removed
 
 - The "public address for cloud frames" setting and `CLOUD_URL`. If you only exposed `/u/img/` to the internet for SwitchBot (Tailscale Funnel, reverse proxy, Cloudflare Tunnel), you can turn that off ([#47](https://github.com/yayitazale/eink-hub/pull/47))
+
+### Fixed
+
+- **pull**: Deliver a picture queued while a pull Canvas slept once the hub finds it awake ([4814ec76](https://github.com/yayitazale/eink-hub/commit/4814ec7617a091c4d07dadc2da7c17e049c99e40))
+- **collections**: Show Uploads as turned off, not chosen, when uploading is off ([cf7f64d9](https://github.com/yayitazale/eink-hub/commit/cf7f64d9e5f1501cbd783bfe2dbd9776e9dc1579))
+- **collections**: The name field of a new collection like the other forms ([36ca7462](https://github.com/yayitazale/eink-hub/commit/36ca7462998d11309b8463f7aa103e3f8fb912f4))
+- **collections**: List photo sources that are off or not set up last ([6c9cfa11](https://github.com/yayitazale/eink-hub/commit/6c9cfa119b1ea1d93b15f2e1e675e2898c772c55))
+- **collections**: Keep the dialog at the source's step when browsing ([22cd14d8](https://github.com/yayitazale/eink-hub/commit/22cd14d8eff86556a5fe08d6a7f207d518dfb878))
+
+### Documentation
+
+- Move the image provider guide under Development, drop the GitLab notes ([3b8abd5b](https://github.com/yayitazale/eink-hub/commit/3b8abd5b44f5ce5a28c3453c3d02e8721414789f))
+- Rewrite the contributing guide for outside contributors ([cef35a97](https://github.com/yayitazale/eink-hub/commit/cef35a97ccaee667dcecb9e4601f2663f5a45f94))
+- Explain how to develop, test and send a weather or image provider ([91bb296b](https://github.com/yayitazale/eink-hub/commit/91bb296b53f9d60cdf96fe1897adfc2176233ea3))
+- **changelog**: Describe the Collections page and Photo sources settings ([f8099785](https://github.com/yayitazale/eink-hub/commit/f80997858ef8cfc41319b6ee595bad6d009ad985))
+- Animated GIFs instead of the old screenshots, and the Collections menu ([1c0e7aa3](https://github.com/yayitazale/eink-hub/commit/1c0e7aa309497a745b38a357575ca36fe7c31c47))
+
+### Maintenance
+
+- **web**: Leave the TypeScript build cache as upstream has it ([6f2f4998](https://github.com/yayitazale/eink-hub/commit/6f2f49980f02ea1409cad10b3acc2a88949b647f))
 
 ## [0.11.0] - 2026-12-03
 
