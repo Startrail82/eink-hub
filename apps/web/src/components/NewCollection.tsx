@@ -23,11 +23,14 @@ const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: stri
   ai: { icon: <Sparkles className="size-6" />, title: 'library.ai', hint: 'sources.card_ai', browse: false },
 };
 
-/** The sources to offer: those the server has and this app knows, set up or not (one not set up says how). */
+/**
+ * The sources to offer: those the server has and this app knows, set up or not (one not set up
+ * says how). The usable ones come first; those turned off or not set up go last.
+ */
 function useOffered(browseOnly: boolean) {
   const sources = useSources();
   const list = (sources.data ?? []).filter((s) => cards[s.id] && (!browseOnly || cards[s.id].browse));
-  return { loading: sources.isLoading, list };
+  return { loading: sources.isLoading, ready: list.filter((s) => s.configured), unavailable: list.filter((s) => !s.configured), list };
 }
 
 /** Uploads turned off in Settings is not "not set up": it is off, and cannot be chosen. */
@@ -137,6 +140,21 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
     );
   const info = offered.list.find((s) => s.id === source);
   const nameOf = (id: string) => (cards[id].title ? t(cards[id].title!) : cards[id].name!);
+  const sourceCard = (s: SourceInfo) => (
+    <OptionCard
+      key={s.id}
+      selected={source === s.id}
+      onSelect={() => {
+        setSource(s.id);
+        setPending(null);
+      }}
+      icon={cards[s.id].icon}
+      title={nameOf(s.id)}
+      hint={hintOf(s, t)}
+      muted={!s.configured}
+      disabled={isOff(s)}
+    />
+  );
 
   return (
     <Modal open={open} onClose={onClose} title={t('library.new')} wide>
@@ -147,21 +165,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
           <div className="space-y-3">
             <p className="text-[13px] font-semibold text-ink-2">{t('sources.choose')}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label={t('sources.choose')}>
-              {offered.list.map((s) => (
-                <OptionCard
-                  key={s.id}
-                  selected={source === s.id}
-                  onSelect={() => {
-                    setSource(s.id);
-                    setPending(null);
-                  }}
-                  icon={cards[s.id].icon}
-                  title={nameOf(s.id)}
-                  hint={hintOf(s, t)}
-                  muted={!s.configured}
-                  disabled={isOff(s)}
-                />
-              ))}
+              {offered.ready.map(sourceCard)}
               <OptionCard
                 selected={source === 'empty'}
                 onSelect={() => {
@@ -172,6 +176,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
                 title={t('sources.card_empty')}
                 hint={t('sources.card_empty_hint')}
               />
+              {offered.unavailable.map(sourceCard)}
             </div>
           </div>
           {source === 'empty' && (
@@ -303,24 +308,25 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
     pickLabel: (n) => tn('sources.add_n', n),
     busy: add.isPending,
   };
+  const sourceCard = (s: SourceInfo) => (
+    <OptionCard
+      key={s.id}
+      selected={source === s.id}
+      onSelect={() => setSource(s.id)}
+      icon={cards[s.id].icon}
+      title={cards[s.id].title ? t(cards[s.id].title!) : cards[s.id].name!}
+      hint={hintOf(s, t)}
+      muted={!s.configured}
+      disabled={isOff(s)}
+    />
+  );
   return (
     <Modal open={open} onClose={onClose} title={t('sources.add_to_named', { name: collection.name })} wide>
       <div className="space-y-6">
         <div className="space-y-3">
           <p className="text-[13px] font-semibold text-ink-2">{t('sources.choose')}</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t('sources.choose')}>
-            {offered.list.map((s) => (
-              <OptionCard
-                key={s.id}
-                selected={source === s.id}
-                onSelect={() => setSource(s.id)}
-                icon={cards[s.id].icon}
-                title={cards[s.id].title ? t(cards[s.id].title!) : cards[s.id].name!}
-                hint={hintOf(s, t)}
-                muted={!s.configured}
-                disabled={isOff(s)}
-              />
-            ))}
+            {offered.ready.map(sourceCard)}
             <OptionCard
               selected={source === 'collections'}
               onSelect={() => setSource('collections')}
@@ -328,6 +334,7 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
               title={t('nav.collections')}
               hint={t('sources.card_collections')}
             />
+            {offered.unavailable.map(sourceCard)}
           </div>
         </div>
         {source && (
