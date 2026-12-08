@@ -28,4 +28,6 @@ Nothing has to be reachable from the internet. If you ever do expose the hub, th
 | `/of/v1/*` | DIY frames (Open Frame) | `Authorization: Bearer <token>` |
 | `/api/setup`, `/api/display`, `/api/log` | TRMNL firmware | `ID` (MAC) / `Access-Token` headers |
 
+The [API](/api/) section describes them in detail: the [device endpoints](/api/#device-endpoints-stable) and the [management endpoints](/api/#management-endpoints) of the web UI.
+
 Frames only need the device paths, and only on the LAN. The web UI should never be on the public internet without a VPN or an authenticating proxy in front.
