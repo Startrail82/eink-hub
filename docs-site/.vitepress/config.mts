@@ -73,6 +73,7 @@ export default defineConfig({
             { text: 'Uploads', link: '/guide/uploads' },
             { text: 'Immich', link: '/guide/immich' },
             { text: 'AI images', link: '/guide/ai-images' },
+            { text: 'Weather report', link: '/guide/weather-report' },
           ],
         },
       ],
