@@ -25,12 +25,12 @@ FROM node:22-bookworm-slim
 ENV NODE_ENV=production \
     DATA_DIR=/data \
     PORT=8080
-# Fonts for text drawn on photos (date captions, welcome picture); the slim image has none.
-# Inter covers Latin and Cyrillic; fonts-noto-cjk adds Chinese, Japanese and Korean (~60 MB).
+# Text on photos (captions, welcome picture) is drawn in Manrope, shipped in apps/server/assets.
+# fontconfig and fonts-noto-cjk cover what Manrope doesn't: Chinese, Japanese and Korean (~60 MB).
 # `upgrade` pulls Debian security fixes newer than the base image.
 # npm, npx, corepack and yarn are only needed to build: removing them from the
 # runtime image drops the CVEs in their own bundled dependencies.
-RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends fontconfig fonts-inter fonts-noto-cjk \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends fontconfig fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
     && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
@@ -40,6 +40,8 @@ COPY --from=build /app/apps/server/package.json ./apps/server/
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 # Offline place list (GeoNames) for naming where uploaded photos were taken.
 COPY --from=build /app/apps/server/geo ./apps/server/geo
+# Manrope for text drawn on pictures (SIL OFL).
+COPY --from=build /app/apps/server/assets ./apps/server/assets
 COPY --from=build /app/apps/web/dist ./apps/web/dist
 VOLUME /data
 EXPOSE 8080

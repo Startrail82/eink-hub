@@ -10,6 +10,16 @@ Generated automatically from commit messages. The 0.1.0 entry is written by
 hand: it summarises everything before the first release. Notes under
 Unreleased are also written by hand and move into the next release.
 
+## [Unreleased]
+
+### Added
+
+- **imaging**: Pictures can carry a title, a description and a credit. With **Title and text** on under **Label on the photo**, they are drawn as a card in the bottom-left corner, as wide as its text, with the date, place and weather underneath. One shared caption draws this card and the existing label in the Canvas's colours. Sources such as a picture of the day will fill them ([#55](https://github.com/yayitazale/eink-hub/issues/55))
+
+### Changed
+
+- **imaging**: Text on pictures (labels and the welcome picture) is drawn in Manrope, the hub's own typeface, instead of Inter. Pictures are rendered again once.
+
 ## [1.0.0] - 2026-12-07
 
 ### Added

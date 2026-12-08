@@ -270,6 +270,8 @@ export const ja: Catalogue = {
   'assign.caption_date': '日付',
   'assign.caption_place': '場所',
   'assign.caption_weather': '天気',
+  'assign.caption_text': 'タイトルと説明',
+  'assign.caption_text_hint': 'タイトルや説明がある写真のみ（今日の一枚など）。下部にカードとして表示します。',
   'assign.weather_icon': '空のアイコン',
   'assign.weather_icon_hint': 'その時点の空模様を気温の前に表示します。',
   'assign.weather_high_low': '最低・最高気温',

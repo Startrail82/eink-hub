@@ -266,6 +266,14 @@ export const migrations: string[] = [
   CREATE INDEX service_errors_last ON service_errors(last_at DESC);
   CREATE INDEX service_errors_fingerprint ON service_errors(fingerprint, last_at DESC);
   `,
+  // v17: what a source says about a picture (NASA, Wikimedia, ...), drawn as a plate with a title
+  // and text when the schedule asks for it (assignments.show_text).
+  `
+  ALTER TABLE images ADD COLUMN title TEXT;
+  ALTER TABLE images ADD COLUMN description TEXT;
+  ALTER TABLE images ADD COLUMN credit TEXT;
+  ALTER TABLE assignments ADD COLUMN show_text INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {
