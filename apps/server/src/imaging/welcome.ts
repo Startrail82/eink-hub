@@ -1,6 +1,7 @@
 import sharp, { type OverlayOptions } from 'sharp';
 import QRCode from 'qrcode';
 import { targetSize } from './pipeline.js';
+import { FONT_FILE, font } from './fonts.js';
 
 // Same mark as apps/web/public/favicon.svg.
 const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="8" y="4" width="48" height="56" rx="6" fill="#1d1c1a"/><rect x="14" y="10" width="36" height="44" rx="2" fill="#f4f1eb"/><circle cx="32" cy="28" r="7" fill="#e2725b"/><path d="M18 50l10-10 6 6 6-8 6 12z" fill="#7a9e7e"/></svg>`;
@@ -10,8 +11,8 @@ const MUTED = '#6f6a62';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-async function text(markup: string, font: string, maxWidth: number) {
-  return sharp({ text: { text: markup, font, dpi: 72, rgba: true, width: maxWidth, align: 'centre', wrap: 'word-char' } })
+async function text(markup: string, fontName: string, maxWidth: number) {
+  return sharp({ text: { text: markup, font: fontName, fontfile: FONT_FILE, dpi: 72, rgba: true, width: maxWidth, align: 'centre', wrap: 'word-char' } })
     .png()
     .toBuffer({ resolveWithObject: true });
 }
@@ -79,12 +80,12 @@ async function brandStack(o: WelcomeOptions, unit: number, colW: number): Promis
   const logo = await sharp(Buffer.from(LOGO), { density: 600 }).resize(logoSize, logoSize).png().toBuffer();
   const title = await text(
     `<span foreground="${INK}" letter_spacing="${Math.round(unit * 0.004) * 1024}">E-INK HUB</span>`,
-    `Inter,Arial,DejaVu Sans,Sans Bold ${Math.round(unit * 0.055)}`,
+    font('Bold', Math.round(unit * 0.055)),
     colW,
   );
   const name = await text(
     `<span foreground="${MUTED}">${esc(o.name)}</span>`,
-    `Inter,Arial,DejaVu Sans,Sans Medium ${Math.round(unit * 0.034)}`,
+    font('Medium', Math.round(unit * 0.034)),
     Math.round(colW * 0.85),
   );
   return {
@@ -99,7 +100,7 @@ async function brandStack(o: WelcomeOptions, unit: number, colW: number): Promis
 
 /** QR code to the hub with its hint, or the "configure the URL" hint without one. */
 async function qrStack(o: WelcomeOptions, unit: number, colW: number): Promise<Stack> {
-  const hintFont = `Inter,Arial,DejaVu Sans,Sans Medium ${Math.round(unit * 0.03)}`;
+  const hintFont = font('Medium', Math.round(unit * 0.03));
   if (!o.url) {
     const hint = await text(`<span foreground="${MUTED}">${esc(o.configureText)}</span>`, hintFont, Math.round(colW * 0.8));
     return { layers: [{ buf: hint.data, width: hint.info.width, height: hint.info.height }], gaps: [] };

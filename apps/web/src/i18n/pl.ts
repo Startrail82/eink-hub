@@ -278,6 +278,8 @@ export const pl: Catalogue = {
   'assign.caption_date': 'Data',
   'assign.caption_place': 'Miejsce',
   'assign.caption_weather': 'Pogoda',
+  'assign.caption_text': 'Tytuł i opis',
+  'assign.caption_text_hint': 'Tylko dla zdjęć z tytułem lub opisem, np. zdjęcia dnia. Rysowane jako karta na dole.',
   'assign.weather_icon': 'Ikona nieba',
   'assign.weather_icon_hint': 'Niebo w tej chwili, przed temperaturami.',
   'assign.weather_high_low': 'Minimum i maksimum',

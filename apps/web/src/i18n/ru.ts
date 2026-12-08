@@ -278,6 +278,8 @@ export const ru: Catalogue = {
   'assign.caption_date': 'Дата',
   'assign.caption_place': 'Место',
   'assign.caption_weather': 'Погода',
+  'assign.caption_text': 'Название и текст',
+  'assign.caption_text_hint': 'Только для снимков с названием или описанием, например фото дня. Рисуется карточкой внизу.',
   'assign.weather_icon': 'Значок неба',
   'assign.weather_icon_hint': 'Небо в этот момент, перед температурой.',
   'assign.weather_high_low': 'Минимум и максимум',

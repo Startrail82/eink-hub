@@ -82,6 +82,24 @@ Immich keeps `POST /api/immich/search` and `POST /api/immich/import` as aliases 
 
 Pictures from every source are rows of the `images` table. `images.source` is `local` (a file in the data folder: an upload or a picture a source made) or `immich`. The Uploads source lists the `local` pictures that no source made (`uploadsOnly` in `lib/sources/uploads.ts`), also as `GET /api/images?origin=uploads`. Only a hand-picked collection accepts single pictures: every way of adding them (`POST /api/collections/:id/items`, `POST /api/sources/:id/import` with a `collectionId`, an upload with `?collectionId=`, and `imageIds` when creating a collection) checks it with `manualCollection` (`lib/collections.ts`) before anything is imported, and answers `400 manual_only` otherwise. An automatic collection is filled by its source alone; its pictures can be copied into a hand-picked collection, and the AI source's `prune` never deletes a picture that is also in another collection. Uploading can be turned off (`uploadsEnabled`, **Settings > Photo sources > Uploads**), which also lists the space uploads take (`GET /api/settings/uploads`) and can delete them all (`DELETE /api/settings/uploads/items`).
 
+## What is written on a picture
+
+Every picture can carry a caption, drawn in one place: `drawCaption` in `apps/server/src/imaging/caption.ts`. A caption (`Caption`) has four parts, and each one is optional:
+
+- `title` is the picture's name, from `images.title`.
+- `text` is a few sentences about it, from `images.description`. It is cut to a few lines and ends in "…" when it doesn't fit.
+- `details` is the date, place and weather that a schedule switches on, joined by " · " (`photoCaption` in `lib/images.ts`).
+- `credit` is the author, copyright or licence, from `images.credit`.
+
+The layout follows from what is there:
+
+- With a title or a text, the caption is a **plate**: a card in the bottom-left corner, as wide as its text (at most the picture's width), with the title, the text, then the details and the credit in smaller type.
+- Otherwise it is the one-line **pill** in the bottom-left corner, with the details and the credit.
+
+Both layouts use the Canvas's label colours (`imaging/pill.ts`), including the automatic ones.
+
+A source that knows about its pictures fills `title`, `description` and `credit` when it stores them. This is the case for a picture of the day, which comes with an explanation and an author. Leave them `NULL` when the source has nothing. Only pictures that have one of these get the plate, and pictures without one keep their render hash.
+
 ## Links and menu
 
 The menu has one entry, **Collections** (`/collections`); the open collection is in the URL (`?album=ID`). `/library` redirects there keeping `?album=`, and `/sources` and `/immich` redirect to it too. **Settings > Photo sources** is `/settings?tab=sources`.

@@ -270,6 +270,8 @@ export const zhTW: Catalogue = {
   'assign.caption_date': '日期',
   'assign.caption_place': '地點',
   'assign.caption_weather': '天氣',
+  'assign.caption_text': '標題和說明',
+  'assign.caption_text_hint': '僅適用於有標題或說明的圖片（例如每日一圖）。以卡片形式顯示在底部。',
   'assign.weather_icon': '天空圖示',
   'assign.weather_icon_hint': '該時刻的天空，顯示在氣溫前。',
   'assign.weather_high_low': '最低和最高氣溫',

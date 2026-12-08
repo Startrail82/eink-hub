@@ -270,6 +270,8 @@ export const ko: Catalogue = {
   'assign.caption_date': '날짜',
   'assign.caption_place': '장소',
   'assign.caption_weather': '날씨',
+  'assign.caption_text': '제목과 설명',
+  'assign.caption_text_hint': '제목이나 설명이 있는 사진에만 표시됩니다(오늘의 사진 등). 아래쪽에 카드로 그려집니다.',
   'assign.weather_icon': '하늘 아이콘',
   'assign.weather_icon_hint': '그 시점의 하늘을 기온 앞에 표시합니다.',
   'assign.weather_high_low': '최저·최고 기온',

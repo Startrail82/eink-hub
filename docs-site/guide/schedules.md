@@ -46,8 +46,9 @@ A schedule can draw a small label in the bottom-left corner of each photo. Under
 - **Date**: the date it was taken ("X years ago today" for *On this day*).
 - **Place**: the city and country where it was taken, from the photo's GPS data. For [Immich](/guide/immich) photos it is the place Immich shows. For photos uploaded to the hub, the hub looks up the nearest town in a built-in list of places ([GeoNames](https://www.geonames.org), CC BY 4.0), with no Immich or internet needed. Photos without GPS data have no place.
 - **Weather**: the [weather](/guide/locations#weather) at the Canvas's location when the photo changes, with the options below.
+- **Title and text**: the picture's title, a few lines about it and who made it, for pictures whose source gives them (like a picture of the day). They are drawn as a card in the bottom-left corner, with the date, place and weather underneath. Pictures without a title or text keep the small label. This option is off by default.
 
-With all three on, the label reads like `6 October 2019 · Rome, Italy · low 2°, high 10° · 80% rain`. With none, there is no label. The same options are offered when you [send a photo by hand](/guide/sources#send-a-photo-by-hand).
+With the first three on, the label reads like `6 October 2019 · Rome, Italy · low 2°, high 10° · 80% rain`. With none, there is no label. The same options are offered when you [send a photo by hand](/guide/sources#send-a-photo-by-hand).
 
 ### Weather in the label
 
@@ -62,7 +63,7 @@ Under the options the hub shows how the weather part would read right now. A pic
 
 ### Label colours
 
-The colours and the opacity of the label are set per Canvas, under **Settings → Label colours**. It is white and solid by default; a see-through label can look slightly grainy on a colour e-ink panel. With **Automatic colours** the hub looks at the photo where the label goes and draws a light label over dark areas and a dark one over light areas, tinted with the photo's own tone (plain white or black on frames the hub dithers to a few colours).
+The colours and the opacity of the label, and of the title and text card, are set per Canvas, under **Settings → Label colours**. It is white and solid by default; a see-through label can look slightly grainy on a colour e-ink panel. With **Automatic colours** the hub looks at the photo where the label goes and draws a light label over dark areas and a dark one over light areas, tinted with the photo's own tone (plain white or black on frames the hub dithers to a few colours). Text on pictures is drawn in the hub's own typeface, Manrope. Text on pictures is drawn in the hub's own typeface, Manrope.
 
 With **Place** on, **Leave out the home country** shows only the city for photos taken in the country of the Canvas's location. That is the hub's location from *Settings → Location*, or the Canvas's own one if you set it under the Canvas's *Settings → Location*.
 

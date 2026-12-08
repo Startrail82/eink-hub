@@ -215,6 +215,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     showLocation?: (typeof locationModes)[number];
     hideHomeCountry?: boolean;
     weather?: unknown;
+    showText?: boolean;
     matchOrientation?: boolean;
     enabled?: boolean;
   }
@@ -276,6 +277,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       showLocation: locationModes.includes(b.showLocation!) ? b.showLocation! : (prev?.showLocation ?? 'off'),
       hideHomeCountry: typeof b.hideHomeCountry === 'boolean' ? b.hideHomeCountry : (prev?.hideHomeCountry ?? false),
       showWeather: weather === undefined ? (prev?.showWeather ?? null) : weather,
+      showText: typeof b.showText === 'boolean' ? b.showText : (prev?.showText ?? false),
       matchOrientation: typeof b.matchOrientation === 'boolean' ? b.matchOrientation : (prev?.matchOrientation ?? false),
       enabled,
     };
