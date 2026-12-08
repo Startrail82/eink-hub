@@ -4,11 +4,16 @@ import { useToast } from '../components/ui';
 
 export const useFrames = () => useQuery({ queryKey: ['frames'], queryFn: () => api.get<Frame[]>('/api/frames'), refetchInterval: 30_000 });
 // Faster while a photo waits: it goes out the moment the Canvas is found awake (phone, button).
+// Faster still while a Virtual frame waits for a screen, so the page shows it paired right away.
 export const useFrame = (id: number) =>
   useQuery({
     queryKey: ['frames', id],
     queryFn: () => api.get<Frame>(`/api/frames/${id}`),
-    refetchInterval: (q) => (q.state.data?.pendingImageId ? 10_000 : 30_000),
+    refetchInterval: (q) => {
+      const f = q.state.data;
+      if ((f?.config.pairUntil ?? 0) > Date.now()) return 3_000;
+      return f?.pendingImageId ? 10_000 : 30_000;
+    },
   });
 /** The sources the hub knows, what each can do and whether it is set up (`GET /api/sources`). */
 export const useSources = () => useQuery({ queryKey: ['sources'], queryFn: () => api.get<SourceInfo[]>('/api/sources') });

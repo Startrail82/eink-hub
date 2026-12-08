@@ -60,12 +60,5 @@ export async function wakeWithThisDevice(onPicked?: () => void) {
   }
 }
 
-/** Test Canvases have no radio: play the same steps (pick, then pulse) without the browser's picker. */
-export async function simulateWake(onPicked?: () => void) {
-  await new Promise((r) => setTimeout(r, 1500));
-  onPicked?.();
-  await new Promise((r) => setTimeout(r, 1500));
-}
-
 /** The user closed the picker: not an error worth a toast. */
 export const isPickerCancelled = (err: unknown) => err instanceof DOMException && err.name === 'NotFoundError';

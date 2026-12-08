@@ -6,7 +6,7 @@
 
 ## How it was tested
 
-<!-- Real frame (model / firmware), Test Canvas, fake-frame simulator, unit tests… -->
+<!-- Real frame (model / firmware), Virtual frame, fake-frame simulator, unit tests… -->
 
 ## Checklist
 

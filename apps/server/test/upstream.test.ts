@@ -248,7 +248,7 @@ describe('upstream pull protocol', () => {
     }
   });
 
-  it('a test Canvas sleeps like the real one: silent asleep, woken by its button without pulling', async () => {
+  it('the simulator sleeps like the real one: silent asleep, woken by its button without pulling', async () => {
     const pulls: string[] = [];
     const hub = Fastify();
     hub.get('/eink_pull', async (req) => {

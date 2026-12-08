@@ -104,6 +104,9 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
 
 export const DEFAULT_MAX_POLL_MINUTES = 60;
 const MIN_POLL_S = 60;
+/** A browser has no battery: it checks often, so a photo sent by hand shows up within seconds. */
+const VIRTUAL_MAX_POLL_S = 30;
+const VIRTUAL_MIN_POLL_S = 10;
 
 /**
  * Seconds a DIY frame should sleep: until the next change, but never longer than its maximum
@@ -115,6 +118,7 @@ export function pollSeconds(ctx: Ctx, frame: Frame, next: Date, now = new Date()
   // Quiet only when every schedule is outside its active hours.
   const plans = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
   const quiet = plans.length > 0 && plans.every((a) => a.activeFrom && a.activeTo && !inWindow(now, a.activeFrom, a.activeTo));
-  const max = (frame.config?.maxPollMinutes ?? DEFAULT_MAX_POLL_MINUTES) * 60;
-  return Math.max(MIN_POLL_S, quiet ? untilNext : Math.min(untilNext, max));
+  const virtual = frame.kind === 'virtual';
+  const max = frame.config?.maxPollMinutes ? frame.config.maxPollMinutes * 60 : virtual ? VIRTUAL_MAX_POLL_S : DEFAULT_MAX_POLL_MINUTES * 60;
+  return Math.max(virtual ? VIRTUAL_MIN_POLL_S : MIN_POLL_S, quiet ? untilNext : Math.min(untilNext, max));
 }

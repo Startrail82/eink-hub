@@ -57,3 +57,20 @@ export class TrmnlDriver implements FrameDriver {
     this.format = frame.config?.format ?? { type: 'bmp', palette: 'bw' };
   }
 }
+
+/**
+ * A browser showing the Canvas: an old tablet, a kiosk screen, a TV (upstream/virtual.ts).
+ * Its page polls the hub like a DIY frame; anything else can fetch the plain image URL.
+ * Full colour JPEG, or a palette PNG to preview how an e-ink panel would draw it.
+ */
+export class VirtualDriver implements FrameDriver {
+  readonly kind = 'virtual' as const;
+  readonly capabilities = PULL_ONLY;
+  readonly layout = 'as-hung' as const;
+  readonly wakeModel = 'scheduled-pull' as const;
+  readonly format: ImageFormat;
+
+  constructor(frame: Pick<Frame, 'config'>) {
+    this.format = frame.config?.format ?? JPEG;
+  }
+}

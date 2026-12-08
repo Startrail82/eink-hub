@@ -1,6 +1,6 @@
 // Minimal service worker: makes the hub installable and lets the shell open offline.
 // API calls and photos always go to the network — the hub is the source of truth.
-const CACHE = 'eink-hub-v1';
+const CACHE = 'eink-hub-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -20,6 +20,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // Virtual frame pages and pictures are the hub's, not the app's: never cached as the app shell.
+  if (url.pathname.startsWith('/v/')) return;
 
   // Pages: network first so a new deploy shows up immediately; cached shell when offline.
   if (req.mode === 'navigate') {

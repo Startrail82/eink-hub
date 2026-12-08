@@ -72,7 +72,7 @@ export function adminOnly(method: string, url: string) {
     /^\/api\/frames\/\d+\/log$/.test(path) ||
     (/^\/api\/frames\/\d+\/(pull|device-settings)$/.test(path) && method !== 'GET') ||
     path === '/api/frames/discover' ||
-    path === '/api/frames/test' ||
+    /^\/api\/frames\/\d+\/(pair|unpair|image-link)$/.test(path) ||
     path.startsWith('/api/switchbot/') ||
     path.startsWith('/api/users') ||
     path.startsWith('/api/invites')
