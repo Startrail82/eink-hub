@@ -10,9 +10,9 @@ E-Ink Hub keeps your photos, renders them for each frame and changes them on a s
 
 **Canvas → Add Canvas** offers:
 
-- **Search the network** for BLOOMIN8 frames (wake them first by pressing the button on the back).
+- **Search the network** for BLOOMIN8 frames (wake them first by pressing the button on the back). See [BLOOMIN8](/devices/bloomin8).
 - **Add manually**, choosing the kind of frame:
-  - **BLOOMIN8**: by IP address.
+  - **BLOOMIN8**: by IP address. See [BLOOMIN8](/devices/bloomin8).
   - **SwitchBot**: with your SwitchBot token and secret. See [SwitchBot](/devices/switchbot).
   - **TRMNL**: by MAC address. See [TRMNL firmware](/devices/trmnl).
   - **DIY frame**: you get an endpoint and a token for your firmware. See [Build your own](/diy/).
