@@ -19,7 +19,7 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 - Weather from Open-Meteo (no account) or OpenWeatherMap, for the hub's or each frame's location
 - An open protocol for DIY frames, with ESP32 and Raspberry Pi [examples](examples)
 
-![Adding a simulated Canvas: Add Canvas, Add Canvas manually, Simulated Canvas, landscape, a name](docs-site/public/screenshots/add-canvas.gif)
+![Adding a Canvas: Add Canvas, Add Canvas manually, a kind of frame, a name](docs-site/public/screenshots/add-canvas.gif)
 
 <p>
   <img src="docs-site/public/screenshots/new-collection.gif" alt="A new collection from AI images: pick the source, name it and describe the pictures" width="49%" />
@@ -33,7 +33,7 @@ cp .env.example .env   # set LOCAL_URL to this machine's LAN address
 docker compose up -d
 ```
 
-Open `http://<host>:8080`, choose an admin password and **Add Canvas**. No hardware? Add a *Simulated Canvas*.
+Open `http://<host>:8080`, choose an admin password and **Add Canvas**. No hardware? Add a *Virtual frame* and open it in any browser.
 See [Docker](https://yayitazale.github.io/eink-hub/guide/docker) for the details and [Getting started](https://yayitazale.github.io/eink-hub/guide/getting-started) for the rest.
 
 On **Unraid**, install *eink-hub* from Community Applications, with Tailscale support built in: see [Unraid](https://yayitazale.github.io/eink-hub/guide/unraid).

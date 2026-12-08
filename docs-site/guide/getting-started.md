@@ -10,7 +10,7 @@ Run the hub as a single container, with Docker Compose or from Unraid's Apps tab
 
 ## Add a frame
 
-Under **Canvas → Add Canvas**, search the network for BLOOMIN8 frames or add any kind by hand. No hardware yet? Add a **Simulated Canvas**.
+Under **Canvas → Add Canvas**, search the network for BLOOMIN8 frames or add any kind by hand. No hardware yet? Add a [Virtual frame](/devices/virtual) and open it in a browser.
 
 [Adding a Canvas](/guide/canvases)
 

@@ -33,7 +33,7 @@ pull), and the relevant container logs (`docker compose logs eink-hub`).
    [contributing guide](https://yayitazale.github.io/eink-hub/development/#commit-messages).
 4. Check that it builds and the tests pass (see below).
 5. Open a **pull request against `main`**. Describe what changes and why,
-   and how you tested it (real frame model, or the Test Canvas / simulator).
+   and how you tested it (real frame model, or a Virtual frame / the simulator).
    The PR checks (commit messages, build, tests, `npm audit` and the Docker
    build) must be green.
 
@@ -54,8 +54,8 @@ npm test                    # vitest
 npm run build               # type-check and build both apps
 ```
 
-No hardware? Use **Add Canvas → Create test Canvas** in the UI, or the
-`fake-frame` simulator above.
+No hardware? Add a **Virtual frame** in the UI and open its kiosk link, or
+run the `fake-frame` simulator above for BLOOMIN8 behaviour (sleep, Bluetooth wake).
 
 To build and run the Docker image from your checkout:
 
