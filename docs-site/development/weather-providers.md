@@ -1,6 +1,6 @@
 # Adding a weather provider
 
-The Hub gets its [weather](/guide/weather) through a small interface, so another service can be added without touching the rest of the code. [Open-Meteo](https://open-meteo.com/) is the first provider and the default; [OpenWeatherMap](https://openweathermap.org/api/one-call-4) (One Call 4.0, falling back to 3.0, with a key) is the second. The source is chosen under **Settings > Weather**.
+The Hub gets its [weather](/guide/getting-started#weather) through a small interface, so another service can be added without touching the rest of the code. [Open-Meteo](https://open-meteo.com/) is the first provider and the default; [OpenWeatherMap](https://openweathermap.org/api/one-call-4) (One Call 4.0, falling back to 3.0, with a key) is the second. The source is chosen under **Settings > Weather**.
 
 ## What a provider does
 

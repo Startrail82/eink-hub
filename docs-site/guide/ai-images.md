@@ -76,13 +76,13 @@ A prompt can contain placeholders. Each time a picture is made, the Hub replaces
 | `{title}` | RSS only: the headline of the feed item | |
 | `{description}` | RSS only: the summary of the feed item, up to 500 characters | |
 | `{place}` | Where the Canvas is: its location from the place list, with region and country, in English | `Lasarte, Basque Country, Spain` |
-| `{condition}` | The [weather](/guide/weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
+| `{condition}` | The [weather](/guide/getting-started#weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
 | `{temperature}` | The temperature then, in degrees Celsius | `12°C` |
 | `{daypart}` | The part of the day, from the sun at the Canvas: dawn and dusk are the 45 minutes either side of sunrise and sunset | `night`, `dawn`, `morning`, `afternoon`, `dusk`, `evening` |
 | `{sunrise}` | Today's sunrise at the Canvas, local time | `08:02` |
 | `{sunset}` | Today's sunset at the Canvas, local time | `17:44` |
 
-The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the source chosen under **Settings > Weather**. Once the prompt uses a date, time or weather placeholder, **Picture for (hours ahead)** shows under the placeholders: 0 is the moment the picture is made, and up to 47 makes it for later, like the [weather on the photo](/guide/weather#on-the-photo). A picture made at 01:00 for the whole day can use 12 to be made for 13:00: `{date}`, `{time}`, `{season}` and every weather placeholder (`{daypart}`, `{sunrise}` and `{sunset}` included) are then those of 13:00 and of that day. `{place}` and the feed item do not change.
+The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the source chosen under **Settings > Weather**. Once the prompt uses a date, time or weather placeholder, **Picture for (hours ahead)** shows under the placeholders: 0 is the moment the picture is made, and up to 47 makes it for later, like the [weather on the photo](/guide/getting-started#weather-on-the-photo). A picture made at 01:00 for the whole day can use 12 to be made for 13:00: `{date}`, `{time}`, `{season}` and every weather placeholder (`{daypart}`, `{sunrise}` and `{sunset}` included) are then those of 13:00 and of that day. `{place}` and the feed item do not change.
 
 If the prompt uses `{place}` or a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
 

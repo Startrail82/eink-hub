@@ -39,14 +39,38 @@ export default defineConfig({
       '/guide/': [
         {
           text: 'Guide',
+          items: [{ text: 'Getting started', link: '/guide/getting-started' }],
+        },
+        {
+          text: 'Deployment',
+          collapsed: false,
           items: [
-            { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Docker', link: '/guide/docker' },
             { text: 'Unraid', link: '/guide/unraid' },
+          ],
+        },
+        {
+          text: 'Accessing',
+          collapsed: false,
+          items: [
+            { text: 'Accessing the hub', link: '/guide/access' },
             { text: 'Hub addresses', link: '/guide/addresses' },
-            { text: 'Collections & schedules', link: '/guide/schedules' },
+          ],
+        },
+        {
+          text: 'Sources',
+          collapsed: false,
+          items: [
+            { text: 'Overview', link: '/guide/sources' },
+            { text: 'Uploads', link: '/guide/uploads' },
             { text: 'Immich', link: '/guide/immich' },
             { text: 'AI images', link: '/guide/ai-images' },
-            { text: 'Weather', link: '/guide/weather' },
+          ],
+        },
+        {
+          text: 'Using the hub',
+          items: [
+            { text: 'Collections & schedules', link: '/guide/schedules' },
             { text: 'Bluetooth wake', link: '/guide/bluetooth' },
             { text: 'Users & passkeys', link: '/guide/users' },
           ],
@@ -96,6 +120,8 @@ export default defineConfig({
         },
       ],
     },
+    // "On this page" lists ##, ### and #### headings.
+    outline: { level: [2, 4], label: 'On this page' },
     socialLinks: [{ icon: 'github', link: repo }],
     editLink: { pattern: `${repo}/edit/main/docs-site/:path`, text: 'Edit this page on GitHub' },
     search: { provider: 'local' },
