@@ -8,9 +8,7 @@ In **Collections**, press **New collection** and choose **Uploads**, or open a h
 
 The photos land in that collection, and in the Uploads source, so you can pick them again for other collections with **Add more**: choose **Uploads** and select the ones you want. A photo picked for several collections is stored once.
 
-### Date and place
-
-The hub reads when a photo was taken and where from its EXIF data (a photo without a date gets the time it was uploaded). The place is looked up on the hub itself, in a built-in list of places ([GeoNames](https://www.geonames.org), CC BY 4.0), with no internet needed. Both can go in the [label on the photo](/guide/schedules#label-on-the-photo). Photos without GPS data have no place.
+The date and place a photo was taken are read from its EXIF data, for the [label on the photo](/guide/schedules#label-on-the-photo).
 
 ## Settings
 

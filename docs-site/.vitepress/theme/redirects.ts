@@ -9,7 +9,7 @@ const moved: Record<string, string> = {
   'weather#on-the-photo': 'schedules#weather-in-the-label',
   'weather#in-ai-prompts': 'ai-images#placeholders',
   'getting-started#send-a-photo': 'sources#send-a-photo-by-hand',
-  'getting-started#rotate-photos-automatically': 'getting-started#schedules',
+  'getting-started#rotate-photos-automatically': 'schedules#schedules',
   'getting-started#install-with-docker': 'docker#install',
   'getting-started#install-on-unraid': 'unraid',
   'getting-started#update': 'docker#update',

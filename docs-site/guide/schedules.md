@@ -2,16 +2,12 @@
 
 ## Collections
 
-A collection is a set of photos a frame rotates through. They are all under **Collections** in the menu. **New collection** starts by asking where the photos come from (the photo source: **Uploads**, **Immich** or **AI images**), or makes an empty one you fill later. Each source is set up under **Settings > Photo sources**.
+A collection is a set of photos a frame rotates through. They are all under **Collections** in the menu. **New collection** starts by asking where the photos come from (the [source](/guide/sources): **Uploads**, **Immich** or **AI images**), or makes an empty one you fill later.
 
 A collection is one of two kinds:
 
 - **Hand-picked**: single pictures from any source, mixed freely: photos you upload, photos from [Immich](/guide/immich), and so on. In the collection, press **Upload** or **Add more**: pick photos from Uploads, Immich, or any of your other collections (AI ones included). From any collection, even an automatic one, select pictures and press **Add to collection…** to copy them into a hand-picked collection; they stay where they were too.
 - **Automatic**: filled by one source with its own settings, such as an Immich album, person, favourites, smart search or "on this day" (captioned "X years ago today"), or an [AI prompt](/guide/ai-images). It stays in sync by itself. An automatic collection has exactly one source.
-
-What a source can do differs: **Uploads** only lets you pick pictures, **AI generated** only fills automatic collections, **Immich** does both.
-
-An admin can turn uploading off under **Settings > Photo sources > Uploads**. That block also shows how many photos were uploaded and how much space they take, and **Delete all uploads** removes them all, from the hub and from every collection (it asks first, and cannot be undone).
 
 To rename a collection, open it and click its name.
 

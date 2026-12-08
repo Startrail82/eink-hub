@@ -26,27 +26,12 @@ The first time a frame connects it shows a welcome picture with a QR code that o
 
 ## Collections & schedules
 
-The hub is made for frames that change by themselves: you put photos in **collections**, and a **schedule** tells each frame which collection to show and when to change.
+The hub is made for frames that change by themselves:
 
-### Collections
+1. **Make a collection**: under **Collections**, press **New collection** and pick a [source](/guide/sources). The quickest start is **Uploads**: drop some photos in.
+2. **Give the frame a schedule**: under **Schedule**, choose the collection and when it changes.
 
-A collection is a set of photos a frame rotates through, under **Collections** in the menu. **New collection** asks where the photos come from, the [source](/guide/sources):
-
-- **Uploads**: photos you upload yourself. The quickest way to start: choose it and drop some photos.
-- **Immich**: albums, people, favourites or searches from your [Immich](/guide/immich) server, kept in sync.
-- **AI images**: pictures [drawn by an image generator](/guide/ai-images) from a prompt or an RSS feed.
-
-A collection is either **hand-picked** (single photos from any source, mixed) or **automatic** (filled and kept in sync by one source). See [Collections](/guide/schedules#collections).
-
-You can also put any photo on a frame right away: tap it and press **Send**. See [Send a photo by hand](/guide/sources#send-a-photo-by-hand).
-
-### Schedules
-
-Under **Schedule**, give each frame a collection and when to change: every few hours, every day at a time, weekly, monthly or with a cron expression, in random, sequential or newest-first order. A frame can have several schedules, for example one collection in the morning and another in the evening. A schedule can also draw a small label on each photo with its date, place and the weather.
-
-See [Collections & schedules](/guide/schedules) for all the options.
-
-![A new schedule: the Canvas, the collection, when it changes and a date label](/screenshots/add-schedule.gif)
+Everything about collections, schedules and the label on the photo is in [Collections & schedules](/guide/schedules). To put a photo on a frame right away instead, see [Send a photo by hand](/guide/sources#send-a-photo-by-hand).
 
 ## Set the hub & Canvas locations
 

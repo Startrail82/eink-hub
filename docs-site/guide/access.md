@@ -45,7 +45,7 @@ Unraid 7 integrates [Tailscale](https://docs.unraid.net/go/tailscale-docker/) wi
 3. Click **Apply**. The first time, open the container's logs and follow the login link to add it to your tailnet.
 4. Open `https://eink-hub.<your-tailnet>.ts.net`.
 
-Here the hub detects that address by itself and uses it as its external URL: the QR code on the frames opens it. **Settings** shows it greyed out in the field; type another address there only if you want to override it.
+Here you don't need to set the external URL: the hub [detects this address](/guide/addresses#external-url-external-url) by itself.
 
 ::: warning Funnel publishes the whole hub
 Tailscale **Funnel** (an option in Unraid's integration too) makes the whole hub public on the internet, admin page included. No frame needs that, SwitchBot included: keep **Serve**.
@@ -55,8 +55,4 @@ Tailscale **Funnel** (an option in Unraid's integration too) makes the whole hub
 
 If you already run a reverse proxy on your LAN or behind a VPN (Caddy, Nginx Proxy Manager, Traefik…), point a host name with a certificate at `http://<server-ip>:8080`, for example `https://hub.example.com`, and set it as the external URL.
 
-Keep it reachable only from your LAN or VPN. The web UI should never be on the public internet without a VPN or an authenticating proxy in front. If you do expose it, [what each path is for](/guide/addresses#what-each-path-is-for) lists what is behind each one and how it is protected.
-
-## Hub addresses
-
-The local URL (for frames) and the external URL (for you) are explained in [Hub addresses](/guide/addresses).
+Keep it reachable only from your LAN or VPN; before exposing anything, read [what each path is for](/guide/addresses#what-each-path-is-for).

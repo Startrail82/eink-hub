@@ -14,7 +14,7 @@ Optional. The address people use to open the hub from outside, through a [revers
 
 The QR code on the welcome picture opens it (otherwise the local URL).
 
-When Tailscale runs inside the container, as with [Unraid's Tailscale integration](/guide/access#with-unraid), the hub detects the address Tailscale Serve gives it and uses it while this setting is empty.
+When Tailscale runs inside the container, as with [Unraid's Tailscale integration](/guide/access#with-unraid), the hub detects the address Tailscale Serve gives it and uses it while this setting is empty. **Settings** shows it greyed out in the field; type another address there only to override it.
 
 ## What each path is for
 
