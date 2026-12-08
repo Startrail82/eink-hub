@@ -1,6 +1,6 @@
 # Accessing the hub
 
-The hub is designed to **run only on your local network**. That's enough for every frame: BLOOMIN8, TRMNL and DIY frames talk to it over your LAN, and the hub uploads pictures to [SwitchBot](/devices/switchbot)'s cloud itself. Nothing has to be reachable from the internet.
+The hub is designed to **run only on your local network**. That's enough for every frame: BLOOMIN8, TRMNL and DIY frames talk to it over your LAN, and the hub uploads pictures to SwitchBot's cloud itself. Nothing has to be reachable from the internet.
 
 This page is about how **you** open it: from a computer or phone at home, or privately from anywhere.
 
