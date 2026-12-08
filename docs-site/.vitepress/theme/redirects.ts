@@ -5,11 +5,11 @@
  */
 const moved: Record<string, string> = {
   weather: 'getting-started#weather',
-  'weather#where-it-comes-from': 'getting-started#where-it-comes-from',
-  'weather#which-place': 'getting-started#which-place',
-  'weather#what-it-gives': 'getting-started#what-it-gives',
-  'weather#on-the-photo': 'getting-started#weather-on-the-photo',
-  'weather#in-ai-prompts': 'getting-started#weather-in-ai-prompts',
+  'weather#which-place': 'getting-started#set-the-hub-canvas-locations',
+  'weather#on-the-photo': 'schedules#weather-in-the-label',
+  'weather#in-ai-prompts': 'ai-images#placeholders',
+  'getting-started#send-a-photo': 'sources#send-a-photo-by-hand',
+  'getting-started#rotate-photos-automatically': 'getting-started#schedules',
   'getting-started#install-with-docker': 'docker#install',
   'getting-started#install-on-unraid': 'unraid',
   'getting-started#update': 'docker#update',

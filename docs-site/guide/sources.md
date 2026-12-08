@@ -24,4 +24,15 @@ Single pictures from any source, mixed freely. In the collection, press **Upload
 
 Filled by exactly **one** source with its own settings, such as an Immich album or an AI prompt, and kept in sync by itself. Uploads can only fill hand-picked collections.
 
+## Send a photo by hand
+
+The hub is made to rotate photos on a [schedule](/guide/schedules#schedules), but you can put any picture on a Canvas right away. Open a collection (or browse a source), tap a photo and press **Send**, then pick the Canvas. The preview is exactly what the frame will receive.
+
+- **Fit**: let the hub find the subject (smart crop), crop by hand, fit with a border or fit on a blurred background.
+- **Label on the photo**: **Date**, **Place** and/or **Weather** in the bottom-left corner, with the same options as a [schedule's label](/guide/schedules#label-on-the-photo).
+
+If the frame is asleep, the photo is queued and shown the next time it wakes. A schedule changes the picture again at its next time.
+
+To show a photo again, open the frame's **History** tab and tap it: the send dialog opens with that frame already picked.
+
 Want another source? See [Adding a source](/development/sources).

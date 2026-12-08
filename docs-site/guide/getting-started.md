@@ -1,10 +1,10 @@
 # Getting started
 
-E-Ink Hub keeps your photos, renders them for each frame and delivers them on a schedule. It runs as a single container with a web UI.
+E-Ink Hub keeps your photos, renders them for each frame and changes them on a schedule. It runs as a single container with a web UI.
 
 1. **Install it** with [Docker](/guide/docker) or on [Unraid](/guide/unraid), and open it ([Accessing the hub](/guide/access)).
-2. **Add a frame**, **send a photo** and **set the locations**, below.
-3. **Add photos** from a [source](/guide/sources) and let a [schedule](/guide/schedules) rotate them.
+2. **Add a frame**, **fill a collection** and **give the frame a schedule**, below.
+3. **Set the locations** so labels and pictures can use the place and the weather.
 
 ## Add a frame
 
@@ -24,23 +24,29 @@ The first time a frame connects it shows a welcome picture with a QR code that o
 
 ![Adding a simulated Canvas: Add Canvas, Add Canvas manually, Simulated Canvas, landscape, a name](/screenshots/add-canvas.gif)
 
-## Send a photo
+## Collections & schedules
 
-In **Collections**, press **New collection**, choose **Uploads** and upload some photos (or choose [Immich](/guide/immich) to pick them from there). Open a photo and press **Send**. The preview is exactly what the frame will receive.
+The hub is made for frames that change by themselves: you put photos in **collections**, and a **schedule** tells each frame which collection to show and when to change.
 
-If the frame is asleep, the photo is queued and shown the next time it wakes.
+### Collections
 
-To show a photo again, open the frame's **History** tab and tap it: the send dialog opens with that frame already picked.
+A collection is a set of photos a frame rotates through, under **Collections** in the menu. **New collection** asks where the photos come from, the [source](/guide/sources):
 
-### Fit
+- **Uploads**: photos you upload yourself. The quickest way to start: choose it and drop some photos.
+- **Immich**: albums, people, favourites or searches from your [Immich](/guide/immich) server, kept in sync.
+- **AI images**: pictures [drawn by an image generator](/guide/ai-images) from a prompt or an RSS feed.
 
-You can let the hub find the subject (smart crop), crop by hand, fit with a border or fit on a blurred background.
+A collection is either **hand-picked** (single photos from any source, mixed) or **automatic** (filled and kept in sync by one source). See [Collections](/guide/schedules#collections).
 
-### Label on the photo
+You can also put any photo on a frame right away: tap it and press **Send**. See [Send a photo by hand](/guide/sources#send-a-photo-by-hand).
 
-Switch on **Date**, **Place** and/or **Weather** to add a small label in the bottom-left corner with when and where it was taken, or the [weather](#weather) at the Canvas, as a [schedule can](/guide/schedules#label-on-the-photo).
+### Schedules
 
-The colours and the opacity of that label are set per Canvas, under **Settings → Label colours**. It is white and solid by default; a see-through label can look slightly grainy on a colour e-ink panel. With **Automatic colours** the hub looks at the photo where the label goes and draws a light label over dark areas and a dark one over light areas, tinted with the photo's own tone (plain white or black on frames the hub dithers to a few colours).
+Under **Schedule**, give each frame a collection and when to change: every few hours, every day at a time, weekly, monthly or with a cron expression, in random, sequential or newest-first order. A frame can have several schedules, for example one collection in the morning and another in the evening. A schedule can also draw a small label on each photo with its date, place and the weather.
+
+See [Collections & schedules](/guide/schedules) for all the options.
+
+![A new schedule: the Canvas, the collection, when it changes and a date label](/screenshots/add-schedule.gif)
 
 ## Set the hub & Canvas locations
 
@@ -58,51 +64,18 @@ A Canvas that hangs somewhere else, for example a frame at work in another town,
 
 ## Weather
 
-The hub can fetch the weather for a place and use it wherever a picture, a label or a prompt needs it. It does not depend on AI: any feature can use it.
+The hub fetches the weather for the Canvas's location (or the hub's) and uses it in the [label on the photo](/guide/schedules#weather-in-the-label) and in [AI prompts](/guide/ai-images#placeholders). It knows the weather now, hour by hour for the next two days, and per day (low and high, chance of rain, sunrise and sunset), and keeps each forecast 15 minutes per place.
 
-### Where it comes from
-
-Under **Settings > Weather** you choose the weather source for the whole hub. There are two:
+Choose the source for the whole hub under **Settings > Weather**:
 
 | Source | Account | Notes |
 | --- | --- | --- |
 | [Open-Meteo](https://open-meteo.com/) (default) | None | Free, no key. [Weather data by Open-Meteo.com](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
-| [OpenWeatherMap](https://openweathermap.org/api/one-call-4) | API key with the **One Call API** subscription | 1,000 calls a day free, pay per call above that. The hub uses [One Call 4.0](https://openweathermap.org/api/one-call-4) and, when the key is refused there, [One Call 3.0](https://openweathermap.org/api/one-call-3), and keeps to whichever works. With 4.0 a forecast takes about five calls (now, three pages of hours, the days), with 3.0 one call; the hub keeps it 15 minutes per place, so at most about 480 calls a day for one place. Set a daily limit in your OpenWeatherMap account so it never charges. |
+| [OpenWeatherMap](https://openweathermap.org/api/one-call-4) | API key with the **One Call API** subscription | 1,000 calls a day free, pay per call above that. The hub uses [One Call 4.0](https://openweathermap.org/api/one-call-4), or [3.0](https://openweathermap.org/api/one-call-3) when the key is refused there: at most about 480 calls a day for one place. Set a daily limit in your OpenWeatherMap account so it never charges. |
 
-A source that needs an API key shows a field for it. The key is saved on the hub, never sent back to the browser, and forgotten when you choose another source.
-
-**Test connection** asks the chosen source right away with the key you typed, before you save it (or with the saved key, when it is for that same source), and says whether it answers: "Connected to OpenWeatherMap: 11° now in Lasarte", or why not, such as a key without the One Call API subscription. It asks for the hub location, or for Greenwich before you set one.
-
-Below the choice the hub shows the weather it gets for your hub location right now, so you can see at once that the source works. If nothing shows, check that a [location](#hub-location) is set.
-
-### Which place
-
-The weather is for the Canvas's location when it has one, otherwise the hub's (see [locations](#set-the-hub-canvas-locations)).
-
-### What it gives
-
-For a place the hub knows the weather now, hour by hour for the next two days, and a summary per day (lowest and highest temperature, chance of rain, sunrise and sunset). A feature can ask for the weather now or a number of hours ahead, up to 47. The forecast is kept for 15 minutes per place, so several Canvases do not ask the service again and again.
-
-### Weather on the photo
-
-The weather can go in the label at the bottom left of a picture, next to the date and the place. Switch on **Weather** under **Label on the photo**, in a [schedule](/guide/schedules#label-on-the-photo) or when you send a picture to a Canvas, and choose what it shows:
-
-- **Sky icon**: an icon for the sky at that moment (sun or moon, clouds, fog, drizzle, rain, snow, thunderstorm), before the temperatures. It is drawn in the label's text colour, like the icons of the hub.
-- **Low and high**: the day's lowest and highest temperature.
-- **Chance of rain**: the day's highest chance of rain.
-- **Weather in (hours)**: 0 for the moment the picture changes, or up to 47 hours later. Low, high and rain are those of the day of that moment, so this picks the day: a Canvas that changes at 22:00 with 10 hours shows tomorrow, and the label starts with "Tomorrow:" (or the weekday after that).
-
-Under the options the hub shows how the weather part would read right now; when sending, **Preview** shows the whole picture with its label. A picture keeps the weather of when it was made: a schedule that changes once a day shows that morning's forecast all day. If there is no location or the weather source does not answer, the picture goes out without the weather.
-
-### Weather in AI prompts
-
-The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weather too: `{condition}`, `{temperature}`, `{daypart}`, `{sunrise}` and `{sunset}` are filled in when each picture is made, for the location of the Canvas showing it, at the moment the picture is made for (now, or a number of hours ahead). `{place}` names that location.
+A key is saved on the hub, never sent back to the browser, and forgotten when you choose another source. **Test connection** tries the source with the key you typed before you save it, and below the choice the hub shows the weather it gets for your hub location right now. If nothing shows, check that a [location](#hub-location) is set.
 
 Want another weather source? See [Adding a weather provider](/development/weather-providers).
-
-## Rotate photos automatically
-
-Give each frame a collection and a schedule under **Schedule**. See [Collections & schedules](/guide/schedules).
 
 ## When something fails
 

@@ -49,9 +49,24 @@ A schedule can draw a small label in the bottom-left corner of each photo. Under
 
 - **Date**: the date it was taken ("X years ago today" for *On this day*).
 - **Place**: the city and country where it was taken, from the photo's GPS data. For [Immich](/guide/immich) photos it is the place Immich shows. For photos uploaded to the hub, the hub looks up the nearest town in a built-in list of places ([GeoNames](https://www.geonames.org), CC BY 4.0), with no Immich or internet needed. Photos without GPS data have no place.
-- **Weather**: an icon for the sky, the day's low and high and/or chance of rain at the Canvas's location, when the photo changes. See [Weather on the photo](/guide/getting-started#weather-on-the-photo).
+- **Weather**: the [weather](/guide/getting-started#weather) at the Canvas's location when the photo changes, with the options below.
 
-With all three on, the label reads like `6 October 2019 · Rome, Italy · low 2°, high 10° · 80% rain`. With none, there is no label.
+With all three on, the label reads like `6 October 2019 · Rome, Italy · low 2°, high 10° · 80% rain`. With none, there is no label. The same options are offered when you [send a photo by hand](/guide/sources#send-a-photo-by-hand).
+
+### Weather in the label
+
+With **Weather** on, choose what it shows:
+
+- **Sky icon**: an icon for the sky at that moment (sun or moon, clouds, fog, drizzle, rain, snow, thunderstorm), before the temperatures. It is drawn in the label's text colour, like the icons of the hub.
+- **Low and high**: the day's lowest and highest temperature.
+- **Chance of rain**: the day's highest chance of rain.
+- **Weather in (hours)**: 0 for the moment the picture changes, or up to 47 hours later. Low, high and rain are those of the day of that moment, so this picks the day: a Canvas that changes at 22:00 with 10 hours shows tomorrow, and the label starts with "Tomorrow:" (or the weekday after that).
+
+Under the options the hub shows how the weather part would read right now. A picture keeps the weather of when it was made: a schedule that changes once a day shows that morning's forecast all day. If there is no location or the weather source does not answer, the picture goes out without the weather.
+
+### Label colours
+
+The colours and the opacity of the label are set per Canvas, under **Settings → Label colours**. It is white and solid by default; a see-through label can look slightly grainy on a colour e-ink panel. With **Automatic colours** the hub looks at the photo where the label goes and draws a light label over dark areas and a dark one over light areas, tinted with the photo's own tone (plain white or black on frames the hub dithers to a few colours).
 
 With **Place** on, **Leave out the home country** shows only the city for photos taken in the country of the Canvas's location. That is the hub's location from *Settings → Location*, or the Canvas's own one if you set it under the Canvas's *Settings → Location*.
 
