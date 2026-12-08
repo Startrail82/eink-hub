@@ -20,6 +20,8 @@ export interface DisplayOptions {
   hideHomeCountry?: boolean;
   /** Add the weather at the Canvas's location to the label. Missing or null = no weather. */
   weather?: WeatherLabel | null;
+  /** Draw the picture's title, description and credit (when its source gave them) as a plate. */
+  showText?: boolean;
 }
 
 /** What the weather part of the label shows (lib/weather/caption.ts). */
@@ -119,6 +121,11 @@ export const images = sqliteTable('images', {
   /** Where the photo was taken, as Immich reverse-geocoded it. NULL = not looked up yet, '' = no location. */
   city: text('city'),
   country: text('country'),
+  /** What a source says about the picture, drawn as a plate (imaging/caption.ts). NULL = none. */
+  title: text('title'),
+  description: text('description'),
+  /** Author, copyright and/or licence, e.g. "© NASA/ESA". */
+  credit: text('credit'),
   favorite: integer('favorite', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at').notNull(),
 });
@@ -188,6 +195,8 @@ export const assignments = sqliteTable('assignments', {
   hideHomeCountry: integer('hide_home_country', { mode: 'boolean' }).notNull().default(false),
   /** The weather in the label; NULL = none. */
   showWeather: text('show_weather', { mode: 'json' }).$type<WeatherLabel>(),
+  /** The picture's title and description, as a plate (DisplayOptions.showText). */
+  showText: integer('show_text', { mode: 'boolean' }).notNull().default(false),
   /** Only pick pictures that suit the Canvas: upright ones for a portrait Canvas, wide ones for a landscape one. */
   matchOrientation: integer('match_orientation', { mode: 'boolean' }).notNull().default(false),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),

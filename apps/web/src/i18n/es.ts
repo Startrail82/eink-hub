@@ -269,6 +269,8 @@ export const es = {
   'assign.caption_date': 'Fecha',
   'assign.caption_place': 'Lugar',
   'assign.caption_weather': 'El tiempo',
+  'assign.caption_text': 'Título y texto',
+  'assign.caption_text_hint': 'Solo en las fotos que traen título o descripción, como la foto del día. Se dibuja como una tarjeta en la esquina inferior izquierda.',
   'assign.weather_icon': 'Icono del cielo',
   'assign.weather_icon_hint': 'El cielo en ese momento, antes de las temperaturas.',
   'assign.weather_high_low': 'Mínima y máxima',

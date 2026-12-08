@@ -270,6 +270,8 @@ export const en: Messages = {
   'assign.caption_date': 'Date',
   'assign.caption_place': 'Place',
   'assign.caption_weather': 'Weather',
+  'assign.caption_text': 'Title and text',
+  'assign.caption_text_hint': 'Only for pictures that come with a title or a description, like a picture of the day. Drawn as a card in the bottom-left corner.',
   'assign.weather_icon': 'Sky icon',
   'assign.weather_icon_hint': 'The sky at that moment, before the temperatures.',
   'assign.weather_high_low': 'Low and high',

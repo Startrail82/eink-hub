@@ -270,6 +270,8 @@ export const gl: Catalogue = {
   'assign.caption_date': 'Data',
   'assign.caption_place': 'Lugar',
   'assign.caption_weather': 'O tempo',
+  'assign.caption_text': 'Título e texto',
+  'assign.caption_text_hint': 'Só nas fotos que traen título ou descrición, como a foto do día. Debúxase como unha tarxeta na parte de abaixo.',
   'assign.weather_icon': 'Icona do ceo',
   'assign.weather_icon_hint': 'O ceo nese momento, antes das temperaturas.',
   'assign.weather_high_low': 'Mínima e máxima',

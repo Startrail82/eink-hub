@@ -12,7 +12,8 @@ import { panelKey, panelLabel } from '../lib/panels';
 import { DEFAULT_WEATHER_LABEL, WeatherLabelOptions } from './WeatherLabelOptions';
 
 /**
- * The label drawn on the photo: date, place (from Immich) and weather as chips, none = no label.
+ * The label drawn on the photo: date, place (from Immich), weather, and the picture's own title
+ * and text as chips, none = no label.
  * With the place on, "leave out the home country" shows under it; with the weather on, what
  * it shows and a preview of it for `frameId`.
  */
@@ -25,6 +26,8 @@ export function CaptionOptions({
   onHideHome,
   weather,
   onWeather,
+  showText,
+  onShowText,
   frameId,
   memories,
 }: {
@@ -36,6 +39,8 @@ export function CaptionOptions({
   onHideHome: (v: boolean) => void;
   weather: WeatherLabel | null;
   onWeather: (v: WeatherLabel | null) => void;
+  showText: boolean;
+  onShowText: (v: boolean) => void;
   /** The Canvas the label is for, for the weather preview. */
   frameId?: number;
   /** "On this day": the date reads "5 years ago today". */
@@ -47,12 +52,16 @@ export function CaptionOptions({
     <Field label={t('assign.caption')} group>
       <p className="mb-2 text-xs text-muted">{t(memories ? 'assign.caption_hint_memories' : 'assign.caption_hint')}</p>
       <Chips
+        // Four labels don't fit on one row in the dialogs: two by two.
+        className="grid grid-cols-2"
         options={[
           { value: 'date', label: t('assign.caption_date'), on: showDate, onChange: onShowDate },
           { value: 'place', label: t('assign.caption_place'), on: place, onChange: (v) => onLocation(v ? 'city_country' : 'off') },
           { value: 'weather', label: t('assign.caption_weather'), on: !!weather, onChange: (v) => onWeather(v ? DEFAULT_WEATHER_LABEL : null) },
+          { value: 'text', label: t('assign.caption_text'), on: showText, onChange: onShowText },
         ]}
       />
+      {showText && <p className="mt-3 text-xs text-muted">{t('assign.caption_text_hint')}</p>}
       {place && (
         <div className="mt-3">
           <Toggle nested label={t('assign.hide_home_country')} hint={t('assign.hide_home_country_hint')} checked={hideHome} onChange={onHideHome} />
@@ -93,6 +102,7 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
   const [showLocation, setShowLocation] = useState<LocationMode>(a?.showLocation ?? 'off');
   const [hideHome, setHideHome] = useState(a?.hideHomeCountry ?? false);
   const [weather, setWeather] = useState<WeatherLabel | null>(a?.showWeather ?? null);
+  const [showText, setShowText] = useState(a?.showText ?? false);
   const [matchOrientation, setMatchOrientation] = useState(a?.matchOrientation ?? false);
   const [enabled, setEnabled] = useState(a?.enabled ?? true);
 
@@ -130,6 +140,7 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
         hideHomeCountry: hideHome,
         // All off shows nothing: saved as no weather.
         weather: weather && (weather.icon || weather.highLow || weather.rain) ? weather : null,
+        showText,
         matchOrientation,
         enabled,
       };
@@ -259,6 +270,8 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
             onHideHome={setHideHome}
             weather={weather}
             onWeather={setWeather}
+            showText={showText}
+            onShowText={setShowText}
             frameId={frame?.id}
             memories={isMemories}
           />

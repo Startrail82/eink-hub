@@ -270,6 +270,8 @@ export const ca: Catalogue = {
   'assign.caption_date': 'Data',
   'assign.caption_place': 'Lloc',
   'assign.caption_weather': 'El temps',
+  'assign.caption_text': 'Títol i text',
+  'assign.caption_text_hint': 'Només a les fotos que porten títol o descripció, com la foto del dia. Es dibuixa com una targeta a la part de baix.',
   'assign.weather_icon': 'Icona del cel',
   'assign.weather_icon_hint': 'El cel en aquell moment, abans de les temperatures.',
   'assign.weather_high_low': 'Mínima i màxima',

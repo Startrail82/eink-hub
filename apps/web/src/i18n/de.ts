@@ -270,6 +270,8 @@ export const de: Catalogue = {
   'assign.caption_date': 'Datum',
   'assign.caption_place': 'Ort',
   'assign.caption_weather': 'Wetter',
+  'assign.caption_text': 'Titel und Text',
+  'assign.caption_text_hint': 'Nur bei Bildern mit Titel oder Beschreibung, etwa dem Bild des Tages. Wird als Karte am unteren Rand gezeichnet.',
   'assign.weather_icon': 'Himmelssymbol',
   'assign.weather_icon_hint': 'Der Himmel zu diesem Zeitpunkt, vor den Temperaturen.',
   'assign.weather_high_low': 'Tiefst- und Höchstwert',

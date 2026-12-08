@@ -34,7 +34,7 @@ docker compose up -d
 ```
 
 Open `http://<host>:8080`, choose an admin password and **Add Canvas**. No hardware? Add a *Simulated Canvas*.
-See [Getting started](https://yayitazale.github.io/eink-hub/guide/getting-started) for the rest.
+See [Docker](https://yayitazale.github.io/eink-hub/guide/docker) for the details and [Getting started](https://yayitazale.github.io/eink-hub/guide/getting-started) for the rest.
 
 On **Unraid**, install *eink-hub* from Community Applications, with Tailscale support built in: see [Unraid](https://yayitazale.github.io/eink-hub/guide/unraid).
 

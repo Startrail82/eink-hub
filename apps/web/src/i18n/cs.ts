@@ -278,6 +278,8 @@ export const cs: Catalogue = {
   'assign.caption_date': 'Datum',
   'assign.caption_place': 'Místo',
   'assign.caption_weather': 'Počasí',
+  'assign.caption_text': 'Název a text',
+  'assign.caption_text_hint': 'Jen u obrázků s názvem nebo popisem, třeba u obrázku dne. Vykreslí se jako karta dole.',
   'assign.weather_icon': 'Ikona oblohy',
   'assign.weather_icon_hint': 'Obloha v daném okamžiku, před teplotami.',
   'assign.weather_high_low': 'Minimum a maximum',

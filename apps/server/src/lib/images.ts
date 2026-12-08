@@ -17,7 +17,8 @@ import { frameLocation, homeCountry } from './location.js';
 import { cleanWeatherLabel, weatherLabelText } from './weather/caption.js';
 import { recordServiceError } from './servicelog.js';
 
-const RENDER_VERSION = 1;
+// 2: text drawn in Manrope (was Inter).
+const RENDER_VERSION = 2;
 
 async function exists(p: string) {
   return fs.access(p).then(
@@ -390,6 +391,8 @@ export async function renderFor(ctx: Ctx, img: Image, frame: Frame, opts: Displa
     fit: crop ? 'cover' : (opts.fit ?? 'cover'),
     bg: opts.bg ?? '#ffffff',
     crop,
+    // The details line (date, place, weather) stays a plain string: renders without a title or
+    // text keep their hash.
     caption: photoCaption(img, {
       lang: hubLang(ctx.db),
       showDate: opts.showDate,
@@ -399,12 +402,14 @@ export async function renderFor(ctx: Ctx, img: Image, frame: Frame, opts: Displa
       homeCountry: homeCountry(ctx.db, frame),
       weather: weather ? await weatherPart(ctx, frame, weather) : null,
     }),
+    // What the source says about the picture, when the schedule asks for it and there is something.
+    ...(opts.showText === true && (img.title || img.description || img.credit) ? { plate: { title: img.title, text: img.description, credit: img.credit } } : {}),
     // Only when not the default, so existing JPEG renders keep their hash.
     ...(ext === 'jpg' && !target.format.palette ? {} : { format: target.format }),
   } as const;
   // The label style only matters when there is a label, and only when not the default, so
   // pictures without a caption and existing renders keep their hash.
-  const hashed = params.caption && !isDefaultPill(pill) ? { ...params, pill } : params;
+  const hashed = (params.caption || 'plate' in params) && !isDefaultPill(pill) ? { ...params, pill } : params;
   const hash = crypto.createHash('sha1').update(JSON.stringify(hashed)).digest('hex');
   const file = path.join(config.cacheDir, `${hash}.${ext}`);
   const deviceName = `h${img.id}_${hash.slice(0, 10)}_${landscape ? 'L' : 'P'}.${ext}`;
@@ -420,7 +425,7 @@ export async function renderFor(ctx: Ctx, img: Image, frame: Frame, opts: Displa
     fit: params.fit,
     bg: params.bg,
     crop: params.crop,
-    caption: params.caption,
+    caption: { details: params.caption, ...('plate' in params ? params.plate : {}) },
     pill,
     format: target.format,
   });

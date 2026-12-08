@@ -32,7 +32,7 @@ and can be edited in **Settings** of the Canvas.
 | Host | Status | Notes |
 | --- | --- | --- |
 | Linux with BlueZ (Debian, Ubuntu, Raspberry Pi OS, mini-PC…) | ✅ Supported | Mount `/run/dbus` (below). Built-in or USB adapter. Can share the adapter with a Home Assistant Container on the same host. |
-| Unraid | ⚠️ Advanced | Unraid ships without BlueZ. You can install it yourself, see [Unraid](/guide/unraid#bluetooth-wake). Otherwise, use the phone. |
+| Unraid | ⚠️ Advanced | Unraid ships without BlueZ. You can install it yourself, see [Unraid](#unraid) below. Otherwise, use the phone. |
 | TrueNAS SCALE, VM with USB Bluetooth passthrough | ⚠️ Should work | Needs BlueZ (`bluetoothd`) running on that host or VM. |
 | Proxmox LXC, rootless Docker or Podman | ⚠️ Advanced | The container must reach the host's system D-Bus, and BlueZ's D-Bus policy must allow it (it allows root by default). |
 | Synology / QNAP NAS | ❌ Not supported | No BlueZ for USB dongles on the host. Use the phone, or run the hub on another machine. |
@@ -83,6 +83,33 @@ to the host's BlueZ through D-Bus, the same way Home Assistant Container does.
 `network_mode: host` is not required for Bluetooth.
 
 To turn the feature off entirely, set `BLE_DISABLED=true` in `.env`.
+
+### Unraid
+
+Unraid ships without BlueZ, so the easy way is to wake frames **from your phone**: open the hub over its [Tailscale https address](/guide/access#with-unraid) and use **Wake with this phone**.
+
+To use the server's own Bluetooth instead, install BlueZ yourself. This is not supported by Unraid and may need redoing after an Unraid update.
+
+1. Plug in a Bluetooth adapter and check that Unraid sees it: `ls /sys/class/bluetooth` should list `hci0`. If not, run `modprobe btusb`. If the kernel log (`dmesg`) shows `error -71`, try another port, preferably a USB 2.0 port at the back.
+2. Install the Slackware BlueZ package. Packages in `/boot/extra` are reinstalled on every boot:
+
+   ```bash
+   wget -P /boot/extra https://mirrors.slackware.com/slackware/slackware64-15.0/slackware64/n/bluez-5.63-x86_64-2.txz
+   installpkg /boot/extra/bluez-5.63-x86_64-2.txz
+   ```
+
+3. Start BlueZ now and on every boot by adding this to `/boot/config/go` and running it once:
+
+   ```bash
+   modprobe btusb
+   kill -HUP $(pgrep -x dbus-daemon)
+   $(find /usr -name bluetoothd -type f | head -1) &
+   sleep 3 && bluetoothctl power on
+   ```
+
+4. Edit the container, add a **Path** with container path `/run/dbus`, host path `/run/dbus` and access mode **Read Only**, and apply. Bridge networking is fine.
+
+The Canvas **Settings** should then say the hub can wake Canvases with `hci0`.
 
 ### Automatic wake
 
