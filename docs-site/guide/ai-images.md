@@ -76,7 +76,7 @@ A prompt can contain placeholders. Each time a picture is made, the Hub replaces
 | `{title}` | RSS only: the headline of the feed item | |
 | `{description}` | RSS only: the summary of the feed item, up to 500 characters | |
 | `{place}` | Where the Canvas is: its location from the place list, with region and country, in English | `Lasarte, Basque Country, Spain` |
-| `{condition}` | The [weather](/guide/getting-started#weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
+| `{condition}` | The [weather](/guide/locations#weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
 | `{temperature}` | The temperature then, in degrees Celsius | `12°C` |
 | `{daypart}` | The part of the day, from the sun at the Canvas: dawn and dusk are the 45 minutes either side of sunrise and sunset | `night`, `dawn`, `morning`, `afternoon`, `dusk`, `evening` |
 | `{sunrise}` | Today's sunrise at the Canvas, local time | `08:02` |

@@ -8,7 +8,7 @@ E-Ink Hub is in Unraid's **Community Applications** (CA), so you can install it 
 2. Click **Install** and fill in:
    - **LOCAL_URL**: your Unraid server's LAN address and the port, e.g. `http://192.168.1.10:8080`. Frames use it to reach the hub, and **Search the network** scans its subnet.
    - Optionally **ADMIN_PASSWORD** and your **Immich** address and API key (both can also be set later in **Settings**).
-3. Click **Apply**, then open the **WebUI** from the container's menu, choose an admin password and add your frames: see [Getting started](/guide/getting-started#add-a-frame).
+3. Click **Apply**, then open the **WebUI** from the container's menu, choose an admin password and add your frames: see [Adding a Canvas](/guide/canvases).
 
 Your data (database, photos and render cache) lives in `/mnt/user/appdata/eink-hub`.
 

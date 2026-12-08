@@ -14,7 +14,7 @@ docker compose up -d
 
 This pulls `ghcr.io/yayitazale/eink-hub:latest`, the latest release. Your data (database, originals and render cache) lives in `./data`.
 
-Open `http://<host>:8080`, choose an admin password and you're in. Then carry on with [Getting started](/guide/getting-started#add-a-frame). To open the hub from your phone or from outside your home, see [Accessing the hub](/guide/access).
+Open `http://<host>:8080`, choose an admin password and you're in. Then add your frames: see [Adding a Canvas](/guide/canvases). To open the hub from your phone or from outside your home, see [Accessing the hub](/guide/access).
 
 ## Networking
 

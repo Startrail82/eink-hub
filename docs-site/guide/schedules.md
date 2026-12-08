@@ -45,7 +45,7 @@ A schedule can draw a small label in the bottom-left corner of each photo. Under
 
 - **Date**: the date it was taken ("X years ago today" for *On this day*).
 - **Place**: the city and country where it was taken, from the photo's GPS data. For [Immich](/guide/immich) photos it is the place Immich shows. For photos uploaded to the hub, the hub looks up the nearest town in a built-in list of places ([GeoNames](https://www.geonames.org), CC BY 4.0), with no Immich or internet needed. Photos without GPS data have no place.
-- **Weather**: the [weather](/guide/getting-started#weather) at the Canvas's location when the photo changes, with the options below.
+- **Weather**: the [weather](/guide/locations#weather) at the Canvas's location when the photo changes, with the options below.
 
 With all three on, the label reads like `6 October 2019 · Rome, Italy · low 2°, high 10° · 80% rain`. With none, there is no label. The same options are offered when you [send a photo by hand](/guide/sources#send-a-photo-by-hand).
 

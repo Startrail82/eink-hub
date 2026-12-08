@@ -39,7 +39,15 @@ export default defineConfig({
       '/guide/': [
         {
           text: 'Guide',
-          items: [{ text: 'Getting started', link: '/guide/getting-started' }],
+          items: [
+            { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Adding a Canvas', link: '/guide/canvases' },
+            { text: 'Collections & schedules', link: '/guide/schedules' },
+            { text: 'Locations & weather', link: '/guide/locations' },
+            { text: 'Users & passkeys', link: '/guide/users' },
+            { text: 'Bluetooth wake', link: '/guide/bluetooth' },
+            { text: 'Logs', link: '/guide/logs' },
+          ],
         },
         {
           text: 'Deployment',
@@ -65,14 +73,6 @@ export default defineConfig({
             { text: 'Uploads', link: '/guide/uploads' },
             { text: 'Immich', link: '/guide/immich' },
             { text: 'AI images', link: '/guide/ai-images' },
-          ],
-        },
-        {
-          text: 'Using the hub',
-          items: [
-            { text: 'Collections & schedules', link: '/guide/schedules' },
-            { text: 'Bluetooth wake', link: '/guide/bluetooth' },
-            { text: 'Users & passkeys', link: '/guide/users' },
           ],
         },
       ],

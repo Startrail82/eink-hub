@@ -4,8 +4,8 @@
  * /guide/; the most specific match wins. Values are relative to /guide/.
  */
 const moved: Record<string, string> = {
-  weather: 'getting-started#weather',
-  'weather#which-place': 'getting-started#set-the-hub-canvas-locations',
+  weather: 'locations#weather',
+  'weather#which-place': 'locations',
   'weather#on-the-photo': 'schedules#weather-in-the-label',
   'weather#in-ai-prompts': 'ai-images#placeholders',
   'getting-started#send-a-photo': 'sources#send-a-photo-by-hand',
@@ -13,7 +13,13 @@ const moved: Record<string, string> = {
   'getting-started#install-with-docker': 'docker#install',
   'getting-started#install-on-unraid': 'unraid',
   'getting-started#update': 'docker#update',
-  'getting-started#set-the-hub-s-location': 'getting-started#set-the-hub-canvas-locations',
+  'getting-started#set-the-hub-s-location': 'locations',
+  'getting-started#set-the-hub-canvas-locations': 'locations',
+  'getting-started#hub-location': 'locations#hub-location',
+  'getting-started#canvas-location': 'locations#canvas-location',
+  'getting-started#weather': 'locations#weather',
+  'getting-started#hub-log': 'logs#hub-log',
+  'getting-started#service-errors': 'logs#service-errors',
   'unraid#tailscale': 'access#with-unraid',
   'addresses#local-remote-or-exposed': 'access',
 };
