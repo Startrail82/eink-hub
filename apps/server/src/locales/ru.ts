@@ -91,6 +91,7 @@ export const ru: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap отклонил ключ: нужна подписка One Call API',
   ai_not_configured: 'Сервис ИИ-картинок ещё не настроен (Настройки > Источники фото)',
   ai_no_location: 'Промпт использует место или погоду, но местоположение не задано (Настройки > Местоположение)',
+  weather_no_location: 'Для прогноза погоды не задано местоположение (Настройки > Местоположение)',
   ai_prompt_required: 'Нужен промпт',
   ai_feed_required: 'Нужен адрес ленты (http или https)',
   ai_prompt_empty: 'Промпт получился пустым',

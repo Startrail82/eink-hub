@@ -88,6 +88,7 @@ export const nl: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap weigerde de sleutel: die heeft het One Call API-abonnement nodig',
   ai_not_configured: 'Er is nog geen AI-beelddienst ingesteld (Instellingen > Fotobronnen)',
   ai_no_location: 'De prompt gebruikt de plaats of het weer, maar er is geen locatie (Instellingen > Locatie)',
+  weather_no_location: 'Er is geen locatie voor het weerbericht (Instellingen > Locatie)',
   ai_prompt_required: 'Een prompt is verplicht',
   ai_feed_required: 'Een feedadres (http of https) is verplicht',
   ai_prompt_empty: 'De prompt is leeg geworden',

@@ -88,6 +88,7 @@ export const fr: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap a refusé la clé : elle a besoin de l’abonnement One Call API',
   ai_not_configured: 'Aucun service d’images IA n’est encore configuré (Réglages > Sources de photos)',
   ai_no_location: 'Le prompt utilise le lieu ou la météo, mais aucun emplacement n’est défini (Réglages > Emplacement)',
+  weather_no_location: 'Aucun lieu n’est défini pour le bulletin météo (Réglages > Emplacement)',
   ai_prompt_required: 'Le prompt est requis',
   ai_feed_required: 'L’adresse du flux (http ou https) est requise',
   ai_prompt_empty: 'Le prompt est vide',

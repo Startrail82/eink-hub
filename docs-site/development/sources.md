@@ -1,6 +1,6 @@
 # Adding a source
 
-A **source** is a place pictures come from. Uploads, Immich and AI pictures are sources. They are the first choice of **New collection** (the photo source), and each is set up in its own block under **Settings > Photo sources**. A source can do two things, both optional:
+A **source** is a place pictures come from. Uploads, Immich, AI pictures and the weather report are sources. They are the first choice of **New collection** (the photo source), and each is set up in its own block under **Settings > Photo sources**. A source can do two things, both optional:
 
 - **browse**: you look through it and pick single pictures for a hand-picked collection;
 - **fill**: it fills an automatic collection by itself, with settings of its own (an Immich album, an AI prompt).
@@ -10,6 +10,7 @@ A **source** is a place pictures come from. Uploads, Immich and AI pictures are 
 | Uploads | yes | no |
 | Immich | yes | yes (albums, people, favourites, smart search, memories) |
 | AI | no | yes |
+| Weather report | no | yes (a picture of the forecast) |
 
 A **collection** is what a Canvas shows, in two kinds: **hand-picked** (`manual`), with single pictures from any source mixed freely, and **automatic**, with exactly one source and its settings (the collection's `type` says which). Anything that can turn into pictures fits as a source: a calendar, a photo from an RSS feed, values from Home Assistant.
 
@@ -35,6 +36,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | Uploads (`lib/sources/uploads.ts`) | yes | no |
 | Immich (`lib/sources/immich.ts`) | yes | yes |
 | AI (`lib/ai/source.ts`) | no | yes |
+| Weather report (`lib/weather/source.ts`) | no | yes |
 
 `browse` is a `BrowseCapability`, two functions:
 
@@ -48,7 +50,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | Field | Meaning |
 | --- | --- |
 | `types` | The collection types it owns. The type is stored as text, so adding one needs no database migration. |
-| `generated` | `true` when its pictures are made on demand for the Canvas's own shape (AI) rather than taken from existing photos. The collection then gets **Generate now**, shows its newest picture not yet shown, and is not matched to the Canvas's orientation. |
+| `generated` | `true` when its pictures are made on demand for the Canvas's own shape (AI, weather) rather than taken from existing photos. The collection then gets **Generate now**, shows its newest picture not yet shown, and is not matched to the Canvas's orientation. |
 | `background` | `true` when `refresh` takes long (minutes): Sync answers at once and the work carries on. |
 | `checkConfig(config, lang)` | Optional. Throws an `HttpError` with the reason when a collection's settings could never work. |
 | `refresh(ctx, collection)` | Fills the collection: on creation, on Sync and on Generate now. It never throws: a failure goes on the collection (`syncError`) and into the service log. |

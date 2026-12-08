@@ -2,11 +2,13 @@ import type { FastifyInstance } from 'fastify';
 import { setSetting } from '../db/index.js';
 import { hubLang, requestLang, tr, type Lang } from '../i18n.js';
 import { HttpError, type Ctx } from '../lib/context.js';
+import { getCollection } from '../lib/collections.js';
 import { getFrame } from '../lib/display.js';
 import { frameLocation, hubLocation } from '../lib/location.js';
 import { cleanWeatherLabel, weatherLabelText } from '../lib/weather/caption.js';
 import { fetchSnapshot, saveWeatherConfig, snapshotAt, weatherConfig, weatherProviders, WeatherError, type WeatherConfig } from '../lib/weather/index.js';
 import { errorBody } from '../lib/errors.js';
+import { buildReport, cleanReportConfig, reportDefaults, saveReportDefaults } from '../lib/weather/report.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
 /** `{ error, detail }` for a failed weather answer: the reason in the user's language, or a general one for a bug. */
@@ -58,6 +60,21 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
   app.delete('/api/settings/weather/key', async () => {
     setSetting(db, 'weather.apiKey', '');
     return { ok: true };
+  });
+
+  /** What a new weather report starts with (Settings > Photo sources > Weather report). */
+  app.get('/api/settings/weather-report', async () => reportDefaults(db));
+  app.put<{ Body: Record<string, unknown> }>('/api/settings/weather-report', async (req) => saveReportDefaults(db, req.body));
+
+  /**
+   * A weather report as it would look with these settings, not saved, small enough to redraw while
+   * editing. For a collection that exists (`collectionId`) it takes that Canvas's shape and place.
+   */
+  app.post<{ Body: { config?: Record<string, unknown>; collectionId?: number } }>('/api/weather/report-preview', async (req, reply) => {
+    const id = req.body?.collectionId;
+    const col = id ? getCollection(db, id) : null;
+    if (col && col.type !== 'weather') throw new HttpError(400, 'collection_type_invalid');
+    return reply.header('content-type', 'image/png').send(await buildReport(ctx, col, cleanReportConfig(req.body?.config ?? col?.config), 700));
   });
 
   /** The weather at the hub's location right now, to check that the chosen source works. */

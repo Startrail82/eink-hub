@@ -88,6 +88,7 @@ export const de: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap hat den Schlüssel abgelehnt: Er braucht das One-Call-API-Abo',
   ai_not_configured: 'Noch kein KI-Bilddienst eingerichtet (Einstellungen > Fotoquellen)',
   ai_no_location: 'Der Prompt nutzt den Ort oder das Wetter, aber es ist kein Standort gesetzt (Einstellungen > Standort)',
+  weather_no_location: 'Für den Wetterbericht ist kein Standort festgelegt (Einstellungen > Standort)',
   ai_prompt_required: 'Ein Prompt ist erforderlich',
   ai_feed_required: 'Eine Feed-Adresse (http oder https) ist erforderlich',
   ai_prompt_empty: 'Der Prompt ist leer geworden',

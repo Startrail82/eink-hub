@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Plug, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Plug, Sparkles, CloudSun } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, thumbUrl, type Collection, type Image, type SourceInfo } from '../lib/api';
 import { useI18n, type MsgKey } from '../i18n';
 import { useAction, useCollections, useSources } from '../lib/hooks';
 import { useIsAdmin } from '../lib/me';
 import { AiCollectionForm } from './AiCollection';
+import { WeatherReportForm } from './WeatherReport';
 import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
 import { CollectionGrid } from '../pages/Library';
@@ -21,6 +22,7 @@ const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: stri
   uploads: { icon: <ImagePlus className="size-6" />, title: 'sources.name.uploads', hint: 'sources.card_uploads', browse: true },
   immich: { icon: <Flower className="size-6" />, title: null, name: 'Immich', hint: 'sources.card_immich', browse: true },
   ai: { icon: <Sparkles className="size-6" />, title: 'library.ai', hint: 'sources.card_ai', browse: false },
+  weather: { icon: <CloudSun className="size-6" />, title: 'weather.report_title', hint: 'sources.card_weather', browse: false },
 };
 
 /**
@@ -201,6 +203,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
             <div ref={stepRef} data-source-step className="min-h-[calc(92dvh-4rem)] border-t border-line pt-6">
               {info.id === 'uploads' && <UploadsSource picking={picking} />}
               {info.id === 'immich' && <ImmichSource picking={picking} />}
+              {info.id === 'weather' && <WeatherReportForm onSaved={done} />}
               {info.id === 'ai' && (info.configured ? <AiCollectionForm onSaved={done} /> : <NotConfigured name={nameOf('ai')} />)}
             </div>
           )}

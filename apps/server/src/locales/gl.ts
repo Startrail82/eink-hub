@@ -88,6 +88,7 @@ export const gl: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap rexeitou a clave: necesita a subscrición a One Call API',
   ai_not_configured: 'Aínda non hai ningún servizo de imaxes de IA configurado (Axustes > Fontes de fotos)',
   ai_no_location: 'O prompt usa o lugar ou o tempo, pero non hai localización (Axustes > Localización)',
+  weather_no_location: 'Non hai localización para o informe do tempo (Axustes > Localización)',
   ai_prompt_required: 'Falta o prompt',
   ai_feed_required: 'Falta o enderezo do feed (http ou https)',
   ai_prompt_empty: 'O prompt quedou baleiro',

@@ -9,6 +9,7 @@ import { useAction, useSettings } from '../lib/hooks';
 import { AboutLinks, UpdateNotice } from '../components/About';
 import { languages, useI18n, type Lang, type MsgKey } from '../i18n';
 import { AiSettings } from '../components/AiSettings';
+import { WeatherReportSettings } from '../components/WeatherReport';
 import { AccountSettings, PasskeySettings, UsersSettings } from '../components/Accounts';
 import { useIsAdmin, useMe } from '../lib/me';
 
@@ -318,6 +319,7 @@ export function SettingsPage() {
           <UploadsSettings />
           <ImmichSettings />
           <AiSettings />
+          <WeatherReportSettings />
         </div>
       )}
       {tab === 'security' && accounts && (

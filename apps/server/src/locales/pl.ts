@@ -91,6 +91,7 @@ export const pl: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap odrzucił klucz: wymaga subskrypcji One Call API',
   ai_not_configured: 'Nie skonfigurowano jeszcze żadnej usługi obrazów AI (Ustawienia > Źródła zdjęć)',
   ai_no_location: 'Prompt używa miejsca lub pogody, ale nie ustawiono lokalizacji (Ustawienia > Lokalizacja)',
+  weather_no_location: 'Brak lokalizacji dla raportu pogodowego (Ustawienia > Lokalizacja)',
   ai_prompt_required: 'Prompt jest wymagany',
   ai_feed_required: 'Adres kanału (http lub https) jest wymagany',
   ai_prompt_empty: 'Prompt okazał się pusty',

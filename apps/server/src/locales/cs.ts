@@ -91,6 +91,7 @@ export const cs: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap odmítl klíč: vyžaduje předplatné One Call API',
   ai_not_configured: 'Zatím není nastavena žádná služba AI obrázků (Nastavení > Zdroje fotek)',
   ai_no_location: 'Prompt používá místo nebo počasí, ale není nastavena poloha (Nastavení > Poloha)',
+  weather_no_location: 'Pro zprávu o počasí není nastavena poloha (Nastavení > Poloha)',
   ai_prompt_required: 'Prompt je povinný',
   ai_feed_required: 'Adresa kanálu (http nebo https) je povinná',
   ai_prompt_empty: 'Prompt vyšel prázdný',

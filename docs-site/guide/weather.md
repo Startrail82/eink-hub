@@ -40,4 +40,17 @@ The weather is for the Canvas's location, or the hub's when the Canvas has none.
 
 The prompt of an [AI collection](/guide/ai-images#placeholders) can use the weather too: `{condition}`, `{temperature}`, `{daypart}`, `{sunrise}` and `{sunset}` are filled in when each picture is made, for the location of the Canvas showing it, at the moment the picture is made for (now, or a number of hours ahead). `{place}` names that location.
 
+## As a weather report
+
+A **weather report** is a collection that shows a picture of the forecast: the sky and the temperature now in big flat colour (yellow for sun, blue for rain, dark for night, white for cloud), the next hours, the next three days, and sunrise and sunset. Choose **Weather report** as the photo source in **New collection**, then show the collection on a Canvas in its [schedule](/guide/schedules). A new report is drawn shortly before the Canvas changes, in the Canvas's own panel size, so it never holds up the change. The newest four are kept. **Sync** makes one right away.
+
+The settings are the same in the new-collection card, in **Settings** of the collection and, as the starting point of every new report, in **Settings > Photo sources > Weather report**. The picture beside them shows the effect at once. A report you already made keeps its own settings when you change the starting point.
+
+- **What is shown**: the high, low, chance of rain and wind; the next hours (6 of them, 1, 2, 3 or 6 hours apart); 0 to 3 days after today; sunrise and sunset. With nothing in the white part, the big part fills the picture.
+- **Colour**: by the weather, or one fixed colour (yellow, blue, green, red or black).
+- **Temperature** in °C or °F.
+- **Location**: by default the location of the first Canvas showing the collection, else the hub's (Settings > Location). To show the weather of one place on Canvases elsewhere, or to make a report per place, choose a place of its own.
+
+The forecast comes from the [weather source](#where-it-comes-from) of the hub.
+
 Want another source? See [Adding a weather provider](/development/weather-providers).

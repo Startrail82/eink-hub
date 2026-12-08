@@ -7,6 +7,7 @@ import { useI18n } from '../i18n';
 import { useAction, useCollections, useSettings } from '../lib/hooks';
 import { AddPhotosDialog, CopyToCollectionDialog, NewCollectionDialog } from '../components/NewCollection';
 import { AiCollectionDialog } from '../components/AiCollection';
+import { WeatherReportDialog } from '../components/WeatherReport';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from '../components/ui';
@@ -130,6 +131,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
   const deleteCol = useAction(() => api.del(`/api/collections/${collection.id}`), { success: t('library.deleted'), invalidate });
   const isManual = collection.type === 'manual';
   const isAi = collection.type === 'ai';
+  const isWeather = collection.type === 'weather';
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -218,9 +220,16 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                 </Button>
               </>
             ) : (
-              <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
-                {t('library.sync')}
-              </Button>
+              <>
+                <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
+                  {t('library.sync')}
+                </Button>
+                {isWeather && (
+                  <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
+                    {t('ai.edit')}
+                  </Button>
+                )}
+              </>
             )}
             <Button
               variant="danger"
@@ -264,12 +273,13 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
         />
       ) : (
         <Empty icon={<ImagePlus className="size-6" />} title={t('library.empty_collection')}>
-          {t(isManual ? 'library.empty_manual_hint' : isAi ? 'library.empty_ai_hint' : 'library.empty_dynamic_hint')}
+          {t(isManual ? 'library.empty_manual_hint' : isAi ? 'library.empty_ai_hint' : isWeather ? 'weather.report_empty' : 'library.empty_dynamic_hint')}
         </Empty>
       )}
       <SendDialog imageId={sendId} open={sendId !== null} onClose={() => setSendId(null)} />
       {isManual && <AddPhotosDialog open={picking} onClose={() => setPicking(false)} collection={collection} />}
       <CopyToCollectionDialog open={copying} onClose={() => setCopying(false)} from={collection} imageIds={[...selected]} onDone={() => setSelected(new Set())} />
+      {isWeather && <WeatherReportDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
     </div>
   );
