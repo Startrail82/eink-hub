@@ -2,7 +2,7 @@ import { currentLang } from '../i18n';
 
 export type FitMode = 'cover' | 'contain' | 'blur';
 export type OrderMode = 'random' | 'sequential' | 'newest';
-export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod' | 'commons';
+export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod' | 'commons' | 'weather';
 
 export type Schedule =
   | { kind: 'interval'; hours: 1 | 3 | 6 | 12 }

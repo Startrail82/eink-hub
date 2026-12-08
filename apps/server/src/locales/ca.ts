@@ -92,6 +92,7 @@ export const ca: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap ha rebutjat la clau: necessita la subscripció a One Call API',
   ai_not_configured: 'Encara no hi ha cap servei d’imatges d’IA configurat (Configuració > Fonts de fotos)',
   ai_no_location: 'El prompt fa servir el lloc o el temps, però no hi ha ubicació (Configuració > Ubicació)',
+  weather_no_location: 'No hi ha cap ubicació per a l’informe del temps (Configuració > Ubicació)',
   ai_prompt_required: 'Falta el prompt',
   ai_feed_required: 'Falta l’adreça del feed (http o https)',
   ai_prompt_empty: 'El prompt ha quedat buit',

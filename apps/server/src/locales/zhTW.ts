@@ -92,6 +92,7 @@ export const zhTW: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap 拒絕了金鑰：需要訂閱 One Call API',
   ai_not_configured: '尚未設定 AI 圖片服務 (設定 > 照片來源)',
   ai_no_location: '提示詞使用了地點或天氣，但尚未設定位置 (設定 > 位置)',
+  weather_no_location: '天氣報告沒有設定位置 (設定 > 位置)',
   ai_prompt_required: '需要提示詞',
   ai_feed_required: '需要訂閱來源網址 (http 或 https)',
   ai_prompt_empty: '提示詞為空',

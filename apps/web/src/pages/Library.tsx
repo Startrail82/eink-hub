@@ -9,6 +9,7 @@ import { AddPhotosDialog, CopyToCollectionDialog, NewCollectionDialog } from '..
 import { AiCollectionDialog } from '../components/AiCollection';
 import { ApodCollectionDialog } from '../components/ApodCollection';
 import { CommonsCollectionDialog } from '../components/CommonsCollection';
+import { WeatherReportDialog } from '../components/WeatherReport';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from '../components/ui';
@@ -135,6 +136,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
   const isAi = collection.type === 'ai';
   const isApod = collection.type === 'apod';
   const isCommons = collection.type === 'commons';
+  const isWeather = collection.type === 'weather';
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -232,6 +234,11 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                     {t('apod.edit')}
                   </Button>
                 )}
+                {isWeather && (
+                  <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
+                    {t('ai.edit')}
+                  </Button>
+                )}
               </>
             )}
             <Button
@@ -276,12 +283,13 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
         />
       ) : (
         <Empty icon={<ImagePlus className="size-6" />} title={t('library.empty_collection')}>
-          {t(isManual ? 'library.empty_manual_hint' : isAi ? 'library.empty_ai_hint' : 'library.empty_dynamic_hint')}
+          {t(isManual ? 'library.empty_manual_hint' : isAi ? 'library.empty_ai_hint' : isWeather ? 'weather.report_empty' : 'library.empty_dynamic_hint')}
         </Empty>
       )}
       <SendDialog imageId={sendId} open={sendId !== null} onClose={() => setSendId(null)} />
       {isManual && <AddPhotosDialog open={picking} onClose={() => setPicking(false)} collection={collection} />}
       <CopyToCollectionDialog open={copying} onClose={() => setCopying(false)} from={collection} imageIds={[...selected]} onDone={() => setSelected(new Set())} />
+      {isWeather && <WeatherReportDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isApod && <ApodCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isCommons && <CommonsCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
