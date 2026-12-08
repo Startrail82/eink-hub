@@ -84,6 +84,7 @@ export default defineConfig({
             { text: 'BLOOMIN8', link: '/devices/bloomin8' },
             { text: 'SwitchBot AI Art Frame', link: '/devices/switchbot' },
             { text: 'TRMNL firmware', link: '/devices/trmnl' },
+            { text: 'Virtual frame', link: '/devices/virtual' },
             { text: 'Not supported (yet)', link: '/devices/unsupported' },
           ],
         },

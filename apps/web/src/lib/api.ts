@@ -143,7 +143,7 @@ export interface ServiceErrorEntry {
   lastAt: number;
 }
 
-export type FrameKind = 'bloomin8' | 'switchbot' | 'openframe' | 'trmnl';
+export type FrameKind = 'bloomin8' | 'switchbot' | 'openframe' | 'trmnl' | 'virtual';
 export type Palette = 'bw' | 'gray4' | 'spectra6' | 'acep7';
 export interface ImageFormat {
   type: 'jpeg' | 'png' | 'bmp';
@@ -168,7 +168,7 @@ export interface Frame {
   id: number;
   kind: FrameKind;
   /** Per-kind settings; secrets (SwitchBot token/secret) are never sent. */
-  config: { deviceId?: string; format?: ImageFormat; notifyUrl?: string; maxPollMinutes?: number; pill?: { bg?: string; text?: string; opacity?: number }; location?: Place };
+  config: { deviceId?: string; format?: ImageFormat; notifyUrl?: string; maxPollMinutes?: number; sizeMode?: 'auto' | 'manual'; pairUntil?: number; pairedAt?: number; pairedAgent?: string; imageToken?: string; pill?: { bg?: string; text?: string; opacity?: number }; location?: Place };
   capabilities: Capabilities;
   /** How a sleeping frame gets a new picture: ble, cloud, scheduled-pull or notify. */
   wakeModel: 'ble' | 'cloud' | 'scheduled-pull' | 'notify';
@@ -198,8 +198,6 @@ export interface Frame {
   /** The schedule that changes next (kept for older code); all of them are in `assignments`. */
   assignment: Assignment | null;
   assignments: Assignment[];
-  /** A simulated Canvas running inside the hub. */
-  simulated?: boolean;
   /** Bluetooth address used to wake it ("AA:BB:CC:DD:EE:FF"). */
   bleMac: string | null;
   /** Wake over the hub's Bluetooth before sending when asleep. */

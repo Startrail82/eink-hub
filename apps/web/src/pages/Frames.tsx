@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BatteryFull, BatteryLow, BatteryMedium, Cloud, CloudDownload, Cpu, FlaskConical, Frame as FrameIcon, Plus, Radar, Search, Tablet, Wifi, WifiOff } from 'lucide-react';
+import { BatteryFull, BatteryLow, BatteryMedium, Cloud, CloudDownload, Cpu, Frame as FrameIcon, MonitorSmartphone, Plus, Radar, Search, Tablet, Wifi, WifiOff } from 'lucide-react';
 import { api, type DiscoveredFrame, type Frame, type FrameKind, type SwitchBotDevice } from '../lib/api';
 import { relativeTime } from '../lib/format';
 import { useAction, useCollections, useFrames } from '../lib/hooks';
@@ -51,19 +51,10 @@ export function FrameStatus({ frame }: { frame: Frame }) {
 /** Which kind of frame it is, so a mixed collection of frames is easy to tell apart. */
 export function KindPill({ kind }: { kind: FrameKind }) {
   const { t } = useI18n();
-  const Icon = { bloomin8: FrameIcon, switchbot: Cloud, trmnl: Tablet, openframe: Cpu }[kind];
+  const Icon = { bloomin8: FrameIcon, switchbot: Cloud, trmnl: Tablet, openframe: Cpu, virtual: MonitorSmartphone }[kind];
   return (
     <Pill>
       <Icon className="size-3" /> {t(`kind_short.${kind}`)}
-    </Pill>
-  );
-}
-
-export function TestPill() {
-  const { t } = useI18n();
-  return (
-    <Pill>
-      <FlaskConical className="size-3" /> {t('canvas.test_pill')}
     </Pill>
   );
 }
@@ -85,7 +76,7 @@ function FrameCard({ frame }: { frame: Frame }) {
         <div className="flex items-center justify-between gap-3">
           <h3 className="min-w-0 truncate text-[17px] font-bold">{frame.name}</h3>
           <span className="flex shrink-0 gap-1">
-            {frame.simulated ? <TestPill /> : <KindPill kind={frame.kind} />}
+            <KindPill kind={frame.kind} />
             <FrameStatus frame={frame} />
           </span>
         </div>
@@ -247,7 +238,7 @@ function PanelSizeStep({ frame, onDone }: { frame: Frame; onDone: () => void }) 
 }
 
 /** A BLOOMIN8 that answered when added but didn't say its resolution. Asleep: it may still report it on waking. */
-const needsPanelSize = (f: Frame) => f.kind === 'bloomin8' && f.online && !f.resolutionReported && !f.simulated;
+const needsPanelSize = (f: Frame) => f.kind === 'bloomin8' && f.online && !f.resolutionReported;
 
 function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
@@ -263,11 +254,11 @@ function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () =
     setName(f?.name ?? '');
     setManual(false);
   };
-  const [brand, setBrandState] = useState<FrameKind | 'simulated'>('bloomin8');
+  const [brand, setBrandState] = useState<FrameKind>('bloomin8');
   // Asked up front so the welcome picture comes out the right way. BLOOMIN8s usually hang
   // portrait; SwitchBot and TRMNL panels are landscape. DIY frames take it from their size.
   const [orientation, setOrientation] = useState<Orientation>('portrait');
-  const setBrand = (b: FrameKind | 'simulated') => {
+  const setBrand = (b: FrameKind) => {
     setBrandState(b);
     setOrientation(b === 'switchbot' || b === 'trmnl' ? 'landscape' : 'portrait');
   };
@@ -282,12 +273,11 @@ function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () =
   const add = useAction((b: { kind?: FrameKind; host?: string; name?: string } & Record<string, unknown>) => api.post<Frame>('/api/frames', b), {
     success: t('canvas.added'),
   });
-  // DIY and TRMNL frames need their token next, which lives on the detail page.
+  // DIY, TRMNL and Virtual frames need their token or link next, which lives on the detail page.
   const addAndOpen = (b: Parameters<typeof add.mutate>[0]) =>
     add.mutate(b, { onSuccess: (f) => (f.capabilities.push ? onClose() : nav(`/frames/${f.id}?tab=connection`)) });
   // mDNS and a subnet scan together: mDNS can't cross Docker's bridge network, the scan can.
   const discover = useAction(() => api.post<DiscoveredFrame[]>('/api/frames/discover', { scan: true }), { invalidate: [] });
-  const addTest = useAction((b: { name?: string; orientation?: Orientation }) => api.post<Frame>('/api/frames/test', b), { success: t('canvas.added') });
 
 
   if (sizing)
@@ -388,15 +378,15 @@ function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () =
                 hint={t('canvas.brand_diy_hint')}
               />
               <OptionCard
-                selected={brand === 'simulated'}
-                onSelect={() => setBrand('simulated')}
-                icon={<FlaskConical className="size-6" />}
-                title={t('canvas.brand_simulated')}
-                hint={t('canvas.brand_simulated_hint')}
+                selected={brand === 'virtual'}
+                onSelect={() => setBrand('virtual')}
+                icon={<MonitorSmartphone className="size-6" />}
+                title={t('canvas.brand_virtual')}
+                hint={t('canvas.brand_virtual_hint')}
               />
             </div>
           </div>
-          {brand !== 'openframe' && <OrientationField value={orientation} onChange={setOrientation} />}
+          {brand !== 'openframe' && brand !== 'virtual' && <OrientationField value={orientation} onChange={setOrientation} />}
           {brand === 'bloomin8' ? (
             <div className="space-y-3">
               <Field label={t('canvas.ip')} hint={t('canvas.ip_hint')}>
@@ -428,12 +418,12 @@ function AddFrameDialog({ open, onClose: close }: { open: boolean; onClose: () =
             <DiyForm name={name} setName={setName} loading={add.isPending} onAdd={(b) => addAndOpen({ kind: 'openframe', name, ...b })} />
           ) : (
             <div className="space-y-3">
-              <p className="text-xs text-muted">{t('canvas.test_hint')}</p>
+              <p className="text-xs text-muted">{t('canvas.virtual_hint')}</p>
               <Field label={t('canvas.name_optional')}>
-                <input className={inputClass} placeholder={t('canvas.brand_simulated')} value={name} onChange={(e) => setName(e.target.value)} />
+                <input className={inputClass} placeholder={t('canvas.brand_virtual')} value={name} onChange={(e) => setName(e.target.value)} />
               </Field>
-              <Button variant="primary" className="w-full" loading={addTest.isPending} onClick={() => addTest.mutate({ name, orientation }, { onSuccess: onClose })}>
-                {t('canvas.test_create')}
+              <Button variant="primary" className="w-full" loading={add.isPending} onClick={() => addAndOpen({ kind: 'virtual', name })}>
+                {t('canvas.add')}
               </Button>
             </div>
           )}

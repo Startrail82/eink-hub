@@ -14,7 +14,7 @@ For a larger change, opening an issue first lets us agree on the approach before
 2. Keep the pull request to one thing. Small ones are reviewed and merged much faster.
 3. Write your commit messages, and the pull request title, as [Conventional Commits](#commit-messages).
 4. Check that `npm run build` and `npm test` pass.
-5. Open the pull request against `main`. Say what it changes and why, and how you tested it: on which frame model, or with the Test Canvas or the simulator.
+5. Open the pull request against `main`. Say what it changes and why, and how you tested it: on which frame model, or with a Virtual frame or the `fake-frame` simulator.
 
 Don't change version numbers or edit `CHANGELOG.md`: that happens when we cut a release.
 
@@ -67,7 +67,7 @@ npm test                    # vitest
 npm run build               # type-check and build both apps
 ```
 
-No hardware? Use **Add Canvas > Create test Canvas** in the UI, or the `fake-frame` simulator above.
+No hardware? Add a **Virtual frame** in the UI and open its kiosk link (on :8080, or through the dev UI's proxy), or run the `fake-frame` simulator above to try BLOOMIN8 behaviour such as sleep and Bluetooth wake.
 
 To build and run the Docker image from your checkout:
 

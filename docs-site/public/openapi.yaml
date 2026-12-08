@@ -6,7 +6,7 @@ info:
   description: |
     Two families of endpoints:
 
-    - **Device endpoints** (`/of/v1/*`, `/api/display`, `/api/setup`, `/api/log`, `/eink_pull`, `/u/img/*`) are called by frames.
+    - **Device endpoints** (`/of/v1/*`, `/api/display`, `/api/setup`, `/api/log`, `/eink_pull`, `/u/img/*`, `/v/*`) are called by frames.
       They don't use the session: each frame authenticates with its own token.
     - **Management endpoints** (everything else under `/api/`) are what the web UI uses. They need a session cookie
       (`POST /api/auth/login`), unless the hub runs with `AUTH_DISABLED=true`. They may change between releases.
@@ -24,6 +24,8 @@ tags:
     description: The hub as server for TRMNL firmware. See https://docs.trmnl.com/go/diy/byos
   - name: BLOOMIN8 pull
     description: BLOOMIN8 "Schedule Pull" upstream protocol.
+  - name: Virtual frame
+    description: A Canvas shown in a browser, served only to the paired screen (or at the optional image link). See https://yayitazale.github.io/eink-hub/devices/virtual
   - name: Pictures
   - name: Frames
     description: Management (session required).
@@ -180,6 +182,96 @@ paths:
         - { name: success, in: query, schema: { type: string, enum: ['0', '1'] } }
       responses:
         '200': { description: Recorded }
+
+  /v/{token}:
+    get:
+      tags: [Virtual frame]
+      summary: The kiosk page
+      description: |
+        A full-screen HTML page that polls `/v/{token}/display` with its window size and swaps the picture in place.
+        It shows the Canvas only in the paired browser; elsewhere it says the screen isn't paired, without the Canvas's name.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string }, description: The Virtual frame's token }
+      responses:
+        '200': { description: The page, content: { text/html: {} } }
+        '404': { description: Unknown token }
+
+  /v/{token}/pair:
+    post:
+      tags: [Virtual frame]
+      summary: Pair this browser as the frame's screen
+      description: |
+        Called by the kiosk page's script. Works only while pairing is open (an hour after the frame is added or
+        `POST /api/frames/{id}/pair`). The key comes back in the body and in an HttpOnly cookie `eink_vf_<id>` (path `/v/`);
+        later requests send either the cookie or the `X-Kiosk-Key` header. A new screen replaces the paired one.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 'Paired (or already paired: no `key`)', content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, key: { type: string } } } } } }
+        '403': { description: Pairing is closed }
+        '404': { description: Unknown token }
+
+  /v/{token}/display:
+    get:
+      tags: [Virtual frame]
+      summary: What should the page show now?
+      description: |
+        For the paired screen only. Records the visit and returns a picture to show (or none) and when to ask again. When the
+        size comes from the browser (`config.sizeMode` = `auto`), `w` × `h` set the Canvas's size and orientation, and the
+        picture on screen is drawn again when they change. Without anything new, the picture last shown is returned, so a
+        reloaded page gets it back.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+        - { name: X-Kiosk-Key, in: header, schema: { type: string }, description: The pairing key, when the cookie is missing }
+        - { name: w, in: query, schema: { type: integer, minimum: 100, maximum: 4096 }, description: Window width in device pixels }
+        - { name: h, in: query, schema: { type: integer, minimum: 100, maximum: 4096 }, description: Window height in device pixels }
+        - { name: current, in: query, schema: { type: string }, description: '`id` of the picture on screen, so it is not sent again' }
+      responses:
+        '200':
+          description: The answer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [action, next_poll_s]
+                properties:
+                  action: { type: string, enum: [show, none] }
+                  id: { type: string, description: The picture's hash }
+                  image_url: { type: string, example: '/v/abc/r/2fd4e1c67a2d28fced849ee1bb76e7391b93eb12.jpg', description: Relative to the hub }
+                  next_poll_s: { type: integer, description: Seconds until the next check (10 to 30, longer outside active hours) }
+        '401':
+          description: 'Not the paired screen. `pairing` says whether pairing is open, so the page can pair itself.'
+          content: { application/json: { schema: { type: object, properties: { error: { const: not_paired }, pairing: { type: boolean } } } } }
+        '404': { description: Unknown token }
+
+  /v/{token}/r/{file}:
+    get:
+      tags: [Virtual frame]
+      summary: One rendered picture, by hash, for the paired screen
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+        - { name: file, in: path, required: true, schema: { type: string, pattern: '^[a-f0-9]{40}\.(jpg|png|bmp)$' } }
+      responses:
+        '200': { description: The picture, content: { image/jpeg: {}, image/png: {} } }
+        '404': { description: Unknown token or picture, or not the paired screen }
+
+  /v/img/{file}:
+    get:
+      tags: [Virtual frame]
+      summary: The image link
+      description: |
+        The picture on the Canvas now, for clients that can't be paired. Off until switched on with
+        `POST /api/frames/{id}/image-link`; its token is not the kiosk link's. `file` is the token, optionally followed by
+        `.jpg` or `.png`; the format is the Canvas's (JPEG, or PNG with a palette). Moves the Canvas on like the kiosk page does.
+      parameters:
+        - { name: file, in: path, required: true, schema: { type: string }, description: 'The image-link token, e.g. `abc` or `abc.png`' }
+        - { name: w, in: query, schema: { type: integer, minimum: 100, maximum: 4096 }, description: Size to draw at, when the size comes from the browser }
+        - { name: h, in: query, schema: { type: integer, minimum: 100, maximum: 4096 } }
+        - { name: If-None-Match, in: header, schema: { type: string }, description: The `ETag` of a previous answer }
+      responses:
+        '200': { description: The picture, with an `ETag`, content: { image/jpeg: {}, image/png: {} } }
+        '304': { description: Unchanged since that `ETag` }
+        '404': { description: Unknown token, or nothing to show yet }
 
   /u/img/{token}/{file}:
     get:
@@ -764,7 +856,8 @@ paths:
                 config:
                   type: object
                   properties:
-                    maxPollMinutes: { type: integer, minimum: 1, maximum: 1440, description: DIY / TRMNL }
+                    maxPollMinutes: { type: integer, minimum: 1, maximum: 1440, description: DIY / TRMNL / Virtual }
+                    sizeMode: { type: string, enum: [auto, manual], description: 'Virtual: the size of the browser window, or the width and height set by hand' }
                     notifyUrl: { type: string, description: DIY }
                     format: { $ref: '#/components/schemas/ImageFormat' }
                     token: { type: string, description: SwitchBot. Empty keeps the saved one }
@@ -799,18 +892,45 @@ paths:
       responses:
         '200': { description: Frames found, with their host and device info }
 
-  /api/frames/test:
+  /api/frames/{id}/pair:
     post:
       tags: [Frames]
-      summary: Add a simulated frame that lives inside the hub
-      description: Admins only. For trying things out without hardware.
+      summary: Open pairing for a Virtual frame's screen
+      description: 'Admins only. For an hour, the next browser to open the kiosk link becomes the screen, replacing the paired one. Other kinds of frame get `400`.'
       security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'The frame, with `config.pairUntil`', content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: Not a Virtual frame }
+
+  /api/frames/{id}/unpair:
+    post:
+      tags: [Frames]
+      summary: Forget a Virtual frame's screen
+      description: Admins only. The kiosk link then serves nobody, and pairing is closed.
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: The frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: Not a Virtual frame }
+
+  /api/frames/{id}/image-link:
+    post:
+      tags: [Frames]
+      summary: Switch a Virtual frame's image link on or off
+      description: 'Admins only. On gives it a new token (`config.imageToken`), so an older image link stops working; off removes it.'
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
       requestBody:
         content:
           application/json:
-            schema: { type: object, properties: { name: { type: string }, orientation: { type: string, enum: [portrait, landscape] } } }
+            schema: { type: object, properties: { enabled: { type: boolean } } }
       responses:
-        '200': { description: The new frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '200': { description: The frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: Not a Virtual frame }
 
   /api/switchbot/devices:
     post:
@@ -1669,7 +1789,7 @@ components:
         palette: { $ref: '#/components/schemas/Palette' }
     FrameKind:
       type: string
-      enum: [bloomin8, switchbot, openframe, trmnl]
+      enum: [bloomin8, switchbot, openframe, trmnl, virtual]
     OpenFrameShow:
       type: object
       required: [action, image_url, id, format, width, height, next_poll_s]
@@ -1716,9 +1836,13 @@ components:
           properties:
             pill: { $ref: '#/components/schemas/PillStyle' }
             location: { $ref: '#/components/schemas/Place' }
+            sizeMode: { type: string, enum: [auto, manual], description: Virtual }
+            pairUntil: { type: integer, description: 'Virtual: until when (ms) the kiosk link pairs a new screen' }
+            pairedAt: { type: integer, description: 'Virtual: when the screen was paired (ms)' }
+            pairedAgent: { type: string, description: "Virtual: the paired browser's user agent" }
+            imageToken: { type: string, description: "Virtual: the image link's token, when it is on" }
         assignments: { type: array, items: { $ref: '#/components/schemas/Assignment' }, description: All its schedules }
         assignment: { oneOf: [{ $ref: '#/components/schemas/Assignment' }, { type: 'null' }], description: The schedule that changes next (for clients with one schedule per frame) }
-        simulated: { type: boolean, description: A test frame living inside the hub }
     Fit:
       type: string
       enum: [cover, contain, blur]

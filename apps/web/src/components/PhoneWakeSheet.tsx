@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Bluetooth, Check, TriangleAlert, Wifi } from 'lucide-react';
 import { api, type Frame } from '../lib/api';
-import { isPickerCancelled, simulateWake, wakeWithThisDevice } from '../lib/webBluetooth';
+import { isPickerCancelled, wakeWithThisDevice } from '../lib/webBluetooth';
 import { useI18n, type MsgKey } from '../i18n';
 import { Button, Modal, cx } from './ui';
 
@@ -28,11 +28,7 @@ export function PhoneWakeSheet({ frame, open, onClose }: { frame: Frame; open: b
   const run = async () => {
     setStep('picking');
     try {
-      if (frame.simulated) {
-        // No radio: the "pulse" goes to the simulator, which then really wakes up.
-        await simulateWake(() => setStep('connecting'));
-        await api.post(`/api/frames/${frame.id}/test/button`);
-      } else await wakeWithThisDevice(() => setStep('connecting'));
+      await wakeWithThisDevice(() => setStep('connecting'));
     } catch (err) {
       if (isPickerCancelled(err)) return setStep('ready');
       setError('phoneWake.ble_error');

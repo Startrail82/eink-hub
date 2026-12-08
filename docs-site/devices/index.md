@@ -13,6 +13,8 @@ Each kind of frame is a *driver* in the hub. They differ in how the hub reaches 
 | On-device galleries & playlists | Yes | No | No | No |
 | Battery level | Yes | Yes | Yes (from voltage) | Yes (if reported) |
 
+A [Virtual frame](/devices/virtual) is a screen rather than an e-ink frame: a browser (an old tablet, a kiosk, a TV) polls the hub like a DIY frame, every 30 seconds at most, and shows the picture full screen. It can also preview how a palette would look on e-ink.
+
 ## Choosing a wake strategy
 
 E-paper keeps its picture with no power, so the best battery frames are asleep almost all the time. The question is who decides when they wake:

@@ -4,7 +4,6 @@ import { DeviceError, FrameClient, type DeviceInfo } from '../device/client.js';
 import { HttpError, type Ctx } from './context.js';
 import { infoToFrame } from '../device/drivers/bloomin8.js';
 import { deliverQueued, getFrame, markOnline } from './display.js';
-import { isSimulated, wakeTestCanvas } from './simulators.js';
 
 /** Wi-Fi and the HTTP API take a few seconds to come up after the wake pulse. */
 export const WAKE_SETTLE_MS = 4000;
@@ -44,21 +43,15 @@ export async function wakeFrame(ctx: Ctx, frame: Frame, timing = { settleMs: WAK
   if (frame.kind !== 'bloomin8') throw new HttpError(400, 'wake_unsupported');
   let info = await awakeNow(frame);
   if (!info) {
-    // Test Canvases have no radio: the pulse goes straight to the simulator.
-    const simulated = isSimulated(ctx.db, frame.id);
-    if (simulated) {
-      if (!wakeTestCanvas(frame.id, 'bluetooth')) throw new DeviceError(`Frame ${frame.host} unreachable`, true);
-    } else {
-      if (!frame.bleMac) throw new HttpError(400, 'ble_no_mac');
-      const status = await bleStatus();
-      if (!status.available) throw new HttpError(503, 'ble_unavailable');
-      try {
-        ctx.log.info({ frame: frame.id }, `bluetooth wake pulse sent to ${frame.name}`);
-        await bleWake(frame.bleMac);
-      } catch (err) {
-        if (err instanceof BleError) throw new HttpError(502, 'ble_wake_failed', { detail: err.message });
-        throw err;
-      }
+    if (!frame.bleMac) throw new HttpError(400, 'ble_no_mac');
+    const status = await bleStatus();
+    if (!status.available) throw new HttpError(503, 'ble_unavailable');
+    try {
+      ctx.log.info({ frame: frame.id }, `bluetooth wake pulse sent to ${frame.name}`);
+      await bleWake(frame.bleMac);
+    } catch (err) {
+      if (err instanceof BleError) throw new HttpError(502, 'ble_wake_failed', { detail: err.message });
+      throw err;
     }
     info = await waitAwake(frame.host, timing.settleMs, timing.budgetMs);
     if (!info) throw new HttpError(504, 'ble_woke_no_reply');
@@ -71,7 +64,7 @@ export async function wakeFrame(ctx: Ctx, frame: Frame, timing = { settleMs: WAK
 
 /** Auto-wake is opt-in per frame and needs a usable adapter. */
 async function canAutoWake(ctx: Ctx, frame: Frame) {
-  if (frame.kind !== 'bloomin8' || !frame.bleAutoWake || !frame.bleMac || isSimulated(ctx.db, frame.id)) return false;
+  if (frame.kind !== 'bloomin8' || !frame.bleAutoWake || !frame.bleMac) return false;
   return (await bleStatus()).available;
 }
 

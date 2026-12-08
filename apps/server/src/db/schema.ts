@@ -50,8 +50,19 @@ export interface FrameConfig {
   format?: ImageFormat;
   /** DIY (always on): where to poke it when there is something new. */
   notifyUrl?: string;
-  /** DIY / TRMNL: longest sleep between polls, so manual photos don't wait for the next rotation. */
+  /** DIY / TRMNL / Virtual: longest sleep between polls, so manual photos don't wait for the next rotation. */
   maxPollMinutes?: number;
+  /** Virtual: `auto` takes the size of the browser window showing it; `manual` keeps the one set by hand. */
+  sizeMode?: 'auto' | 'manual';
+  /** Virtual: until when (ms) the kiosk link pairs the first browser that opens it. */
+  pairUntil?: number;
+  /** Virtual: SHA-256 of the key the paired browser keeps in a cookie. Only that browser is served. */
+  kioskKeyHash?: string;
+  /** Virtual: when the screen was paired, and its browser (user agent), to recognise it. */
+  pairedAt?: number;
+  pairedAgent?: string;
+  /** Virtual: token of the optional image link (/v/img/<token>), for clients that can't keep a cookie. */
+  imageToken?: string;
 }
 
 /** How the frame around the screen looks in the app's mockups. Empty = defaults. */
@@ -67,7 +78,7 @@ export type FrameColor = (typeof FRAME_COLORS)[number];
 export type FrameStyle = (typeof FRAME_STYLES)[number];
 
 /** Secrets never leave the hub. */
-export const SECRET_CONFIG_KEYS = ['token', 'secret'] as const;
+export const SECRET_CONFIG_KEYS = ['token', 'secret', 'kioskKeyHash'] as const;
 
 export const frames = sqliteTable('frames', {
   id: integer('id').primaryKey({ autoIncrement: true }),
