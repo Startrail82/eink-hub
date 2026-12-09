@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Bluetooth, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
+import { ArrowLeft, Bluetooth, Check, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { FRAME_COLORS, FRAME_STYLES, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
@@ -9,6 +9,7 @@ import { PanelSizeFields, usePanelSize } from '../components/PanelSizeFields';
 import { clock, dateTime, formatBytes, formatPercent, relativeTime } from '../lib/format';
 import { useAction, useBleStatus, useFrame, useSettings } from '../lib/hooks';
 import { phoneWakeSupport } from '../lib/webBluetooth';
+import { copyText } from '../lib/clipboard';
 import { PhoneWakeSheet } from '../components/PhoneWakeSheet';
 import { SendDialog } from '../components/SendDialog';
 import { useI18n, type MsgKey, type TFunction } from '../i18n';
@@ -206,12 +207,24 @@ function ModeTab({ frame }: { frame: Frame }) {
 
 function CopyField({ label, value, hint }: { label: string; value: string; hint?: string }) {
   const { t } = useI18n();
+  const input = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(id);
+  }, [copied]);
+  // A tick for a moment when it is copied; if the browser refuses, the text is left selected to copy by hand.
+  const copy = async () => {
+    if (await copyText(value)) setCopied(true);
+    else input.current?.select();
+  };
   return (
     <Field label={label} hint={hint}>
       <div className="flex gap-2">
-        <input className={cx(inputClass, 'font-mono text-xs')} readOnly value={value} onFocus={(e) => e.target.select()} />
-        <Button size="sm" variant="ghost" aria-label={t('common.copy')} onClick={() => navigator.clipboard?.writeText(value)}>
-          <Copy className="size-4" />
+        <input ref={input} className={cx(inputClass, 'font-mono text-xs')} readOnly value={value} onFocus={(e) => e.target.select()} />
+        <Button size="sm" variant="ghost" aria-label={t('common.copy')} onClick={copy}>
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </Button>
       </div>
     </Field>
