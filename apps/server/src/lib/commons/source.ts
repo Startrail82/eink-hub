@@ -20,6 +20,8 @@ export interface CommonsCollectionConfig {
   mode: CommonsMode;
   /** How many pictures to keep, newest first. */
   keep: number;
+  /** `today` only: on a day that is not a picture (a video), add a random day of the archive instead of keeping the last picture. */
+  randomOnVideo: boolean;
 }
 
 export const COMMONS_KEEP_DEFAULT = 7;
@@ -34,20 +36,26 @@ export function commonsConfig(c: Pick<Collection, 'config'>): CommonsCollectionC
   return {
     mode: commonsModes.includes(cfg.mode as CommonsMode) ? (cfg.mode as CommonsMode) : 'today',
     keep: Number.isInteger(cfg.keep) ? Math.min(COMMONS_KEEP_MAX, Math.max(1, cfg.keep as number)) : COMMONS_KEEP_DEFAULT,
+    randomOnVideo: cfg.randomOnVideo === true,
   };
 }
 
 /** Settings that could never work: an unknown mode, or a number of pictures out of range. */
 export function checkCommonsConfig(config: Record<string, unknown>) {
-  const { mode, keep } = config;
+  const { mode, keep, randomOnVideo } = config;
   const bad =
     (mode !== undefined && !commonsModes.includes(mode as CommonsMode)) ||
+    (randomOnVideo !== undefined && typeof randomOnVideo !== 'boolean') ||
     (keep !== undefined && (!Number.isInteger(keep) || (keep as number) < 1 || (keep as number) > COMMONS_KEEP_MAX));
   if (bad) throw new HttpError(400, 'commons_config_invalid');
 }
 
-/** The file name a day's picture is stored under; it also tells which days a collection already has. */
-const fileName = (d: CommonsDay, ext: string) => `commons-${d.date}${ext}`;
+/**
+ * The file name a day's picture is stored under; it also tells which days a collection already has.
+ * A random day added in place of a video day also names that day (`commons-2019-03-02-for-2026-12-09.jpg`),
+ * so it is added once for it.
+ */
+const fileName = (d: CommonsDay, ext: string, forDay?: string) => `commons-${d.date}${forDay ? `-for-${forDay}` : ''}${ext}`;
 
 /** The days (YYYY-MM-DD) whose pictures the collection holds. */
 export function daysIn(db: DB, collectionId: number): Set<string> {
@@ -57,7 +65,8 @@ export function daysIn(db: DB, collectionId: number): Set<string> {
     .innerJoin(schema.images, eq(schema.images.id, schema.collectionItems.imageId))
     .where(and(eq(schema.collectionItems.collectionId, collectionId), like(schema.images.originalName, 'commons-%')))
     .all();
-  return new Set(rows.map((r) => /\d{4}-\d{2}-\d{2}/.exec(r.name ?? '')?.[0]).filter((d): d is string => !!d));
+  // Both the day of the picture and the video day it stands in for.
+  return new Set(rows.flatMap((r) => [...(r.name ?? '').matchAll(/\d{4}-\d{2}-\d{2}/g)].map((m) => m[0])));
 }
 
 /** YYYY-MM-DD in UTC, `days` days before `now`. */
@@ -70,11 +79,14 @@ function randomDay(now: Date, random = Math.random): string {
   return utcDay(first + Math.floor(random() * ((last - first) / 86400_000 + 1)) * 86400_000);
 }
 
-/** The day to add: the newest picture, or a random one, that the collection does not hold yet. */
-async function nextDay(db: DB, c: Collection, cfg: CommonsCollectionConfig, now: Date): Promise<CommonsDay | undefined> {
+/**
+ * The day to add: the newest picture, or a random one, that the collection does not hold yet; with
+ * `forDay`, the video day it stands in for.
+ */
+async function nextDay(db: DB, c: Collection, cfg: CommonsCollectionConfig, now: Date): Promise<{ day: CommonsDay; forDay?: string } | undefined> {
   const have = daysIn(db, c.id);
   const lang = hubLang(db);
-  if (cfg.mode === 'random') {
+  const randomPicture = async () => {
     for (let i = 0; i < RANDOM_TRIES; i++) {
       const day = randomDay(now);
       if (have.has(day)) continue;
@@ -82,14 +94,32 @@ async function nextDay(db: DB, c: Collection, cfg: CommonsCollectionConfig, now:
       if (d && isPicture(d)) return d;
     }
     return undefined;
+  };
+  if (cfg.mode === 'random') {
+    const day = await randomPicture();
+    return day && { day };
   }
-  // The newest day that is a picture; a day that is a video keeps the last picture.
+  // The newest day that is a picture; a day that is a video keeps the last picture, or gets a random
+  // day of the archive in its place when asked to. A day that fails is passed over too; when no day
+  // answers, the first failure is the one kept.
+  let failure: unknown;
+  let newest = true;
   for (let back = 0; back <= LOOKBACK_DAYS; back++) {
-    const day = utcDay(now, back);
-    if (have.has(day)) return undefined;
-    const d = await fetchFeatured(lang, day);
-    if (d && isPicture(d)) return d;
+    const date = utcDay(now, back);
+    if (have.has(date)) return undefined;
+    try {
+      const d = await fetchFeatured(lang, date);
+      if (d && isPicture(d)) return { day: d };
+      if (d && newest && cfg.randomOnVideo) {
+        const day = await randomPicture();
+        return day && { day, forDay: date };
+      }
+      if (d) newest = false;
+    } catch (err) {
+      failure ??= err;
+    }
   }
+  if (failure) throw failure;
   return undefined;
 }
 
@@ -97,11 +127,12 @@ async function nextDay(db: DB, c: Collection, cfg: CommonsCollectionConfig, now:
 export async function refreshCommons(ctx: Ctx, c: Collection, now = new Date()) {
   try {
     const cfg = commonsConfig(c);
-    const day = await nextDay(ctx.db, c, cfg, now);
-    if (day) {
+    const next = await nextDay(ctx.db, c, cfg, now);
+    if (next) {
+      const { day } = next;
       const { buf, ext } = await downloadPicture(day);
       const plate = plateText(day, hubLang(ctx.db));
-      const img = await saveLocalUpload(ctx.db, buf, fileName(day, ext), {
+      const img = await saveLocalUpload(ctx.db, buf, fileName(day, ext, next.forDay), {
         ...plate,
         // Midday, so the date reads the same in every time zone.
         takenAt: Date.parse(`${day.date}T12:00:00Z`),

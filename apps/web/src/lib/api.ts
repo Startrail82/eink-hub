@@ -437,6 +437,8 @@ export interface ApodCollectionConfig {
 export interface CommonsCollectionConfig {
   mode: 'today' | 'random';
   keep: number;
+  /** Today's picture only: on a video day, a random day of the archive instead of the last picture. */
+  randomOnVideo: boolean;
 }
 
 export interface WeatherProviderInfo {

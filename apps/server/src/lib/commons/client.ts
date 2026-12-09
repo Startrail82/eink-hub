@@ -102,8 +102,11 @@ const extOf = (d: CommonsDay) => path.extname(d.file).toLowerCase();
 /** Files the hub can take as they are. */
 const RASTER = /^\.(jpe?g|png|webp|gif)$/;
 
-/** Whether a day is a picture the hub can show: not a video or a sound (Commons has a few of those). */
-export const isPicture = (d: CommonsDay) => RASTER.test(extOf(d)) || /^\.(tiff?|svg)$/.test(extOf(d));
+/**
+ * Whether a day is a picture the hub can show: not a video or a sound (Commons has a few of those).
+ * A drawing or a TIFF only through Commons' copy, so only when the feed gives one.
+ */
+export const isPicture = (d: CommonsDay) => RASTER.test(extOf(d)) || (/^\.(tiff?|svg)$/.test(extOf(d)) && !!d.thumbUrl);
 
 /** Commons' copy of the picture `width` pixels wide (its address names the width: `…/960px-Name.jpg`). */
 export function thumbAt(url: string, width = THUMB_WIDTH): string {
@@ -142,12 +145,28 @@ export async function downloadPicture(d: CommonsDay): Promise<{ buf: Buffer; ext
 }
 
 /**
+ * A title from the file's name: without its extension, underscores, a leading counter
+ * (`013 White-throated…`) or a trailing author (`… Photo by Giles Laurent`, `… by Jane`), which
+ * the credit already names. A name that would be left empty stays as it was.
+ */
+export function fileTitle(file: string): string {
+  const name = tidy(file.replace(/\.[a-z0-9]+$/i, '').replaceAll('_', ' '));
+  const short = name
+    // A counter of a series, not a year (`2014 Kłodzko` keeps its year).
+    .replace(/^\d{1,3}\s*[-–.]?\s+(?=\D)/, '')
+    // "Photo by …", or "by …" after a dash, comma or bracket; not a "by" of the title itself ("Stand by Me").
+    .replace(/(?:\s+(?:photo(?:graph)?|picture|image)\s+(?:taken\s+)?by|\s*[,(–-]\s*by)\s+[^,()]+\)?$/i, '')
+    .trim();
+  return short || name;
+}
+
+/**
  * What the plate shows: the file's name as the title, the description in the hub's language (else its
  * caption in that language, else the English description), and the author with the licence, which
  * the licences ask for.
  */
 export function plateText(d: CommonsDay, lang: Lang): { title: string; description: string; credit: string } {
-  const title = tidy(d.file.replace(/\.[a-z0-9]+$/i, '').replaceAll('_', ' '));
+  const title = fileTitle(d.file);
   const wanted = captionLangs(lang);
   const caption = wanted.map((l) => tidy(d.captions[l])).find(Boolean);
   const inLang = d.descriptionLang === wikiLang(lang) && lang !== 'zh-TW';

@@ -14,7 +14,7 @@ vi.hoisted(() => {
 import { ensureDirs } from '../src/config.js';
 import { openDb, schema, setSetting } from '../src/db/index.js';
 import type { Collection } from '../src/db/schema.js';
-import { FEED_URL, fetchFeatured, isPicture, pictureUrls, plateText, thumbAt, wikiLang, type CommonsDay } from '../src/lib/commons/client.js';
+import { FEED_URL, fetchFeatured, fileTitle, isPicture, pictureUrls, plateText, thumbAt, wikiLang, type CommonsDay } from '../src/lib/commons/client.js';
 import { checkCommonsConfig, commonsConfig, commonsIsDue, daysIn, refreshCommons } from '../src/lib/commons/source.js';
 import { uploadsOnly } from '../src/lib/sources/uploads.js';
 
@@ -130,6 +130,9 @@ describe('the Wikimedia feed client', () => {
     expect(isPicture(day('2026-01-01', { file: 'scan.tif' }))).toBe(true);
     expect(isPicture(day('2026-01-01', { file: 'clip.webm' }))).toBe(false);
     expect(isPicture(day('2026-01-01', { file: 'song.ogg' }))).toBe(false);
+    // A drawing or a TIFF only comes as Commons' copy: without one it is passed over, not a failure.
+    expect(isPicture(day('2026-01-01', { file: 'map.svg', thumbUrl: undefined }))).toBe(false);
+    expect(isPicture(day('2026-01-01', { file: 'a.jpg', thumbUrl: undefined }))).toBe(true);
   });
 });
 
@@ -158,6 +161,15 @@ describe('the plate', () => {
       credit: 'Jane Doe · CC BY-SA 4.0',
     });
     expect(plateText(day('2026-01-01', { artist: '' }), 'en').credit).toBe('CC BY-SA 4.0');
+  });
+
+  it('makes a short title of the file name, without a counter or the author the credit already names', () => {
+    expect(fileTitle('013_White-throated_kingfisher_in_Keoladeo_National_Park_Photo_by_Giles_Laurent.jpg')).toBe('White-throated kingfisher in Keoladeo National Park');
+    expect(fileTitle('Lighthouse at dusk - by Jane Doe.jpg')).toBe('Lighthouse at dusk');
+    expect(fileTitle('Old harbour (by John Smith).png')).toBe('Old harbour');
+    expect(fileTitle('2014 Kłodzko, kościół 32.JPG')).toBe('2014 Kłodzko, kościół 32');
+    expect(fileTitle('Stand by Me statue.jpg')).toBe('Stand by Me statue');
+    expect(fileTitle('42.jpg')).toBe('42');
   });
 
   it('takes the description in the hub’s language, else its caption in that language, else the English one', () => {
@@ -204,6 +216,28 @@ describe('a Commons picture-of-the-day collection', () => {
     const c = addCollection();
     await refreshCommons({ db, log }, c, new Date('2026-09-10T12:00:00Z'));
     expect([...daysIn(db, c.id)]).toEqual(['2026-09-09']);
+  });
+
+  it('passes over a day that fails and takes the one before it', async () => {
+    wikimedia((_l, d) => (d === '2026-09-20' ? new Response('busy', { status: 503 }) : featured(d)));
+    const c = addCollection();
+    await refreshCommons({ db, log }, c, new Date('2026-09-20T12:00:00Z'));
+    expect(reload(c.id).syncError).toBeNull();
+    expect([...daysIn(db, c.id)]).toEqual(['2026-09-19']);
+  });
+
+  it('on a video day adds a random day of the archive in its place, once, when asked to', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    wikimedia((_l, d) => featured(d, d === '2026-09-25' ? { file: 'Clip.webm' } : {}));
+    const c = addCollection({ randomOnVideo: true });
+    await refreshCommons({ db, log }, c, new Date('2026-09-25T12:00:00Z'));
+    expect(reload(c.id).syncError).toBeNull();
+    expect(pictures(c.id).map((i) => i.originalName)).toEqual(['commons-2016-01-01-for-2026-09-25.jpg']);
+    // Checked again the same day: the video day already has its stand-in.
+    calls.length = 0;
+    await refreshCommons({ db, log }, reload(c.id), new Date('2026-09-25T20:00:00Z'));
+    expect(reload(c.id).itemCount).toBe(1);
+    expect(calls).toEqual([]);
   });
 
   it('keeps only the newest pictures', async () => {
@@ -275,8 +309,8 @@ describe('when to ask Commons again', () => {
 
 describe('collection settings', () => {
   it('fill in what is missing', () => {
-    expect(commonsConfig({ config: {} })).toEqual({ mode: 'today', keep: 7 });
-    expect(commonsConfig({ config: { mode: 'random', keep: 500 } })).toEqual({ mode: 'random', keep: 60 });
+    expect(commonsConfig({ config: {} })).toEqual({ mode: 'today', keep: 7, randomOnVideo: false });
+    expect(commonsConfig({ config: { mode: 'random', keep: 500, randomOnVideo: true } })).toEqual({ mode: 'random', keep: 60, randomOnVideo: true });
   });
 
   it('reject what could never work', () => {
@@ -285,5 +319,6 @@ describe('collection settings', () => {
     expect(() => checkCommonsConfig({ mode: 'yesterday' })).toThrow(expect.objectContaining({ statusCode: 400 }));
     expect(() => checkCommonsConfig({ keep: 0 })).toThrow();
     expect(() => checkCommonsConfig({ keep: 2.5 })).toThrow();
+    expect(() => checkCommonsConfig({ randomOnVideo: 'yes' })).toThrow();
   });
 });

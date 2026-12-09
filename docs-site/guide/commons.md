@@ -4,16 +4,17 @@ A **Commons picture of the day** collection fills itself with the [picture of th
 
 ## 1. Make the collection
 
-Open **Collections**, press **New collection** and pick **Picture of the day (Wikimedia Commons)**. Nothing has to be set up first: no account and no key.
+Open **Collections**, press **New collection** and pick **Wikimedia Commons**. Nothing has to be set up first: no account and no key.
 
 | Setting | What it does |
 | --- | --- |
 | **Which pictures** | **Today's**: every day the newest picture of the day is added. **Random days**: every day the picture of a random day of the archive (since 2016) is added. |
+| **On video days, a random one from the archive** | With **Today's** only. Off: a video day keeps the last picture. On: the picture of a random day of the archive is added in its place, once for that day. |
 | **Pictures to keep** | How many days the collection keeps, from 1 to 60 (7 by default). The oldest leave the collection, and are deleted from the Hub unless another collection has them. |
 
 The first picture arrives as soon as the collection is made. Then the Hub asks Commons again right before a Canvas changes: once a day, and for today's picture also when the day changes in UTC, which is when Commons changes its picture. **Sync** asks at once.
 
-A few days are a video or a sound instead of a picture. Those days are skipped: the last picture stays (or, with **Random days**, another day is picked). Drawings (SVG) are added as the PNG copy Commons makes of them.
+A few days are a video or a sound instead of a picture. Those days are skipped: the last picture stays, or a random day of the archive comes in its place when that option is on (with **Random days**, another day is picked). Drawings (SVG) are added as the PNG copy Commons makes of them.
 
 Each picture is downloaded at 1920 pixels wide at most, from the copies Commons makes: enough for any Canvas, and a few MB at most (some originals are hundreds of MB).
 

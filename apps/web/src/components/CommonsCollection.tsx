@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type Collection, type CommonsCollectionConfig } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { useI18n } from '../i18n';
-import { Button, Field, Modal, Segmented, inputClass } from './ui';
+import { Button, Field, Modal, Segmented, Toggle, inputClass } from './ui';
 
 const DEFAULT_KEEP = 7;
 const MAX_KEEP = 60;
@@ -12,6 +12,7 @@ function configOf(c?: Collection): CommonsCollectionConfig {
   return {
     mode: raw.mode === 'random' ? 'random' : 'today',
     keep: Number.isInteger(raw.keep) ? Math.min(MAX_KEEP, Math.max(1, raw.keep!)) : DEFAULT_KEEP,
+    randomOnVideo: raw.randomOnVideo === true,
   };
 }
 
@@ -34,6 +35,7 @@ export function CommonsCollectionForm({ active = true, collection, onSaved }: { 
   const [name, setName] = useState('');
   const [mode, setMode] = useState<CommonsCollectionConfig['mode']>('today');
   const [keep, setKeep] = useState(String(DEFAULT_KEEP));
+  const [randomOnVideo, setRandomOnVideo] = useState(false);
 
   // Seeded when the dialog opens (or another collection is shown), not on every refetch of the list.
   useEffect(() => {
@@ -42,10 +44,11 @@ export function CommonsCollectionForm({ active = true, collection, onSaved }: { 
     setName(collection?.name ?? t('commons.default_name'));
     setMode(c.mode);
     setKeep(String(c.keep));
+    setRandomOnVideo(c.randomOnVideo);
   }, [active, collection?.id]);
 
   const keepN = Math.floor(Number(keep));
-  const config = (): CommonsCollectionConfig => ({ mode, keep: keepN });
+  const config = (): CommonsCollectionConfig => ({ mode, keep: keepN, randomOnVideo });
   const save = useAction(
     () =>
       collection
@@ -71,6 +74,11 @@ export function CommonsCollectionForm({ active = true, collection, onSaved }: { 
               { value: 'random', label: t('apod.mode_random') },
             ]}
           />
+          {mode === 'today' && (
+            <div className="mt-3">
+              <Toggle label={t('apod.random_on_video')} hint={t('apod.random_on_video_hint')} checked={randomOnVideo} onChange={setRandomOnVideo} />
+            </div>
+          )}
         </Field>
         <Field label={t('apod.keep')} hint={t('apod.keep_hint')} hintFirst>
           <input className={inputClass} type="number" min={1} max={MAX_KEEP} step={1} value={keep} onChange={(e) => setKeep(e.target.value)} />
