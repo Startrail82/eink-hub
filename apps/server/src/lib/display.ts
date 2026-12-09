@@ -98,7 +98,7 @@ export function assignmentOptions(db: DB, a?: Assignment): DisplayOptions {
 /** Pick the next image of the frame's assigned collection, avoiding recent repeats. */
 export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | null {
   const cands = db
-    .select({ id: schema.images.id, position: schema.collectionItems.position, takenAt: schema.images.takenAt, width: schema.images.width, height: schema.images.height })
+    .select({ id: schema.images.id, position: schema.collectionItems.position, takenAt: schema.images.takenAt, createdAt: schema.images.createdAt, width: schema.images.width, height: schema.images.height })
     .from(schema.collectionItems)
     .innerJoin(schema.images, eq(schema.images.id, schema.collectionItems.imageId))
     .where(eq(schema.collectionItems.collectionId, a.collectionId))
@@ -116,8 +116,9 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
   // Generated pictures (AI, weather) are made for the Canvas's own orientation, so only the others are matched.
   if (fill?.generated) return pickFresh(cands, recent);
   const pool = a.matchOrientation ? matchOrientation(cands, frame.orientation) : cands;
-  // A source whose newest picture is the one to see (the picture of the day) ignores the schedule's order.
-  if (fill?.showsNewest) return pickFresh(pool, recent);
+  // A source whose newest picture is the one to see (the picture of the day) ignores the schedule's order:
+  // the last one added, which in random mode may be of an older day.
+  if (fill?.showsNewest) return pickFresh(pool, recent, Math.random, 'added');
   return pickNext(pool, recent, a.orderMode);
 }
 

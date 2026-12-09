@@ -288,6 +288,11 @@ describe('choosing a generated picture', () => {
     for (let i = 0; i < 30; i++) expect(pickFresh(c, [1, 2, 3])).not.toBe(1);
     expect(pickFresh([], [])).toBeNull();
   });
+  it('can take the newest by when it came in, not by its date (a random day of a picture of the day)', () => {
+    const added = [{ id: 1, position: 0, takenAt: 9000, createdAt: 1 }, { id: 2, position: 1, takenAt: 1000, createdAt: 2 }];
+    expect(pickFresh(added, [], Math.random, 'added')).toBe(2);
+    expect(pickFresh(added, [])).toBe(1);
+  });
 });
 
 describe('collections end to end', () => {
