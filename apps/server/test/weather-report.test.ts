@@ -10,8 +10,9 @@ process.env.AUTH_DISABLED = 'true';
 const { ensureDirs, config } = await import('../src/config.js');
 const { openDb, setSetting, schema } = await import('../src/db/index.js');
 const { buildApp } = await import('../src/app.js');
-const { cleanLook, DEFAULT_LOOK, renderWeatherReport, themeFor } = await import('../src/imaging/weatherReport.js');
+const { cleanLook, DEFAULT_LOOK, renderWeatherReport, themeFor, themeOf } = await import('../src/imaging/weatherReport.js');
 const { clearWeatherCache } = await import('../src/lib/weather/index.js');
+const { cleanReportConfig } = await import('../src/lib/weather/report.js');
 type Forecast = import('../src/lib/weather/index.js').WeatherForecast;
 
 const db = (ensureDirs(), openDb(config.dbPath));
@@ -41,7 +42,7 @@ describe('weather report picture', () => {
     const noHours = await renderWeatherReport(stale, { ...opts, look: { ...DEFAULT_LOOK, hours: false } });
     expect((await renderWeatherReport(stale, { ...opts, look: DEFAULT_LOOK })).equals(noHours)).toBe(true);
     const c = await renderWeatherReport(forecast, { ...opts, look: DEFAULT_LOOK });
-    const f = await renderWeatherReport(forecast, { ...opts, look: { ...DEFAULT_LOOK, unit: 'f' } });
+    const f = await renderWeatherReport(forecast, { ...opts, look: DEFAULT_LOOK, unit: 'f' });
     expect(c.equals(f)).toBe(false);
   });
 
@@ -67,8 +68,29 @@ describe('weather report picture', () => {
 describe('weather report settings', () => {
   it('fills in whatever is missing or odd with the defaults', () => {
     expect(cleanLook(undefined)).toEqual(DEFAULT_LOOK);
-    expect(cleanLook({ hours: false, hoursStep: 4, days: 9, colour: 'pink', unit: 'f' })).toEqual({ ...DEFAULT_LOOK, hours: false, unit: 'f' });
-    expect(cleanLook({ hoursStep: 6, days: 1, colour: 'red' })).toMatchObject({ hoursStep: 6, days: 1, colour: 'red' });
+    // The unit is the hub's now: one a report kept from before is left out.
+    expect(cleanLook({ hours: false, hoursStep: 4, days: 9, colour: 'pink', unit: 'f' })).toEqual({ ...DEFAULT_LOOK, hours: false });
+    // The named colours of the first version still read, as the colour they stood for.
+    expect(cleanLook({ hoursStep: 6, days: 1, colour: 'red' })).toMatchObject({ hoursStep: 6, days: 1, colour: '#c8452f' });
+    // A colour of your own, with a text colour of your own or none (black or white, whichever reads best).
+    expect(cleanLook({ colour: '#3A7D44', text: '#FFEE00' })).toMatchObject({ colour: '#3a7d44', text: '#ffee00' });
+    expect(cleanLook({ colour: '#3a7d44', text: 'white' })).toMatchObject({ colour: '#3a7d44', text: null });
+    // With the colour following the weather, a text colour means nothing.
+    expect(cleanLook({ colour: 'auto', text: '#ffee00' })).toMatchObject({ colour: 'auto', text: null });
+  });
+
+  it('keeps 4 pictures unless told otherwise, 0 for all', () => {
+    expect(cleanReportConfig({}).keep).toBe(4);
+    expect(cleanReportConfig({ keep: 10 }).keep).toBe(10);
+    expect(cleanReportConfig({ keep: 0 }).keep).toBe(0);
+    expect(cleanReportConfig({ keep: -2 }).keep).toBe(4);
+    expect(cleanReportConfig({ keep: 'many' }).keep).toBe(4);
+  });
+
+  it('picks black or white text for a colour of your own', () => {
+    expect(themeOf('#f2c744', null).fg).toBe('#1d1c1a');
+    expect(themeOf('#16213a', null).fg).toBe('#ffffff');
+    expect(themeOf('#16213a', '#ffee00').fg).toBe('#ffee00');
   });
 
   it('draws any combination at the size asked for, and the choices change the picture', async () => {
@@ -80,7 +102,7 @@ describe('weather report settings', () => {
       }
     }
     const base = await renderWeatherReport(forecast, { width: 600, height: 800, place: 'X', lang: 'en', look: DEFAULT_LOOK });
-    for (const change of [{ unit: 'f' as const }, { colour: 'green' as const }, { days: 1 as const }, { hoursStep: 1 as const }]) {
+    for (const change of [{ colour: '#3a7d44' }, { colour: '#3a7d44', text: '#ffee00' }, { days: 1 as const }, { hoursStep: 1 as const }]) {
       const other = await renderWeatherReport(forecast, { width: 600, height: 800, place: 'X', lang: 'en', look: { ...DEFAULT_LOOK, ...change } });
       expect(other.equals(base)).toBe(false);
     }
@@ -135,8 +157,15 @@ describe('weather report collection', () => {
     expect(preview.headers['content-type']).toBe('image/png');
     expect((await sharp(preview.rawPayload).metadata()).width).toBeLessThanOrEqual(700);
 
+    // Upright or on its side, whatever the Canvas.
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      const turned = await app.inject({ method: 'POST', url: '/api/weather/report-preview', payload: { collectionId: col.id, config: {}, orientation } });
+      const m = await sharp(turned.rawPayload).metadata();
+      expect(m.width! > m.height!).toBe(orientation === 'landscape');
+    }
+
     // A report that does not exist yet has no Canvas: the preview uses the hub's place.
-    const fresh = await app.inject({ method: 'POST', url: '/api/weather/report-preview', payload: { config: { unit: 'f' } } });
+    const fresh = await app.inject({ method: 'POST', url: '/api/weather/report-preview', payload: { config: { days: 1 } } });
     expect(fresh.statusCode).toBe(200);
     expect(fresh.headers['content-type']).toBe('image/png');
     const manual = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Hand', type: 'manual' } })).json();
@@ -144,10 +173,16 @@ describe('weather report collection', () => {
     expect(wrong.statusCode).toBe(400);
   });
 
-  it('keeps what a new report starts with, and a report keeps its own copy', async () => {
-    expect((await app.inject({ url: '/api/settings/weather-report' })).json()).toMatchObject({ unit: 'c', colour: 'auto', location: null });
-    const saved = await app.inject({ method: 'PUT', url: '/api/settings/weather-report', payload: { unit: 'f', colour: 'pink', days: 1 } });
-    expect(saved.json()).toMatchObject({ unit: 'f', colour: 'auto', days: 1 });
-    expect((await app.inject({ url: '/api/settings/weather-report' })).json()).toMatchObject({ unit: 'f', days: 1 });
+  it("draws in the hub's unit, set with the weather source", async () => {
+    expect((await app.inject({ url: '/api/settings/weather' })).json().unit).toBe('c');
+    const draw = async () => (await app.inject({ method: 'POST', url: '/api/weather/report-preview', payload: { config: {} } })).rawPayload;
+    const celsius = await draw();
+    expect((await app.inject({ method: 'PUT', url: '/api/settings/weather', payload: { unit: 'f' } })).statusCode).toBe(200);
+    expect((await app.inject({ url: '/api/settings/weather' })).json().unit).toBe('f');
+    expect((await draw()).equals(celsius)).toBe(false);
+    // Anything else is left out.
+    await app.inject({ method: 'PUT', url: '/api/settings/weather', payload: { unit: 'kelvin' } });
+    expect((await app.inject({ url: '/api/settings/weather' })).json().unit).toBe('f');
+    await app.inject({ method: 'PUT', url: '/api/settings/weather', payload: { unit: 'c' } });
   });
 });

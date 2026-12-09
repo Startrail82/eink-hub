@@ -77,7 +77,7 @@ describe('Open-Meteo to the neutral forecast', () => {
       const u = new URL(url);
       expect(u.host).toBe('api.open-meteo.com');
       expect(u.searchParams.get('hourly')).toContain('precipitation_probability');
-      expect(u.searchParams.get('forecast_days')).toBe('3');
+      expect(u.searchParams.get('forecast_days')).toBe('4');
       expect(u.searchParams.get('latitude')).toBe('51.16');
       return reply(openMeteoAnswer('2026-11-23T06:50'));
     });

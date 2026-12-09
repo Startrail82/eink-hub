@@ -450,6 +450,8 @@ export interface WeatherProviderInfo {
 
 export interface WeatherSettings {
   provider: string;
+  /** °C or °F, for the whole hub. */
+  unit: 'c' | 'f';
   apiKeySet: boolean;
   providers: WeatherProviderInfo[];
 }
