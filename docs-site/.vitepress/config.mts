@@ -74,6 +74,7 @@ export default defineConfig({
             { text: 'Immich', link: '/guide/immich' },
             { text: 'AI images', link: '/guide/ai-images' },
             { text: 'NASA picture of the day', link: '/guide/apod' },
+            { text: 'Wikimedia Commons picture of the day', link: '/guide/commons' },
           ],
         },
       ],
