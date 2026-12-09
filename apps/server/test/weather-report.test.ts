@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
+import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'b8hub-report-'));
@@ -182,6 +183,42 @@ describe('weather report collection', () => {
     const manual = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Hand', type: 'manual' } })).json();
     const wrong = await app.inject({ method: 'POST', url: '/api/weather/report-preview', payload: { collectionId: manual.id, config: {} } });
     expect(wrong.statusCode).toBe(400);
+  });
+
+  it('is made again for a Canvas that changes size, as a browser going full screen does', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: true, status: 200, text: async () => JSON.stringify(answer) }));
+    const frame = (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'virtual' } })).json();
+    const key = (await app.inject({ method: 'POST', url: `/v/${frame.upstreamToken}/pair` })).json().key as string;
+    const display = (w: number, h: number) => app.inject({ url: `/v/${frame.upstreamToken}/display?w=${w}&h=${h}`, headers: { 'x-kiosk-key': key } });
+    const row = () => db.select().from(schema.frames).where(eq(schema.frames.id, frame.id)).get()!;
+    await display(1600, 900); // the welcome
+
+    const col = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Op het scherm', type: 'weather', config: { orientation: 'landscape' } } })).json();
+    await app.inject({ method: 'POST', url: `/api/frames/${frame.id}/assignments`, payload: { collectionId: col.id, schedule: { kind: 'interval', hours: 1 } } });
+    const first = db.select().from(schema.images).all().find((i) => i.originalName?.startsWith(`weather-${col.id}-`))!;
+    await app.inject({ method: 'POST', url: `/api/frames/${frame.id}/display`, payload: { imageId: first.id } });
+    await display(1600, 900);
+    expect(row().currentImageId).toBe(first.id);
+
+    // Full screen: a new picture for the new size, queued for the next check.
+    await display(1920, 1080);
+    await vi.waitFor(() => expect(row().pendingImageId).not.toBeNull(), { timeout: 5000 });
+    const remade = db.select().from(schema.images).where(eq(schema.images.id, row().pendingImageId!)).get()!;
+    expect([remade.width, remade.height]).toEqual([1920, 1080]);
+    await display(1920, 1080);
+    expect(row().currentImageId).toBe(remade.id);
+
+    // Any other photo is only fitted to the new size: nothing is made.
+    const { saveLocalUpload } = await import('../src/lib/images.js');
+    const photo = await saveLocalUpload(db, await sharp({ create: { width: 800, height: 600, channels: 3, background: '#3d7ac6' } }).jpeg().toBuffer(), 'blue.jpg');
+    await app.inject({ method: 'POST', url: `/api/frames/${frame.id}/display`, payload: { imageId: photo.id } });
+    await display(1920, 1080);
+    expect(row().currentImageId).toBe(photo.id);
+    const count = db.select().from(schema.images).all().length;
+    await display(1280, 720);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(db.select().from(schema.images).all().length).toBe(count);
+    expect(row().pendingImageId).toBeNull();
   });
 
   it("draws in the hub's unit, set with the weather source", async () => {
