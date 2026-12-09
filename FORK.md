@@ -1,7 +1,7 @@
 # Fork features (deploy branch)
 
 The `deploy` branch of this fork combines the features below on top of the upstream release.
-`deploy` is the latest upstream release (v1.0.0) plus the fork files (this file, `compose.yaml`, `apps/web/src/lib/fork.ts`) and the features that are not merged upstream yet.
+`deploy` is the latest upstream (v1.0.0 and later) plus the fork files (this file, `compose.yaml`, `apps/web/src/lib/fork.ts`); every feature so far is merged upstream.
 The version in the bottom left shows `FR<n>`: the highest feature number included.
 
 | FR | Feature | Branch |
@@ -20,7 +20,7 @@ The version in the bottom left shows `FR<n>`: the highest feature number include
 | FR12 | Collections for your own pictures, Sources page for Immich and AI (dropped: the maintainer chose a single Collections menu, see FR14) | branch deleted |
 | FR13 | Weather report as a dynamic source, first version (replaced by FR15) | branch rewritten |
 | FR14 | Uploads as a source, hand-picked and automatic collections, menu "Collections" (merged upstream, #54, v1.0.0) | `feat/uploads-as-source` |
-| FR15 | Weather report source: settings in Settings > Photo sources, a card in New collection (step 3 of issue #52, now issue #66) | `feat/weather-report-source` |
+| FR15 | Weather report source, settings in Settings > Photo sources and a card in New collection (merged upstream, #72, step 3 of issue #52 / #66) | `feat/weather-report-source` |
 
 When a feature is merged into `deploy`, raise `FORK_FEATURE` in `apps/web/src/lib/fork.ts`.
 Changes are always made in the feature branch first and then merged into `deploy`, never directly in `deploy`.
