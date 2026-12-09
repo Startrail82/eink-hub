@@ -10,7 +10,7 @@ Open **Collections**, press **New collection** and pick **Wikimedia Commons**. N
 | --- | --- |
 | **Which pictures** | **Today's**: every day the newest picture of the day is added. **Random days**: every day the picture of a random day of the archive (since 2016) is added. |
 | **On video days, a random one from the archive** | With **Today's** only. Off: a video day keeps the last picture. On: the picture of a random day of the archive is added in its place, once for that day. |
-| **Pictures to keep** | How many days the collection keeps, from 1 to 60 (7 by default). The oldest leave the collection, and are deleted from the Hub unless another collection has them. |
+| **Pictures to keep** | How many pictures the collection keeps (7 by default); `0` keeps them all. The oldest are deleted from the Hub unless another collection has them; the one a Canvas is showing stays until it changes. |
 
 The first picture arrives as soon as the collection is made. Then the Hub asks Commons again right before a Canvas changes: once a day, and for today's picture also when the day changes in UTC, which is when Commons changes its picture. **Sync** asks at once.
 
