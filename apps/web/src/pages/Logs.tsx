@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Cloud, CloudSun, Flower, Frame as FrameIcon, Sparkles, type LucideIcon } from 'lucide-react';
+import { CheckCircle2, Cloud, CloudSun, Flower, Frame as FrameIcon, Sparkles, Telescope, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, type ServiceErrorEntry, type ServiceName } from '../lib/api';
 import { useAction } from '../lib/hooks';
@@ -12,9 +12,9 @@ import { CanvasFilter, ServerLogs } from '../components/ServerLogs';
 import { LogToolbar } from '../components/LogToolbar';
 
 type View = 'hub' | 'services';
-const SERVICES: ServiceName[] = ['immich', 'canvas', 'switchbot', 'ai', 'weather'];
+const SERVICES: ServiceName[] = ['immich', 'canvas', 'switchbot', 'ai', 'weather', 'apod'];
 /** The same icons the menu and Settings use for these, where there is one. */
-const SERVICE_ICON: Record<ServiceName, LucideIcon> = { immich: Flower, canvas: FrameIcon, switchbot: Cloud, ai: Sparkles, weather: CloudSun };
+const SERVICE_ICON: Record<ServiceName, LucideIcon> = { immich: Flower, canvas: FrameIcon, switchbot: Cloud, ai: Sparkles, weather: CloudSun, apod: Telescope };
 
 /** Admins only: failures of outside services (kept in the database) and the Hub's own log. */
 export function LogsPage() {
@@ -40,7 +40,7 @@ export function LogsPage() {
 function useServiceName() {
   const { t } = useI18n();
   return (s: ServiceName) =>
-    ({ immich: 'Immich', canvas: t('logs.canvas'), switchbot: 'SwitchBot', ai: t('settings.tab_ai'), weather: t('weather.title') })[s];
+    ({ immich: 'Immich', canvas: t('logs.canvas'), switchbot: 'SwitchBot', ai: t('settings.tab_ai'), weather: t('weather.title'), apod: 'NASA APOD' })[s];
 }
 
 function ServiceErrors() {

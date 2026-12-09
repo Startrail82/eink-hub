@@ -616,6 +616,7 @@ paths:
                   homeCountry: { type: string, description: The country of `location`, or the one chosen before locations existed }
                   defaultFit: { $ref: '#/components/schemas/Fit' }
                   statsEnabled: { type: boolean }
+                  apodApiKeySet: { type: boolean, description: A NASA API key of its own is saved for the picture of the day (else `DEMO_KEY`) }
     put:
       tags: [Settings]
       summary: Change hub settings
@@ -637,6 +638,16 @@ paths:
                   description: Where the hub is. `null` removes it.
                   oneOf: [{ $ref: '#/components/schemas/Place' }, { type: 'null' }]
                 statsEnabled: { type: boolean }
+                apodApiKey: { type: string, description: NASA API key for the picture of the day. Empty keeps the saved one. }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /api/settings/apod/key:
+    delete:
+      tags: [Settings]
+      summary: Forget the NASA API key
+      description: Admins only. The picture of the day goes back to NASA's shared `DEMO_KEY`.
+      security: [{ session: [] }]
       responses:
         '200': { $ref: '#/components/responses/Ok' }
 
@@ -1701,7 +1712,7 @@ paths:
         `message` is in the request's language; `detail` is the service's technical text.
       security: [{ session: [] }]
       parameters:
-        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather] } }
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod] } }
       responses:
         '200':
           description: Entries
@@ -1727,7 +1738,7 @@ paths:
         attach to a bug report. Takes the same filters as the page.
       security: [{ session: [] }]
       parameters:
-        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather] } }
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod] } }
         - { name: frame, in: query, schema: { type: integer }, description: Only this frame's failures }
         - { name: q, in: query, schema: { type: string }, description: Text to look for }
       responses:
@@ -1923,7 +1934,7 @@ components:
             lastChange: { type: [integer, 'null'] }
     CollectionType:
       type: string
-      enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories]
+      enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod]
     CollectionConfig:
       type: object
       description: 'What an Immich collection follows: `albumId`, `personIds`, or `query` for smart search.'
@@ -1941,11 +1952,12 @@ components:
         itemCount: { type: integer }
         createdAt: { type: integer }
         coverImageId: { type: [integer, 'null'], description: Only in the list }
+        showsNewest: { type: boolean, description: 'Only in the list. A Canvas shows its newest picture not shown yet, whatever the schedule''s order (AI, picture of the day)' }
     ServiceError:
       type: object
       properties:
         id: { type: integer }
-        service: { type: string, enum: [immich, canvas, switchbot, ai, weather] }
+        service: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod] }
         action:
           type: string
           enum: [collection_sync, ai_generation, ai_test, weather_test, weather_check, weather_preview, photo_label, schedule, pull, status, immich_test, request]

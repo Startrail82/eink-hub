@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getSetting, setSetting } from '../db/index.js';
+import { apodOwnKey, saveApodKey } from '../lib/apod/settings.js';
 import { statsEnabled } from '../lib/stats.js';
 import { uploadsEnabled } from '../lib/sources/uploads.js';
 import { isLang, requestLang } from '../i18n.js';
@@ -116,10 +117,12 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       aiConfigured: aiConfigured(aiConfig(db)),
       // Which service it is, so the collection form can show the fields that service has (GET /api/settings/ai is admin-only).
       aiProvider: aiConfig(db).provider,
+      // Whether a NASA API key of its own is saved for the picture of the day (else DEMO_KEY).
+      apodApiKeySet: !!apodOwnKey(db),
     };
   });
 
-  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean; uploadsEnabled?: boolean } }>('/api/settings', async (req) => {
+  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean; uploadsEnabled?: boolean; apodApiKey?: string } }>('/api/settings', async (req) => {
     const b = req.body ?? {};
     if (isLang(b.language)) setSetting(db, 'language', b.language);
     if (b.location !== undefined) setHubLocation(db, parsePlace(b.location));
@@ -130,6 +133,13 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     if (typeof b.statsEnabled === 'boolean') setSetting(db, 'statsEnabled', b.statsEnabled ? '1' : '0');
     if (typeof b.uploadsEnabled === 'boolean') setSetting(db, 'uploadsEnabled', b.uploadsEnabled ? '1' : '0');
     if (b.defaultFit) setSetting(db, 'defaultFit', b.defaultFit);
+    if (typeof b.apodApiKey === 'string' && b.apodApiKey.trim()) saveApodKey(db, b.apodApiKey);
+    return { ok: true };
+  });
+
+  /** Forget the NASA API key: the picture of the day goes back to NASA's shared DEMO_KEY. */
+  app.delete('/api/settings/apod/key', async () => {
+    saveApodKey(db, '');
     return { ok: true };
   });
 

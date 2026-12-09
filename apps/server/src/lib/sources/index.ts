@@ -2,6 +2,7 @@ import type { DB } from '../../db/index.js';
 import type { Collection, CollectionType } from '../../db/schema.js';
 import type { Lang } from '../../i18n.js';
 import { aiSource } from '../ai/source.js';
+import { apodSource } from '../apod/source.js';
 import type { Ctx } from '../context.js';
 import { immichSource } from './immich.js';
 import { uploadsSource } from './uploads.js';
@@ -19,6 +20,12 @@ export interface FillCapability {
    * its pictures are not matched to the Canvas's orientation. It also gets "Generate now".
    */
   generated?: boolean;
+  /**
+   * Its pictures arrive one at a time and the newest is the one to see (the picture of the day): a
+   * Canvas shows the newest picture it has not shown yet, and the schedule's order does not apply.
+   * Always so for a `generated` source.
+   */
+  showsNewest?: boolean;
   /** `refresh` takes long: Sync answers at once and the work goes on in the background. */
   background?: boolean;
   /** Reject a collection's settings that could never work; throw an HttpError with the reason. */
@@ -69,7 +76,7 @@ export interface BrowseCapability {
 }
 
 /**
- * A source: a place pictures come from (Uploads, Immich, AI pictures). What it can do is a set of
+ * A source: a place pictures come from (Uploads, Immich, AI pictures, NASA's picture of the day). What it can do is a set of
  * optional capabilities, so a new source is one object that implements them plus one entry in
  * `sources` below. See docs-site/development/sources.md.
  *
@@ -90,7 +97,7 @@ export interface Source {
 }
 
 /** Every source the hub knows. Built on use, so the sources can import what they need. */
-export const sources = (): Source[] => [uploadsSource, immichSource, aiSource];
+export const sources = (): Source[] => [uploadsSource, immichSource, aiSource, apodSource];
 
 /** The collection types a source fills; none when it only browses. */
 export const typesOf = (s: Source): readonly CollectionType[] => s.fill?.types ?? [];
@@ -100,6 +107,12 @@ export const sourceOf = (type: CollectionType): Source | undefined => sources().
 
 /** How the source behind an automatic collection type fills it. */
 export const fillOf = (type: CollectionType): FillCapability | undefined => sourceOf(type)?.fill;
+
+/** Whether a Canvas shows the newest picture of such a collection, whatever its schedule's order. */
+export const showsNewest = (type: CollectionType): boolean => {
+  const f = fillOf(type);
+  return !!(f?.generated || f?.showsNewest);
+};
 
 /** Every valid collection type: `manual` (hand-picked) and whatever the sources fill. */
 export const collectionTypes = (): CollectionType[] => ['manual', ...sources().flatMap(typesOf)];

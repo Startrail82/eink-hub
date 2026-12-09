@@ -2,7 +2,7 @@ import { currentLang } from '../i18n';
 
 export type FitMode = 'cover' | 'contain' | 'blur';
 export type OrderMode = 'random' | 'sequential' | 'newest';
-export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai';
+export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod';
 
 export type Schedule =
   | { kind: 'interval'; hours: 1 | 3 | 6 | 12 }
@@ -110,7 +110,7 @@ export interface LogEntry {
   data?: Record<string, unknown>;
 }
 
-export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather';
+export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod';
 export type ServiceAction =
   | 'collection_sync'
   | 'ai_generation'
@@ -251,6 +251,8 @@ export interface Collection {
   coverImageId: number | null;
   /** An AI collection is busy making a picture. */
   generating?: boolean;
+  /** A Canvas shows its newest picture not shown yet, so a schedule's order does not apply (AI, picture of the day). */
+  showsNewest?: boolean;
 }
 
 /** A source as `GET /api/sources` describes it. */
@@ -317,6 +319,8 @@ export interface Settings {
   aiConfigured: boolean;
   /** The image service that is set up, e.g. 'comfyui'. */
   aiProvider: string;
+  /** A NASA API key of its own is saved for the picture of the day (else NASA's DEMO_KEY). */
+  apodApiKeySet: boolean;
 }
 
 export class ApiError extends Error {
@@ -419,6 +423,14 @@ export interface AiCollectionConfig {
   orientation: 'portrait' | 'landscape';
   /** Hours ahead (0 to 47) the picture is made for: date, time, season and weather of then. 0 = when it is made. */
   hoursAhead: number;
+}
+
+/** A NASA picture-of-the-day collection: today's picture or random days, and how many to keep (1–60). */
+export interface ApodCollectionConfig {
+  mode: 'today' | 'random';
+  keep: number;
+  /** Today's picture only: on a video day, a random day of the archive instead of the last picture. */
+  randomOnVideo: boolean;
 }
 
 export interface WeatherProviderInfo {

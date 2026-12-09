@@ -13,6 +13,7 @@ import { AccountSettings, PasskeySettings, UsersSettings } from '../components/A
 import { useIsAdmin, useMe } from '../lib/me';
 
 const IMMICH_PERMISSIONS_URL = 'https://yayitazale.github.io/eink-hub/guide/immich#api-key-permissions';
+const NASA_API_URL = 'https://api.nasa.gov/';
 import { Button, Card, Field, SectionTitle, Segmented, Spinner, Toggle, cx, fieldWidth, inputClass, useConfirm, useToast } from '../components/ui';
 import { Select } from '../components/Select';
 import { ErrorDetail } from '../components/ErrorDetail';
@@ -248,6 +249,45 @@ function UploadsSettings() {
   );
 }
 
+/** Settings → Photo sources → NASA picture of the day: an optional API key of its own (else DEMO_KEY). */
+function ApodSettings() {
+  const { t } = useI18n();
+  const settings = useSettings();
+  const [key, setKey] = useState('');
+  const keySet = !!settings.data?.apodApiKeySet;
+  const save = useAction(() => api.put('/api/settings', { apodApiKey: key }), { success: t('apod.key_saved'), invalidate: [['settings']] });
+  const remove = useAction(() => api.del('/api/settings/apod/key'), { success: t('apod.key_removed'), invalidate: [['settings']] });
+  // The link sits wherever each language puts `{link}` in the sentence.
+  const [before, after = ''] = t('apod.settings_hint', { link: '\u0000' }).split('\u0000');
+  return (
+    <Card className="p-6">
+      <h2 className="text-lg font-bold">{t('sources.name.apod')}</h2>
+      <p className="mt-1 text-sm text-muted">
+        {before}
+        <a href={NASA_API_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
+          api.nasa.gov
+        </a>
+        {after}
+      </p>
+      <div className="mt-5 space-y-4">
+        <Field label={t('apod.key')} hint={keySet ? t('settings.immich_key_set') : t('apod.key_demo')}>
+          <input className={cx(inputClass, fieldWidth)} type="password" placeholder={keySet ? '••••••••' : 'DEMO_KEY'} value={key} onChange={(e) => setKey(e.target.value)} />
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" loading={save.isPending} disabled={!key.trim()} onClick={() => save.mutate(undefined, { onSuccess: () => setKey('') })}>
+            {t('common.save')}
+          </Button>
+          {keySet && (
+            <Button variant="danger" className="sm:ml-auto" loading={remove.isPending} onClick={() => remove.mutate()}>
+              {t('apod.key_remove')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function StatsSettings() {
   const { t } = useI18n();
   const settings = useSettings();
@@ -318,6 +358,7 @@ export function SettingsPage() {
           <UploadsSettings />
           <ImmichSettings />
           <AiSettings />
+          <ApodSettings />
         </div>
       )}
       {tab === 'security' && accounts && (

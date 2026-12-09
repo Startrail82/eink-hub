@@ -112,9 +112,12 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
     .all()
     .map((r) => r.imageId);
   const type = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.type;
+  const fill = type ? fillOf(type) : undefined;
   // Generated pictures (AI, weather) are made for the Canvas's own orientation, so only the others are matched.
-  if (type && fillOf(type)?.generated) return pickFresh(cands, recent);
+  if (fill?.generated) return pickFresh(cands, recent);
   const pool = a.matchOrientation ? matchOrientation(cands, frame.orientation) : cands;
+  // A source whose newest picture is the one to see (the picture of the day) ignores the schedule's order.
+  if (fill?.showsNewest) return pickFresh(pool, recent);
   return pickNext(pool, recent, a.orderMode);
 }
 
