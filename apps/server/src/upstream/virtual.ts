@@ -24,6 +24,7 @@ import { qrUrl, type Ctx } from '../lib/context.js';
 import { assignmentOptions, getAssignment, renderWelcomeFor } from '../lib/display.js';
 import { getImage, renderFor } from '../lib/images.js';
 import { pollSeconds, servePull } from '../lib/pull.js';
+import { remakeForResize } from '../lib/weather/report.js';
 import { requestLang, tr } from '../i18n.js';
 import { kioskPage } from './kioskPage.js';
 import { frameByToken } from './openframe.js';
@@ -123,11 +124,10 @@ async function current(ctx: Ctx, req: FastifyRequest, frame: Frame, q: SizeQuery
   if (rendered) {
     ctx.db.update(schema.frames).set({ currentRender: rendered.hash, ...(imageId ? { currentImageId: imageId } : {}) }).where(eq(schema.frames.id, frame.id)).run();
   } else if (hash) {
-    const changed =
-      updated.width !== frame.width ||
-      updated.height !== frame.height ||
-      updated.orientation !== frame.orientation ||
-      (await renderFile(hash))?.ext !== formatExt(renderTarget(updated).format);
+    const resized = updated.width !== frame.width || updated.height !== frame.height || updated.orientation !== frame.orientation;
+    const changed = resized || (await renderFile(hash))?.ext !== formatExt(renderTarget(updated).format);
+    // A weather report is made again for the new size; until then the one on screen is fitted to it.
+    if (resized) remakeForResize(ctx, frame.id);
     if (changed) {
       const fresh = await redraw(ctx, req, getFrameRow(ctx, frame.id)).catch((err) => {
         ctx.log.warn({ err, frame: frame.id }, 'virtual frame: redraw failed');

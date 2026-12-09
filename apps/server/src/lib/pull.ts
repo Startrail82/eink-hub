@@ -90,6 +90,11 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
 
   try {
     const rendered = await renderFor(ctx, getImage(ctx.db, imageId), frame, opts);
+    // The very picture on screen (a weather report not made again since): the change is done, nothing to send.
+    if (dueOne && !frame.pendingImageId && rendered.hash === frame.currentRender) {
+      ctx.db.update(schema.assignments).set({ lastChange: now.getTime() }).where(eq(schema.assignments.id, dueOne.id)).run();
+      return { rendered: null, imageId: null, next };
+    }
     ctx.db
       .insert(schema.history)
       .values({ frameId: frame.id, imageId, shownAt: now.getTime(), method: 'pull', pullId: req.pullId ?? null, battery })

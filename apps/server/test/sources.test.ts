@@ -85,7 +85,7 @@ describe('GET /api/sources', () => {
     try {
       const list = (await app.inject({ url: '/api/sources' })).json() as { id: string; capabilities: string[]; collectionTypes: string[]; configured: boolean }[];
       const by = Object.fromEntries(list.map((s) => [s.id, s]));
-      expect(list.map((s) => s.id)).toEqual(['uploads', 'immich', 'ai', 'apod', 'commons']);
+      expect(list.map((s) => s.id)).toEqual(['uploads', 'immich', 'ai', 'apod', 'commons', 'weather']);
       expect(by.uploads).toEqual({ id: 'uploads', capabilities: ['browse'], collectionTypes: [], configured: true });
       expect(by.immich.capabilities).toEqual(['browse', 'fill']);
       expect(by.immich.collectionTypes).toContain('immich_album');
@@ -95,6 +95,7 @@ describe('GET /api/sources', () => {
       expect(by.apod).toEqual({ id: 'apod', capabilities: ['fill'], collectionTypes: ['apod'], configured: true });
       // The feed needs no key.
       expect(by.commons).toEqual({ id: 'commons', capabilities: ['fill'], collectionTypes: ['commons'], configured: true });
+      expect(by.weather).toEqual({ id: 'weather', capabilities: ['fill'], collectionTypes: ['weather'], configured: true });
     } finally {
       await app.close();
     }

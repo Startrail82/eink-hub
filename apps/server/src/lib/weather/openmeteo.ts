@@ -60,7 +60,8 @@ export const openMeteo: WeatherProvider = {
       hourly: 'temperature_2m,weather_code,is_day,wind_speed_10m,precipitation_probability',
       daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',
       timezone: 'auto',
-      forecast_days: '3',
+      // Today and the three after it: a weather report shows up to three days after today.
+      forecast_days: '4',
     });
     const url = `https://api.open-meteo.com/v1/forecast?${q}`;
     let res: Response;

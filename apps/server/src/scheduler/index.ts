@@ -8,7 +8,7 @@ import { sources } from '../lib/sources/index.js';
 import { needsSync, prepareCollection, syncCollection } from '../lib/collections.js';
 import type { Ctx } from '../lib/context.js';
 import { assignmentOptions, chooseNextImage, deliverQueued, dueAssignment, getAssignments, markOnline, pushImage } from '../lib/display.js';
-import { fillImmichSizes, getImage } from '../lib/images.js';
+import { fillImmichSizes, getImage, renderFor } from '../lib/images.js';
 import { isDue, nextRun } from '../lib/schedule.js';
 import { pruneBatterySamples } from '../lib/stats.js';
 import { withWake } from '../lib/wake.js';
@@ -41,7 +41,11 @@ export async function tick(ctx: Ctx, now = new Date()) {
         ctx.db.update(schema.assignments).set({ nextChange: nextRun(a.schedule, now, a)?.getTime() ?? null }).where(eq(schema.assignments.id, a.id)).run();
         continue;
       }
-      await awake(() => pushImage(ctx, frame, getImage(ctx.db, imageId), assignmentOptions(ctx.db, a)));
+      const img = getImage(ctx.db, imageId);
+      const opts = assignmentOptions(ctx.db, a);
+      // The very picture on screen (a weather report not made again since): don't wake the frame for it.
+      const same = !!frame.currentRender && (await renderFor(ctx, img, frame, opts)).hash === frame.currentRender;
+      if (!same) await awake(() => pushImage(ctx, frame, img, opts));
       ctx.db
         .update(schema.assignments)
         .set({ lastChange: now.getTime(), nextChange: nextRun(a.schedule, now, a)?.getTime() ?? null })

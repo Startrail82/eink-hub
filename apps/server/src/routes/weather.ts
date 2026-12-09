@@ -2,11 +2,13 @@ import type { FastifyInstance } from 'fastify';
 import { setSetting } from '../db/index.js';
 import { hubLang, requestLang, tr, type Lang } from '../i18n.js';
 import { HttpError, type Ctx } from '../lib/context.js';
+import { getCollection } from '../lib/collections.js';
 import { getFrame } from '../lib/display.js';
 import { frameLocation, hubLocation } from '../lib/location.js';
 import { cleanWeatherLabel, weatherLabelText } from '../lib/weather/caption.js';
-import { fetchSnapshot, saveWeatherConfig, snapshotAt, weatherConfig, weatherProviders, WeatherError, type WeatherConfig } from '../lib/weather/index.js';
+import { fetchSnapshot, saveWeatherConfig, snapshotAt, weatherConfig, weatherProviders, WeatherError, weatherUnit, type WeatherConfig } from '../lib/weather/index.js';
 import { errorBody } from '../lib/errors.js';
+import { buildReport, cleanReportConfig } from '../lib/weather/report.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
 /** `{ error, detail }` for a failed weather answer: the reason in the user's language, or a general one for a bug. */
@@ -21,13 +23,13 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
 
   app.get('/api/settings/weather', async () => {
     const { apiKey, ...c } = weatherConfig(db);
-    return { ...c, apiKeySet: !!apiKey, providers: weatherProviders.map((p) => ({ id: p.id, name: p.name, key: p.key })) };
+    return { ...c, unit: weatherUnit(db), apiKeySet: !!apiKey, providers: weatherProviders.map((p) => ({ id: p.id, name: p.name, key: p.key })) };
   });
 
-  app.put<{ Body: Partial<WeatherConfig> }>('/api/settings/weather', async (req) => {
+  app.put<{ Body: Partial<WeatherConfig> & { unit?: unknown } }>('/api/settings/weather', async (req) => {
     const b = req.body ?? {};
     if (b.provider !== undefined && !weatherProviders.some((p) => p.id === b.provider)) throw new HttpError(400, 'weather_provider_unknown', { provider: String(b.provider) });
-    saveWeatherConfig(db, typeof b.apiKey === 'string' && b.apiKey ? { provider: b.provider, apiKey: b.apiKey } : { provider: b.provider });
+    saveWeatherConfig(db, { provider: b.provider, unit: b.unit, ...(typeof b.apiKey === 'string' && b.apiKey ? { apiKey: b.apiKey } : {}) });
     return { ok: true };
   });
 
@@ -58,6 +60,20 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
   app.delete('/api/settings/weather/key', async () => {
     setSetting(db, 'weather.apiKey', '');
     return { ok: true };
+  });
+
+  /**
+   * A weather report as it would look with these settings, not saved, small enough to redraw while
+   * editing. For a collection that exists (`collectionId`) it takes that Canvas's shape and place.
+   */
+  app.post<{ Body: { config?: Record<string, unknown>; collectionId?: number; orientation?: string } }>('/api/weather/report-preview', async (req, reply) => {
+    const id = req.body?.collectionId;
+    const col = id ? getCollection(db, id) : null;
+    if (col && col.type !== 'weather') throw new HttpError(400, 'collection_type_invalid');
+    const o = req.body?.orientation;
+    const orientation = o === 'portrait' || o === 'landscape' ? o : undefined;
+    const cfg = cleanReportConfig(req.body?.config ?? col?.config);
+    return reply.header('content-type', 'image/png').send(await buildReport(ctx, col, cfg, 700, orientation ?? cfg.orientation ?? undefined));
   });
 
   /** The weather at the hub's location right now, to check that the chosen source works. */

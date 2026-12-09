@@ -75,6 +75,7 @@ export default defineConfig({
             { text: 'AI images', link: '/guide/ai-images' },
             { text: 'NASA picture of the day', link: '/guide/apod' },
             { text: 'Wikimedia Commons picture of the day', link: '/guide/commons' },
+            { text: 'Weather report', link: '/guide/weather-report' },
           ],
         },
       ],

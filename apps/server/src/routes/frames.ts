@@ -21,6 +21,7 @@ import { isDefaultPill, resolvePill, type PillStyle } from '../imaging/pill.js';
 import { parsePlace } from '../lib/location.js';
 import { recordServiceError } from '../lib/servicelog.js';
 import { PAIR_WINDOW_MS } from '../upstream/virtual.js';
+import { remakeForResize } from '../lib/weather/report.js';
 
 export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
   const driver = driverFor(ctx.db, frame);
@@ -420,6 +421,8 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
       if (turned && frame.welcomeShown && !frame.currentImageId && !frame.pendingImageId) {
         requeueWelcome(ctx, updated, qrUrl(db, req)).catch((err) => req.log.warn({ err, frame: id }, 'welcome resend failed'));
       }
+      // A weather report on it is made again for the new panel.
+      if (turned && !frame.pendingImageId) remakeForResize(ctx, id);
       return publicFrame(ctx, updated);
     },
   );

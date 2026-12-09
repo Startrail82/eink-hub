@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Plug, Landmark, Sparkles, Telescope } from 'lucide-react';
+import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Plug, Landmark, Sparkles, Telescope, CloudSun } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, thumbUrl, type Collection, type Image, type SourceInfo } from '../lib/api';
 import { useI18n, type MsgKey } from '../i18n';
@@ -9,6 +9,7 @@ import { useIsAdmin } from '../lib/me';
 import { AiCollectionForm } from './AiCollection';
 import { ApodCollectionForm } from './ApodCollection';
 import { CommonsCollectionForm } from './CommonsCollection';
+import { WeatherReportForm } from './WeatherReport';
 import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
 import { CollectionGrid } from '../pages/Library';
@@ -19,12 +20,13 @@ import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, followSte
  * The sources this web app has a form for, in the order they are offered. A source the server adds
  * also needs its entry here (and its form below) to be offered.
  */
-const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean }> = {
+const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean; wide?: boolean }> = {
   uploads: { icon: <ImagePlus className="size-6" />, title: 'sources.name.uploads', hint: 'sources.card_uploads', browse: true },
   immich: { icon: <Flower className="size-6" />, title: null, name: 'Immich', hint: 'sources.card_immich', browse: true },
   ai: { icon: <Sparkles className="size-6" />, title: 'library.ai', hint: 'sources.card_ai', browse: false },
   apod: { icon: <Telescope className="size-6" />, title: null, name: 'NASA APOD', hint: 'sources.card_apod', browse: false },
   commons: { icon: <Landmark className="size-6" />, title: null, name: 'Wikimedia Commons', hint: 'sources.card_commons', browse: false },
+  weather: { icon: <CloudSun className="size-6" />, title: 'weather.report_title', hint: 'sources.card_weather', browse: false, wide: true },
 };
 
 /**
@@ -180,8 +182,8 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
   );
 
   return (
-    // As narrow as Add a Canvas while choosing; wide for a source whose step is a grid of photos.
-    <Modal open={open} onClose={onClose} title={t('library.new')} wide={!!info && cards[info.id].browse}>
+    // As narrow as Add a Canvas while choosing; wide for a source whose step is a grid of photos or a form beside a picture.
+    <Modal open={open} onClose={onClose} title={t('library.new')} wide={!!info && (cards[info.id].browse || !!cards[info.id].wide)}>
       {offered.loading ? (
         <Spinner />
       ) : (
@@ -213,6 +215,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
             <div ref={stepRef} data-source-step className="border-t border-line pt-6">
               {info.id === 'uploads' && <UploadsSource picking={picking} />}
               {info.id === 'immich' && <ImmichSource picking={picking} />}
+              {info.id === 'weather' && <WeatherReportForm onSaved={done} />}
               {info.id === 'ai' && (info.configured ? <AiCollectionForm onSaved={done} /> : <NotConfigured name={nameOf('ai')} />)}
               {info.id === 'apod' && <ApodCollectionForm onSaved={done} />}
               {info.id === 'commons' && <CommonsCollectionForm onSaved={done} />}

@@ -92,6 +92,7 @@ export const ko: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap이 키를 거부했습니다: One Call API 구독이 필요합니다',
   ai_not_configured: '아직 설정된 AI 이미지 서비스가 없습니다 (설정 > 사진 소스)',
   ai_no_location: '프롬프트가 장소나 날씨를 사용하지만 위치가 설정되지 않았습니다 (설정 > 위치)',
+  weather_no_location: '날씨 리포트에 사용할 위치가 없습니다 (설정 > 위치)',
   ai_prompt_required: '프롬프트가 필요합니다',
   ai_feed_required: '피드 주소(http 또는 https)가 필요합니다',
   ai_prompt_empty: '프롬프트가 비어 있습니다',

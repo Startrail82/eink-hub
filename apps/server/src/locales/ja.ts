@@ -92,6 +92,7 @@ export const ja: Catalogue = {
   owm_onecall_refused: 'OpenWeatherMap がキーを拒否しました: One Call API のサブスクリプションが必要です',
   ai_not_configured: 'AI画像サービスがまだ設定されていません (設定 > 写真ソース)',
   ai_no_location: 'プロンプトが場所または天気を使用していますが、場所が設定されていません (設定 > 場所)',
+  weather_no_location: '天気予報の場所が設定されていません (設定 > 場所)',
   ai_prompt_required: 'プロンプトが必要です',
   ai_feed_required: 'フィードのアドレス (http または https) が必要です',
   ai_prompt_empty: 'プロンプトが空になりました',

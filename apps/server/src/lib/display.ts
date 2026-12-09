@@ -113,6 +113,7 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
     .map((r) => r.imageId);
   const type = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.type;
   const fill = type ? fillOf(type) : undefined;
+  if (fill?.latestOnly) return cands.reduce<(typeof cands)[number] | null>((best, c) => (!best || c.id > best.id ? c : best), null)?.id ?? null;
   // Generated pictures (AI, weather) are made for the Canvas's own orientation, so only the others are matched.
   if (fill?.generated) return pickFresh(cands, recent);
   const pool = a.matchOrientation ? matchOrientation(cands, frame.orientation) : cands;
