@@ -48,8 +48,11 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
   // and the Canvas wakes again at the earliest change of any of them.
   const plans = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
   const welcome = !frame.pendingImageId && !frame.welcomeShown;
+  // A browser checks again right at the next change, so it changes on time. Ten minutes early (as
+  // for a frame on a battery) would change before a picture made ahead of the change is ready.
+  const early = frame.kind === 'virtual' ? VIRTUAL_EARLY_MS : undefined;
   // A wake before the scheduled change (button press, reboot) only delivers queued photos.
-  const dueOne = welcome ? undefined : latestDue(plans, now);
+  const dueOne = welcome ? undefined : latestDue(plans, now, early);
   const active = dueOne ?? nextAssignment(plans);
   let imageId: number | null = null;
   let opts: DisplayOptions = assignmentOptions(ctx.db, active);
@@ -67,7 +70,7 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     const served = p.id === dueOne?.id;
     // Also due, but older than the one served: skipped, as the push scheduler does, so its
     // stale picture does not replace this one on the next wake.
-    const skipped = !!dueOne && !served && isDue(p.nextChange, now, p.schedule, p);
+    const skipped = !!dueOne && !served && isDue(p.nextChange, now, p.schedule, p, early);
     let t: Date | null = served || skipped || p.nextChange == null ? nextRun(p.schedule, now, p) : new Date(p.nextChange);
     // A rotation that was due but deferred (welcome shown instead) restarts from now.
     if (t && t <= now) t = firstRun(p.schedule, now, p);
@@ -107,6 +110,8 @@ const MIN_POLL_S = 60;
 /** A browser has no battery: it checks often, so a photo sent by hand shows up within seconds. */
 const VIRTUAL_MAX_POLL_S = 30;
 const VIRTUAL_MIN_POLL_S = 10;
+/** How early a virtual Canvas's change counts as due: no more than the shortest gap between its checks. */
+export const VIRTUAL_EARLY_MS = VIRTUAL_MIN_POLL_S * 1000;
 
 /**
  * Seconds a DIY frame should sleep: until the next change, but never longer than its maximum

@@ -178,8 +178,12 @@ export function isFrequent(s: Schedule): boolean {
   return minGap(upcoming(s, new Date(), 12)) < MIN_GAP_HOURS * HOUR - GAP_SLACK;
 }
 
-/** Whether a change is due now, given the stored next change time. */
-export function isDue(nextChange: number | null, now: Date, s: Schedule, w: Window = {}): boolean {
+/**
+ * Whether a change is due now, given the stored next change time. `early` is how long before it a
+ * change counts as due: a frame on a battery may wake a few minutes early and must not miss it,
+ * but a browser that checks every few seconds should change on time.
+ */
+export function isDue(nextChange: number | null, now: Date, s: Schedule, w: Window = {}, early = TOLERANCE): boolean {
   if (nextChange == null) return s.kind !== 'interval' || !w.activeFrom || !w.activeTo || inWindow(now, w.activeFrom, w.activeTo);
-  return now.getTime() >= nextChange - TOLERANCE;
+  return now.getTime() >= nextChange - early;
 }
