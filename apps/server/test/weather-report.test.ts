@@ -208,6 +208,17 @@ describe('weather report collection', () => {
     await display(1920, 1080);
     expect(row().currentImageId).toBe(remade.id);
 
+    // At the next change the newest report is shown again, never an older one made for another size.
+    const assignment = db.select().from(schema.assignments).where(eq(schema.assignments.frameId, frame.id)).get()!;
+    db.update(schema.assignments).set({ nextChange: Date.now() - 1000 }).where(eq(schema.assignments.id, assignment.id)).run();
+    await display(1920, 1080);
+    expect(row().currentImageId).toBe(remade.id);
+    expect(db.select().from(schema.assignments).where(eq(schema.assignments.id, assignment.id)).get()!.lastChange).not.toBeNull();
+    // ...and as it is already on screen, nothing is sent again.
+    expect(db.select().from(schema.history).all().filter((h) => h.frameId === frame.id && h.imageId === remade.id)).toHaveLength(1);
+    // ...and as it is already on screen, nothing is sent again.
+    expect(db.select().from(schema.history).all().filter((h) => h.frameId === frame.id && h.imageId === remade.id)).toHaveLength(1);
+
     // Any other photo is only fitted to the new size: nothing is made.
     const { saveLocalUpload } = await import('../src/lib/images.js');
     const photo = await saveLocalUpload(db, await sharp({ create: { width: 800, height: 600, channels: 3, background: '#3d7ac6' } }).jpeg().toBuffer(), 'blue.jpg');

@@ -7,6 +7,7 @@ export const weatherSource: Source = {
   fill: {
     types: ['weather'],
     generated: true,
+    latestOnly: true,
     async refresh(ctx, c) {
       await generateReport(ctx, c.id);
     },

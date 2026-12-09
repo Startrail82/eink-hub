@@ -23,6 +23,11 @@ export interface FillCapability {
    */
   generated?: boolean;
   /**
+   * Only its newest picture is worth showing (a forecast is stale once a newer one exists): a
+   * Canvas shows that one even when it has shown it already, never an older one.
+   */
+  latestOnly?: boolean;
+  /**
    * Its pictures arrive one at a time and the newest is the one to see (the picture of the day): a
    * Canvas shows the newest picture it has not shown yet, and the schedule's order does not apply.
    * Always so for a `generated` source.
