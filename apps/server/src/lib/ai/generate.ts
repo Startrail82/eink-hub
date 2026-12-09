@@ -179,7 +179,7 @@ function setStatus(db: DB, id: number, error: string | null) {
 }
 
 /** The frames showing this collection, used to size the picture. */
-function framesOf(db: DB, collectionId: number): Frame[] {
+export function framesOf(db: DB, collectionId: number): Frame[] {
   return db
     .select({ frame: schema.frames })
     .from(schema.assignments)
@@ -258,9 +258,20 @@ export function generationDue(
 
 const failedAt = new Map<number, number>();
 
-/** Called every minute by the scheduler: make the picture for each AI collection that needs one. */
-export async function pregenerate(ctx: Ctx, now = Date.now()) {
-  const cols = ctx.db.select().from(schema.collections).where(eq(schema.collections.type, 'ai')).all();
+/**
+ * Make the picture for each collection of a generated type that needs one: those whose Canvas changes
+ * soon and that have none newer than that. `failed` remembers when a try failed, so it is not repeated at once.
+ * Used by every source that makes its pictures shortly before a Canvas changes (AI, weather).
+ */
+export async function pregenerateType(
+  ctx: Ctx,
+  type: string,
+  now: number,
+  failed: Map<number, number>,
+  lastGenerated: (c: Collection) => number | null,
+  make: (collectionId: number) => Promise<boolean>,
+) {
+  const cols = ctx.db.select().from(schema.collections).where(eq(schema.collections.type, type)).all();
   for (const c of cols) {
     const nexts = ctx.db
       .select({ n: schema.assignments.nextChange })
@@ -268,8 +279,11 @@ export async function pregenerate(ctx: Ctx, now = Date.now()) {
       .where(and(eq(schema.assignments.collectionId, c.id), eq(schema.assignments.enabled, true)))
       .all()
       .map((r) => r.n);
-    if (!generationDue(nexts, aiState(ctx.db, c.id).lastGenerated, failedAt.get(c.id) ?? null, now)) continue;
-    if (await generateFor(ctx, c.id)) failedAt.delete(c.id);
-    else failedAt.set(c.id, now);
+    if (!generationDue(nexts, lastGenerated(c), failed.get(c.id) ?? null, now)) continue;
+    if (await make(c.id)) failed.delete(c.id);
+    else failed.set(c.id, now);
   }
 }
+
+/** Called every minute by the scheduler: make the picture for each AI collection that needs one. */
+export const pregenerate = (ctx: Ctx, now = Date.now()) => pregenerateType(ctx, 'ai', now, failedAt, (c) => aiState(ctx.db, c.id).lastGenerated, (id) => generateFor(ctx, id));

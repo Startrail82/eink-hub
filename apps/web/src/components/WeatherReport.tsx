@@ -50,13 +50,8 @@ function useDebounced<T>(value: T, ms: number) {
 function ReportFields({ cfg, setCfg, collectionId, active }: { cfg: WeatherReportConfig; setCfg: (f: (c: WeatherReportConfig) => WeatherReportConfig) => void; collectionId?: number; active: boolean }) {
   const { t } = useI18n();
   const settings = useSettings();
-  // Off while choosing: the picker shows until a place is picked.
+  // Off while choosing: the picker shows until a place is picked. Starts from the settings it is given: the form is made after they are known.
   const [custom, setCustom] = useState(!!cfg.location);
-  useEffect(() => {
-    if (active) setCustom(!!cfg.location);
-    // Only when the form (re)starts, not on every pick.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
   const set = <K extends keyof WeatherReportConfig>(k: K, v: WeatherReportConfig[K]) => setCfg((c) => ({ ...c, [k]: v }));
 
   const shown = useDebounced(cfg, 400);
@@ -145,19 +140,25 @@ function ReportFields({ cfg, setCfg, collectionId, active }: { cfg: WeatherRepor
 
 /**
  * The settings of a weather report: a new one when `collection` is not given (starting from what
- * Settings > Photo sources says), else that collection's own. `active` restarts the form.
+ * Settings > Photo sources says), else that collection's own. `active` restarts the form: it keeps what
+ * you changed while open, whatever refetches of the collection happen meanwhile.
  */
 export function WeatherReportForm({ active = true, collection, onSaved }: { active?: boolean; collection?: Collection; onSaved: (c: Collection) => void }) {
-  const { t } = useI18n();
-  const defaults = useQuery({ queryKey: ['settings', 'weather-report'], queryFn: () => api.get<WeatherReportConfig>('/api/settings/weather-report'), enabled: active });
-  const [name, setName] = useState('');
-  const [cfg, setCfg] = useState<WeatherReportConfig>(REPORT_DEFAULTS);
+  const defaults = useQuery({ queryKey: ['settings', 'weather-report'], queryFn: () => api.get<WeatherReportConfig>('/api/settings/weather-report'), enabled: active && !collection });
+  // A new start each time it opens.
+  const [round, setRound] = useState(0);
   useEffect(() => {
-    if (!active) return;
-    setName(collection?.name ?? '');
-    setCfg(collection ? readConfig(collection) : { ...REPORT_DEFAULTS, ...defaults.data });
-  }, [active, collection, defaults.data]);
+    if (active) setRound((r) => r + 1);
+  }, [active]);
+  if (!collection && defaults.isLoading) return <Spinner />;
+  const start = collection ? readConfig(collection) : { ...REPORT_DEFAULTS, ...defaults.data };
+  return <ReportFormBody key={`${collection?.id ?? 'new'}-${round}`} active={active} collection={collection} start={start} onSaved={onSaved} />;
+}
 
+function ReportFormBody({ active, collection, start, onSaved }: { active: boolean; collection?: Collection; start: WeatherReportConfig; onSaved: (c: Collection) => void }) {
+  const { t } = useI18n();
+  const [name, setName] = useState(collection?.name ?? '');
+  const [cfg, setCfg] = useState<WeatherReportConfig>(start);
   const save = useAction(
     () =>
       collection
@@ -195,19 +196,25 @@ export function WeatherReportDialog({ open, onClose, collection }: { open: boole
 export function WeatherReportSettings() {
   const { t } = useI18n();
   const saved = useQuery({ queryKey: ['settings', 'weather-report'], queryFn: () => api.get<WeatherReportConfig>('/api/settings/weather-report') });
-  const [cfg, setCfg] = useState<WeatherReportConfig>(REPORT_DEFAULTS);
-  useEffect(() => {
-    if (saved.data) setCfg({ ...REPORT_DEFAULTS, ...saved.data });
-  }, [saved.data]);
-  const save = useAction(() => api.put('/api/settings/weather-report', cfg), { success: t('common.saved'), invalidate: [['settings', 'weather-report']] });
   return (
     <Card className="p-6">
       <h2 className="text-lg font-bold">{t('weather.report_title')}</h2>
       <p className="mt-1 mb-5 text-sm text-muted">{t('weather.report_settings_hint')}</p>
-      {saved.data && <ReportFields cfg={cfg} setCfg={setCfg} active />}
+      {saved.data ? <ReportDefaults start={{ ...REPORT_DEFAULTS, ...saved.data }} /> : <Spinner />}
+    </Card>
+  );
+}
+
+function ReportDefaults({ start }: { start: WeatherReportConfig }) {
+  const { t } = useI18n();
+  const [cfg, setCfg] = useState<WeatherReportConfig>(start);
+  const save = useAction(() => api.put('/api/settings/weather-report', cfg), { success: t('common.saved'), invalidate: [['settings', 'weather-report']] });
+  return (
+    <>
+      <ReportFields cfg={cfg} setCfg={setCfg} active />
       <Button variant="primary" className="mt-5" loading={save.isPending} onClick={() => save.mutate()}>
         {t('common.save')}
       </Button>
-    </Card>
+    </>
   );
 }
