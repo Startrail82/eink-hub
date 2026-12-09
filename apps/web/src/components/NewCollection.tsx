@@ -23,8 +23,8 @@ const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: stri
   uploads: { icon: <ImagePlus className="size-6" />, title: 'sources.name.uploads', hint: 'sources.card_uploads', browse: true },
   immich: { icon: <Flower className="size-6" />, title: null, name: 'Immich', hint: 'sources.card_immich', browse: true },
   ai: { icon: <Sparkles className="size-6" />, title: 'library.ai', hint: 'sources.card_ai', browse: false },
-  apod: { icon: <Telescope className="size-6" />, title: 'sources.name.apod', hint: 'sources.card_apod', browse: false },
-  commons: { icon: <Landmark className="size-6" />, title: 'sources.name.commons', hint: 'sources.card_commons', browse: false },
+  apod: { icon: <Telescope className="size-6" />, title: null, name: 'NASA APOD', hint: 'sources.card_apod', browse: false },
+  commons: { icon: <Landmark className="size-6" />, title: null, name: 'Wikimedia Commons', hint: 'sources.card_commons', browse: false },
 };
 
 /**

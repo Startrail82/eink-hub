@@ -438,15 +438,15 @@ export function OptionCard({ selected, onSelect, icon, title, hint, muted, disab
       onClick={onSelect}
       className={cx(
         'flex flex-col items-center justify-center gap-1.5 rounded-3xl border-2 text-center transition',
-        square ? 'aspect-square p-3' : 'min-h-28 p-4',
+        square ? 'aspect-square overflow-hidden p-3' : 'min-h-28 p-4',
         selected ? 'border-ink bg-surface-2' : 'border-line enabled:hover:border-ink/30 enabled:hover:bg-surface-2/60',
         (muted || disabled) && !selected && 'opacity-60',
         disabled && 'cursor-not-allowed',
       )}
     >
       <span className={selected ? 'text-ink' : 'text-muted'}>{icon}</span>
-      <span className="text-sm font-bold">{title}</span>
-      <span className="text-xs text-muted">{hint}</span>
+      <span className={cx('text-sm font-bold', square && 'line-clamp-2')}>{title}</span>
+      <span className={cx('text-xs text-muted', square && 'line-clamp-3')}>{hint}</span>
     </button>
   );
 }

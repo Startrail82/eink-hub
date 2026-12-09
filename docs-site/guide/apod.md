@@ -4,7 +4,7 @@ A **picture of the day** collection fills itself with NASA's [Astronomy Picture 
 
 ## 1. Make the collection
 
-Open **Collections**, press **New collection** and pick **Picture of the day (NASA)**. Nothing has to be set up first.
+Open **Collections**, press **New collection** and pick **NASA APOD**. Nothing has to be set up first.
 
 | Setting | What it does |
 | --- | --- |
