@@ -35,6 +35,23 @@ describe('weather report picture', () => {
     }
   });
 
+  it('shows no hours when the forecast is already past, and a wind in the unit of the temperature', async () => {
+    const stale: Forecast = { ...forecast, current: { ...forecast.current, time: '2026-12-09T14:20' } };
+    const opts = { width: 600, height: 800, place: 'X', lang: 'en' as const };
+    const noHours = await renderWeatherReport(stale, { ...opts, look: { ...DEFAULT_LOOK, hours: false } });
+    expect((await renderWeatherReport(stale, { ...opts, look: DEFAULT_LOOK })).equals(noHours)).toBe(true);
+    const c = await renderWeatherReport(forecast, { ...opts, look: DEFAULT_LOOK });
+    const f = await renderWeatherReport(forecast, { ...opts, look: { ...DEFAULT_LOOK, unit: 'f' } });
+    expect(c.equals(f)).toBe(false);
+  });
+
+  it('draws a long place name inside the picture', async () => {
+    for (const [width, height] of [[1600, 1200], [600, 800]]) {
+      const meta = await sharp(await renderWeatherReport(forecast, { width, height, place: 'Donostia / San Sebastián, Gipuzkoa, Euskadi, España', lang: 'en' })).metadata();
+      expect([meta.width, meta.height]).toEqual([width, height]);
+    }
+  });
+
   it('takes its colour from the sky', () => {
     expect(themeFor(0, true).bg).not.toBe(themeFor(0, false).bg);
     expect(themeFor(63, true).bg).toBe('#2f5fa8');
