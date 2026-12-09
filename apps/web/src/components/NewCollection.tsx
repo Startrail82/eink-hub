@@ -168,20 +168,22 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
       icon={cards[s.id].icon}
       title={nameOf(s.id)}
       hint={hintOf(s, t)}
+      square
       muted={!s.configured}
       disabled={isOff(s)}
     />
   );
 
   return (
-    <Modal open={open} onClose={onClose} title={t('library.new')} wide>
+    // As narrow as Add a Canvas while choosing; wide for a source whose step is a grid of photos.
+    <Modal open={open} onClose={onClose} title={t('library.new')} wide={!!info && cards[info.id].browse}>
       {offered.loading ? (
         <Spinner />
       ) : (
         <div className="space-y-6">
           <div className="space-y-3">
             <p className="text-[13px] font-semibold text-ink-2">{t('sources.choose')}</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label={t('sources.choose')}>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t('sources.choose')}>
               {offered.ready.map(sourceCard)}
               <OptionCard
                 selected={source === 'empty'}
@@ -192,6 +194,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
                 icon={<FolderPlus className="size-6" />}
                 title={t('sources.card_empty')}
                 hint={t('sources.card_empty_hint')}
+                square
               />
               {offered.unavailable.map(sourceCard)}
             </div>
