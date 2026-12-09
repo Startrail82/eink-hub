@@ -84,6 +84,8 @@ export const ja: Catalogue = {
   service_bad_answer: '{service} から予期しない応答がありました',
   service_limit: '{service} の呼び出し上限に達しました',
   weather_key_required: '{service} には API キーが必要です (設定 > 天気)',
+  apod_rate_limited: 'NASA の試用キーの上限に達しました：設定 > 写真ソース で無料の自分のキーを追加してください',
+  apod_config_invalid: '今日の一枚コレクションの設定が無効です',
   weather_no_forecast: '天気サービスにその時刻の予報がありません',
   weather_unavailable: '天気を取得できませんでした',
   owm_onecall_refused: 'OpenWeatherMap がキーを拒否しました: One Call API のサブスクリプションが必要です',

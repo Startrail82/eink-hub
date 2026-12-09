@@ -84,6 +84,8 @@ export const gl: Catalogue = {
   service_bad_answer: '{service} deu unha resposta inesperada',
   service_limit: 'Esgotouse o límite de chamadas de {service}',
   weather_key_required: '{service} necesita unha clave de API (Axustes > Tempo)',
+  apod_rate_limited: 'A NASA esgotou o límite da chave de proba: engade a túa chave gratuíta en Axustes > Fontes de fotos',
+  apod_config_invalid: 'Axustes non válidos da colección da imaxe do día',
   weather_no_forecast: 'O servizo do tempo non ten previsión para ese momento',
   weather_unavailable: 'Non se puido consultar o tempo',
   owm_onecall_refused: 'OpenWeatherMap rexeitou a clave: necesita a subscrición a One Call API',

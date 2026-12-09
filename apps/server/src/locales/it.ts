@@ -84,6 +84,8 @@ export const it: Catalogue = {
   service_bad_answer: '{service} ha dato una risposta inattesa',
   service_limit: 'Il limite di chiamate di {service} è esaurito',
   weather_key_required: '{service} richiede una chiave API (Impostazioni > Meteo)',
+  apod_rate_limited: 'La chiave di prova della NASA ha esaurito le chiamate: aggiungi la tua chiave gratuita in Impostazioni > Fonti delle foto',
+  apod_config_invalid: 'Impostazioni non valide della raccolta dell’immagine del giorno',
   weather_no_forecast: 'Il servizio meteo non ha previsioni per quel momento',
   weather_unavailable: 'Impossibile consultare il meteo',
   owm_onecall_refused: 'OpenWeatherMap ha rifiutato la chiave: serve l’abbonamento One Call API',

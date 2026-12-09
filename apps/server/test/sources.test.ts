@@ -38,6 +38,7 @@ describe('dynamic sources', () => {
     expect([!!by('uploads').browse, !!by('uploads').fill]).toEqual([true, false]);
     expect([!!by('ai').browse, !!by('ai').fill]).toEqual([false, true]);
     expect([!!by('immich').browse, !!by('immich').fill]).toEqual([true, true]);
+    expect([!!by('apod').browse, !!by('apod').fill]).toEqual([false, true]);
     for (const s of sources()) expect(s.browse || s.fill, s.id).toBeTruthy();
   });
 
@@ -50,6 +51,7 @@ describe('dynamic sources', () => {
   it('say which collections are made on demand for the Canvas', () => {
     expect(fillOf('ai')?.generated).toBe(true);
     expect(fillOf('immich_album')?.generated).toBeFalsy();
+    expect(fillOf('apod')?.generated).toBeFalsy();
   });
 });
 
@@ -81,12 +83,14 @@ describe('GET /api/sources', () => {
     try {
       const list = (await app.inject({ url: '/api/sources' })).json() as { id: string; capabilities: string[]; collectionTypes: string[]; configured: boolean }[];
       const by = Object.fromEntries(list.map((s) => [s.id, s]));
-      expect(list.map((s) => s.id)).toEqual(['uploads', 'immich', 'ai']);
+      expect(list.map((s) => s.id)).toEqual(['uploads', 'immich', 'ai', 'apod']);
       expect(by.uploads).toEqual({ id: 'uploads', capabilities: ['browse'], collectionTypes: [], configured: true });
       expect(by.immich.capabilities).toEqual(['browse', 'fill']);
       expect(by.immich.collectionTypes).toContain('immich_album');
       expect(by.immich.configured).toBe(false);
       expect(by.ai).toMatchObject({ capabilities: ['fill'], collectionTypes: ['ai'], configured: false });
+      // Ready without a key of its own: NASA's DEMO_KEY.
+      expect(by.apod).toEqual({ id: 'apod', capabilities: ['fill'], collectionTypes: ['apod'], configured: true });
     } finally {
       await app.close();
     }

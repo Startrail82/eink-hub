@@ -33,7 +33,16 @@ export function getImage(db: DB, id: number): Image {
   return img;
 }
 
-export async function saveLocalUpload(db: DB, buf: Buffer, originalName: string): Promise<Image> {
+/** What a source knows about a picture it stores: shown on the caption plate (see imaging/caption.ts). */
+export interface PictureInfo {
+  title?: string | null;
+  description?: string | null;
+  credit?: string | null;
+  /** When the picture is from (ms); defaults to the photo's own date, else now. */
+  takenAt?: number;
+}
+
+export async function saveLocalUpload(db: DB, buf: Buffer, originalName: string, info: PictureInfo = {}): Promise<Image> {
   let meta;
   try {
     meta = await probeImage(buf);
@@ -54,7 +63,10 @@ export async function saveLocalUpload(db: DB, buf: Buffer, originalName: string)
       originalName,
       width: meta.width,
       height: meta.height,
-      takenAt: meta.takenAt ?? Date.now(),
+      takenAt: info.takenAt ?? meta.takenAt ?? Date.now(),
+      title: info.title || null,
+      description: info.description || null,
+      credit: info.credit || null,
       // From the photo's GPS, with the offline place list; '' = no GPS or nowhere near a place.
       ...placeOf(meta.gps),
       createdAt: Date.now(),

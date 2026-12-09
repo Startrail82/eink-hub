@@ -10,9 +10,13 @@ import { sources, type BrowseItem, type Source } from './index.js';
 
 const PAGE = 120;
 
-/** The pictures of the Uploads source: local files that no source made (AI, weather). */
+/**
+ * The pictures of the Uploads source: local files that no source brought in (AI, weather, the NASA
+ * picture of the day). A picture in an automatic collection belongs to its source, even when it is
+ * also in a hand-picked one.
+ */
 export function uploadsOnly(db: DB) {
-  const madeTypes = sources().flatMap((s) => (s.fill?.generated ? s.fill.types : []));
+  const madeTypes = sources().flatMap((s) => s.fill?.types ?? []);
   const made = db
     .select({ id: schema.collectionItems.imageId })
     .from(schema.collectionItems)

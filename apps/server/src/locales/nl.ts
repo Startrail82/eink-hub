@@ -84,6 +84,8 @@ export const nl: Catalogue = {
   service_bad_answer: '{service} gaf een onverwacht antwoord',
   service_limit: 'De oproeplimiet van {service} is op',
   weather_key_required: '{service} heeft een API-sleutel nodig (Instellingen > Weer)',
+  apod_rate_limited: 'De testsleutel van NASA heeft zijn limiet bereikt: voeg je eigen gratis sleutel toe in Instellingen > Fotobronnen',
+  apod_config_invalid: 'Ongeldige instellingen van de collectie ‘Foto van de dag’',
   weather_no_forecast: 'De weerdienst heeft geen verwachting voor dat moment',
   weather_unavailable: 'Het weer kon niet worden opgevraagd',
   owm_onecall_refused: 'OpenWeatherMap weigerde de sleutel: die heeft het One Call API-abonnement nodig',

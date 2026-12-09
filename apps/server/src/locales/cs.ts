@@ -87,6 +87,8 @@ export const cs: Catalogue = {
   service_bad_answer: '{service} vrátil neočekávanou odpověď',
   service_limit: 'Limit volání {service} je vyčerpán',
   weather_key_required: '{service} potřebuje klíč API (Nastavení > Počasí)',
+  apod_rate_limited: 'Zkušební klíč NASA vyčerpal limit: přidejte vlastní bezplatný klíč v Nastavení > Zdroje fotek',
+  apod_config_invalid: 'Neplatné nastavení kolekce snímku dne',
   weather_no_forecast: 'Služba počasí nemá předpověď pro tuto dobu',
   weather_unavailable: 'Počasí se nepodařilo zjistit',
   owm_onecall_refused: 'OpenWeatherMap odmítl klíč: vyžaduje předplatné One Call API',
