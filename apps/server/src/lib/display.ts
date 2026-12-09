@@ -62,8 +62,8 @@ export function getAssignmentById(db: DB, id: number): Assignment {
  * Of the schedules that are due, the one that was due most recently. A frame that slept through
  * the 07:00 change and wakes at 12:00 should show the 12:00 picture, not the stale 07:00 one.
  */
-export function latestDue<T extends Assignment>(plans: T[], now: Date): T | undefined {
-  const due = plans.filter((a) => a.enabled && isDue(a.nextChange, now, a.schedule, a));
+export function latestDue<T extends Assignment>(plans: T[], now: Date, early?: number): T | undefined {
+  const due = plans.filter((a) => a.enabled && isDue(a.nextChange, now, a.schedule, a, early));
   return due.reduce<T | undefined>((best, a) => (!best || (a.nextChange ?? now.getTime()) > (best.nextChange ?? now.getTime()) ? a : best), undefined);
 }
 

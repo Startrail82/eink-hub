@@ -157,6 +157,25 @@ describe('Virtual frames', () => {
     expect(row(f.id).orientation).toBe('portrait');
   });
 
+  it('changes at the scheduled time, not minutes early as a frame on a battery does', async () => {
+    const { f, s } = await paired();
+    await s.display('w=1280&h=800');
+    const col = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'On time', type: 'manual', imageIds: [imageId] } })).json().id as number;
+    const a = (await app.inject({ method: 'POST', url: `/api/frames/${f.id}/assignments`, payload: { collectionId: col, schedule: { kind: 'interval', hours: 1 } } })).json().assignment;
+    const setNext = (ms: number) => db.update(schema.assignments).set({ nextChange: Date.now() + ms }).where(eq(schema.assignments.id, a.id)).run();
+
+    // Five minutes to go: a battery frame would change already, a browser waits.
+    setNext(5 * 60_000);
+    const early = await s.display('w=1280&h=800').then((r) => r.json());
+    expect(row(f.id).currentImageId).toBeNull();
+    // It checks again right at the change.
+    expect(early.next_poll_s).toBeLessThanOrEqual(30);
+
+    setNext(-1000);
+    await s.display('w=1280&h=800');
+    expect(row(f.id).currentImageId).toBe(imageId);
+  });
+
   it('keeps a size set by hand', async () => {
     const { f, s } = await paired();
     const patch = await app.inject({ method: 'PATCH', url: `/api/frames/${f.id}`, payload: { config: { sizeMode: 'manual' }, width: 600, height: 448 } });
