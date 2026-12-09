@@ -13,7 +13,7 @@ import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
 import { CollectionGrid } from '../pages/Library';
 import { PhotoGrid } from './PhotoGrid';
-import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, scrollToStep, useStayInStep, useToast } from './ui';
+import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, followStep, useStayInStep, useToast } from './ui';
 
 /**
  * The sources this web app has a form for, in the order they are offered. A source the server adds
@@ -37,19 +37,24 @@ function useOffered(browseOnly: boolean) {
   return { loading: sources.isLoading, ready: list.filter((s) => s.configured), unavailable: list.filter((s) => !s.configured), list };
 }
 
+/**
+ * The source cards: squares of one size, whatever the width of the dialog; a wider dialog fits more
+ * of them in a row instead of making them bigger. Three fit in the narrow dialog.
+ */
+const sourceGrid = 'grid grid-cols-[repeat(auto-fill,9rem)] gap-3';
+
 /** Uploads turned off in Settings is not "not set up": it is off, and cannot be chosen. */
 const isOff = (s: SourceInfo) => s.id === 'uploads' && !s.configured;
 const hintOf = (s: SourceInfo, t: (k: MsgKey) => string) => t(isOff(s) ? 'sources.card_disabled' : s.configured ? cards[s.id].hint : 'sources.card_not_configured');
 
 /**
- * Choosing a source scrolls its step up to the separator under the cards. The step keeps room
- * below while it loads, so it can get there.
+ * Choosing a source scrolls its step up to the separator under the cards. A step that is still
+ * loading may be too short to get there, so it follows the step as it grows, for a moment and until
+ * you scroll yourself. No room is kept below: a short step ends with the dialog, with no gap.
  */
 function useStepOnChoose(source: string | null) {
   const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (source) scrollToStep(ref.current);
-  }, [source]);
+  useLayoutEffect(() => (source ? followStep(ref.current) : undefined), [source]);
   return ref;
 }
 
@@ -183,7 +188,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
         <div className="space-y-6">
           <div className="space-y-3">
             <p className="text-[13px] font-semibold text-ink-2">{t('sources.choose')}</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t('sources.choose')}>
+            <div className={sourceGrid} role="radiogroup" aria-label={t('sources.choose')}>
               {offered.ready.map(sourceCard)}
               <OptionCard
                 selected={source === 'empty'}
@@ -205,7 +210,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
             </div>
           )}
           {info && (
-            <div ref={stepRef} data-source-step className="min-h-[calc(92dvh-4rem)] border-t border-line pt-6">
+            <div ref={stepRef} data-source-step className="border-t border-line pt-6">
               {info.id === 'uploads' && <UploadsSource picking={picking} />}
               {info.id === 'immich' && <ImmichSource picking={picking} />}
               {info.id === 'ai' && (info.configured ? <AiCollectionForm onSaved={done} /> : <NotConfigured name={nameOf('ai')} />)}
@@ -265,8 +270,7 @@ function CollectionsSource({ exclude, picking }: { exclude: number; picking: Pic
       return n;
     });
   return (
-    // Keeps its height while the pictures load, so the dialog does not jump to the top.
-    <div ref={ref} className="min-h-[calc(92dvh-4rem)]">
+    <div ref={ref}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <button onClick={() => setOpen(null)} className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft className="size-4 shrink-0" /> <span className="truncate">{open.name}</span>
@@ -343,16 +347,18 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
       icon={cards[s.id].icon}
       title={cards[s.id].title ? t(cards[s.id].title!) : cards[s.id].name!}
       hint={hintOf(s, t)}
+      square
       muted={!s.configured}
       disabled={isOff(s)}
     />
   );
   return (
-    <Modal open={open} onClose={onClose} title={t('sources.add_to_named', { name: collection.name })} wide>
+    // Like New collection: narrow while choosing, wide once a source shows its photos.
+    <Modal open={open} onClose={onClose} title={t('sources.add_to_named', { name: collection.name })} wide={!!source}>
       <div className="space-y-6">
         <div className="space-y-3">
           <p className="text-[13px] font-semibold text-ink-2">{t('sources.choose')}</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={t('sources.choose')}>
+          <div className={sourceGrid} role="radiogroup" aria-label={t('sources.choose')}>
             {offered.ready.map(sourceCard)}
             <OptionCard
               selected={source === 'collections'}
@@ -360,12 +366,13 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
               icon={<Images className="size-6" />}
               title={t('nav.collections')}
               hint={t('sources.card_collections')}
+              square
             />
             {offered.unavailable.map(sourceCard)}
           </div>
         </div>
         {source && (
-          <div ref={stepRef} data-source-step className="min-h-[calc(92dvh-4rem)] border-t border-line pt-6">
+          <div ref={stepRef} data-source-step className="border-t border-line pt-6">
             {source === 'uploads' && <UploadsSource picking={picking} />}
             {source === 'immich' && <ImmichSource picking={picking} />}
             {source === 'collections' && <CollectionsSource exclude={collection.id} picking={picking} />}

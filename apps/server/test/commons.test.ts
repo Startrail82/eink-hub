@@ -310,14 +310,15 @@ describe('when to ask Commons again', () => {
 describe('collection settings', () => {
   it('fill in what is missing', () => {
     expect(commonsConfig({ config: {} })).toEqual({ mode: 'today', keep: 7, randomOnVideo: false });
-    expect(commonsConfig({ config: { mode: 'random', keep: 500, randomOnVideo: true } })).toEqual({ mode: 'random', keep: 60, randomOnVideo: true });
+    expect(commonsConfig({ config: { mode: 'random', keep: 500, randomOnVideo: true } })).toEqual({ mode: 'random', keep: 500, randomOnVideo: true });
   });
 
   it('reject what could never work', () => {
     expect(() => checkCommonsConfig({})).not.toThrow();
     expect(() => checkCommonsConfig({ mode: 'random', keep: 3 })).not.toThrow();
     expect(() => checkCommonsConfig({ mode: 'yesterday' })).toThrow(expect.objectContaining({ statusCode: 400 }));
-    expect(() => checkCommonsConfig({ keep: 0 })).toThrow();
+    expect(() => checkCommonsConfig({ keep: 0 })).not.toThrow();
+    expect(() => checkCommonsConfig({ keep: -1 })).toThrow();
     expect(() => checkCommonsConfig({ keep: 2.5 })).toThrow();
     expect(() => checkCommonsConfig({ randomOnVideo: 'yes' })).toThrow();
   });

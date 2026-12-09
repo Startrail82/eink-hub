@@ -5,13 +5,12 @@ import { useI18n } from '../i18n';
 import { Button, Field, Modal, Segmented, Toggle, inputClass } from './ui';
 
 const DEFAULT_KEEP = 7;
-const MAX_KEEP = 60;
 
 function configOf(c?: Collection): CommonsCollectionConfig {
   const raw = (c?.config ?? {}) as Partial<CommonsCollectionConfig>;
   return {
     mode: raw.mode === 'random' ? 'random' : 'today',
-    keep: Number.isInteger(raw.keep) ? Math.min(MAX_KEEP, Math.max(1, raw.keep!)) : DEFAULT_KEEP,
+    keep: Number.isInteger(raw.keep) && raw.keep! >= 0 ? raw.keep! : DEFAULT_KEEP,
     randomOnVideo: raw.randomOnVideo === true,
   };
 }
@@ -56,7 +55,7 @@ export function CommonsCollectionForm({ active = true, collection, onSaved }: { 
         : api.post<Collection>('/api/collections', { name: name.trim(), type: 'commons', config: config() }),
     { success: t(collection ? 'apod.saved' : 'library.created'), invalidate: [['collections']] },
   );
-  const complete = !!name.trim() && keepN >= 1 && keepN <= MAX_KEEP;
+  const complete = !!name.trim() && keep.trim() !== '' && keepN >= 0;
 
   return (
     <>
@@ -80,8 +79,8 @@ export function CommonsCollectionForm({ active = true, collection, onSaved }: { 
             </div>
           )}
         </Field>
-        <Field label={t('apod.keep')} hint={t('apod.keep_hint')} hintFirst>
-          <input className={inputClass} type="number" min={1} max={MAX_KEEP} step={1} value={keep} onChange={(e) => setKeep(e.target.value)} />
+        <Field label={t('common.keep')} hint={t('common.keep_hint')} hintFirst>
+          <input className={inputClass} type="number" min={0} step={1} value={keep} onChange={(e) => setKeep(e.target.value)} />
         </Field>
         <p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">{t('commons.plate_hint')}</p>
       </div>

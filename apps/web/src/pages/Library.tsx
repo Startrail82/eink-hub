@@ -16,7 +16,8 @@ import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from
 export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => void }) {
   const { t, tn } = useI18n();
   return (
-    <button onClick={onOpen} className="group text-left">
+    // At the top of its row: a button centres what it holds, and a longer card would push the others down.
+    <button onClick={onOpen} className="group self-start text-left">
       <div className="aspect-square overflow-hidden rounded-3xl bg-surface-2">
         {c.coverImageId ? (
           <img src={thumbUrl(c.coverImageId)} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
@@ -27,7 +28,7 @@ export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => voi
         )}
       </div>
       <h3 className="mt-3 truncate font-bold">{c.name}</h3>
-      <p className="text-[13px] text-muted">
+      <p className="truncate text-[13px] text-muted">
         {t(`collectionType.${c.type}`)} · {tn('common.photos', c.itemCount)}
       </p>
     </button>

@@ -295,14 +295,15 @@ describe('when to ask NASA again', () => {
 describe('collection settings', () => {
   it('fill in what is missing', () => {
     expect(apodConfig({ config: {} })).toEqual({ mode: 'today', keep: 7, randomOnVideo: false });
-    expect(apodConfig({ config: { mode: 'random', keep: 500, randomOnVideo: true } })).toEqual({ mode: 'random', keep: 60, randomOnVideo: true });
+    expect(apodConfig({ config: { mode: 'random', keep: 500, randomOnVideo: true } })).toEqual({ mode: 'random', keep: 500, randomOnVideo: true });
   });
 
   it('reject what could never work', () => {
     expect(() => checkApodConfig({})).not.toThrow();
     expect(() => checkApodConfig({ mode: 'random', keep: 3 })).not.toThrow();
     expect(() => checkApodConfig({ mode: 'yesterday' })).toThrow(expect.objectContaining({ statusCode: 400 }));
-    expect(() => checkApodConfig({ keep: 0 })).toThrow();
+    expect(() => checkApodConfig({ keep: 0 })).not.toThrow();
+    expect(() => checkApodConfig({ keep: -1 })).toThrow();
     expect(() => checkApodConfig({ keep: 2.5 })).toThrow();
     expect(() => checkApodConfig({ randomOnVideo: 'yes' })).toThrow();
   });

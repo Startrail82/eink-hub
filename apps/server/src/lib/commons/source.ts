@@ -18,14 +18,13 @@ export type CommonsMode = (typeof commonsModes)[number];
 export interface CommonsCollectionConfig {
   /** `today`: the newest picture each day. `random`: the picture of a random day since 2016 each day. */
   mode: CommonsMode;
-  /** How many pictures to keep, newest first. */
+  /** How many pictures to keep, newest first; 0 keeps them all. */
   keep: number;
   /** `today` only: on a day that is not a picture (a video), add a random day of the archive instead of keeping the last picture. */
   randomOnVideo: boolean;
 }
 
 export const COMMONS_KEEP_DEFAULT = 7;
-export const COMMONS_KEEP_MAX = 60;
 /** How many days back to look for the newest picture: today's may be a video, or not out yet. */
 const LOOKBACK_DAYS = 3;
 /** How many random days to try, to find one that is a picture and not in the collection yet. */
@@ -35,7 +34,7 @@ export function commonsConfig(c: Pick<Collection, 'config'>): CommonsCollectionC
   const cfg = (c.config ?? {}) as Partial<CommonsCollectionConfig>;
   return {
     mode: commonsModes.includes(cfg.mode as CommonsMode) ? (cfg.mode as CommonsMode) : 'today',
-    keep: Number.isInteger(cfg.keep) ? Math.min(COMMONS_KEEP_MAX, Math.max(1, cfg.keep as number)) : COMMONS_KEEP_DEFAULT,
+    keep: Number.isInteger(cfg.keep) && (cfg.keep as number) >= 0 ? (cfg.keep as number) : COMMONS_KEEP_DEFAULT,
     randomOnVideo: cfg.randomOnVideo === true,
   };
 }
@@ -46,7 +45,7 @@ export function checkCommonsConfig(config: Record<string, unknown>) {
   const bad =
     (mode !== undefined && !commonsModes.includes(mode as CommonsMode)) ||
     (randomOnVideo !== undefined && typeof randomOnVideo !== 'boolean') ||
-    (keep !== undefined && (!Number.isInteger(keep) || (keep as number) < 1 || (keep as number) > COMMONS_KEEP_MAX));
+    (keep !== undefined && (!Number.isInteger(keep) || (keep as number) < 0));
   if (bad) throw new HttpError(400, 'commons_config_invalid');
 }
 

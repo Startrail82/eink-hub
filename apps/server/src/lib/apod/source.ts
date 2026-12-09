@@ -18,14 +18,13 @@ export type ApodMode = (typeof apodModes)[number];
 export interface ApodCollectionConfig {
   /** `today`: the newest picture each day. `random`: one day at random from the archive each day. */
   mode: ApodMode;
-  /** How many pictures to keep, newest first. */
+  /** How many pictures to keep, newest first; 0 keeps them all. */
   keep: number;
   /** `today` only: on a video day, add a random day of the archive instead of keeping the last picture. */
   randomOnVideo: boolean;
 }
 
 export const APOD_KEEP_DEFAULT = 7;
-export const APOD_KEEP_MAX = 60;
 /** How many days back to look for the newest picture: today may be a video, and the hub's day may start before NASA's. */
 const LOOKBACK_DAYS = 7;
 /** How many random days to ask for at once, to find one that is a picture and not in the collection yet. */
@@ -37,7 +36,7 @@ export function apodConfig(c: Pick<Collection, 'config'>): ApodCollectionConfig 
   const cfg = (c.config ?? {}) as Partial<ApodCollectionConfig>;
   return {
     mode: apodModes.includes(cfg.mode as ApodMode) ? (cfg.mode as ApodMode) : 'today',
-    keep: Number.isInteger(cfg.keep) ? Math.min(APOD_KEEP_MAX, Math.max(1, cfg.keep as number)) : APOD_KEEP_DEFAULT,
+    keep: Number.isInteger(cfg.keep) && (cfg.keep as number) >= 0 ? (cfg.keep as number) : APOD_KEEP_DEFAULT,
     randomOnVideo: cfg.randomOnVideo === true,
   };
 }
@@ -48,7 +47,7 @@ export function checkApodConfig(config: Record<string, unknown>) {
   const bad =
     (mode !== undefined && !apodModes.includes(mode as ApodMode)) ||
     (randomOnVideo !== undefined && typeof randomOnVideo !== 'boolean') ||
-    (keep !== undefined && (!Number.isInteger(keep) || (keep as number) < 1 || (keep as number) > APOD_KEEP_MAX));
+    (keep !== undefined && (!Number.isInteger(keep) || (keep as number) < 0));
   if (bad) throw new HttpError(400, 'apod_config_invalid');
 }
 
