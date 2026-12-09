@@ -10,6 +10,8 @@ A **source** is a place pictures come from. Uploads, Immich, AI pictures and the
 | Uploads | yes | no |
 | Immich | yes | yes (albums, people, favourites, smart search, memories) |
 | AI | no | yes |
+| NASA picture of the day | no | yes |
+| Wikimedia Commons picture of the day | no | yes |
 | Weather report | no | yes (a picture of the forecast) |
 
 A **collection** is what a Canvas shows, in two kinds: **hand-picked** (`manual`), with single pictures from any source mixed freely, and **automatic**, with exactly one source and its settings (the collection's `type` says which). Anything that can turn into pictures fits as a source: a calendar, a photo from an RSS feed, values from Home Assistant.
@@ -36,6 +38,8 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | Uploads (`lib/sources/uploads.ts`) | yes | no |
 | Immich (`lib/sources/immich.ts`) | yes | yes |
 | AI (`lib/ai/source.ts`) | no | yes |
+| NASA picture of the day (`lib/apod/source.ts`) | no | yes |
+| Wikimedia Commons picture of the day (`lib/commons/source.ts`) | no | yes |
 | Weather report (`lib/weather/source.ts`) | no | yes |
 
 `browse` is a `BrowseCapability`, two functions:
@@ -51,6 +55,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | --- | --- |
 | `types` | The collection types it owns. The type is stored as text, so adding one needs no database migration. |
 | `generated` | `true` when its pictures are made on demand for the Canvas's own shape (AI, weather) rather than taken from existing photos. The collection then gets **Generate now**, shows its newest picture not yet shown, and is not matched to the Canvas's orientation. |
+| `showsNewest` | `true` when the newest picture is the one to see (the picture of the day): a Canvas shows the newest picture it has not shown yet, and the schedule's order does not apply (the schedule editor hides it). Always so for a `generated` source. Unlike `generated`, the pictures are still matched to the Canvas's orientation when the schedule asks for it. |
 | `background` | `true` when `refresh` takes long (minutes): Sync answers at once and the work carries on. |
 | `checkConfig(config, lang)` | Optional. Throws an `HttpError` with the reason when a collection's settings could never work. |
 | `refresh(ctx, collection)` | Fills the collection: on creation, on Sync and on Generate now. It never throws: a failure goes on the collection (`syncError`) and into the service log. |
@@ -61,7 +66,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 
 A Canvas change waits for `isDue` and `refresh` of a source that is not `generated` or `background` (a quick catch-up, such as Immich's). A source that makes pictures is never waited for: do the slow work in `pregenerate`, which runs in a job of its own.
 
-A collection's settings live in its `config` (JSON). A picture is saved with `saveLocalUpload` and put in the collection with `addItems`, as `lib/ai/generate.ts` does; `prune` drops the old ones.
+A collection's settings live in its `config` (JSON). A picture is saved with `saveLocalUpload` (which also takes its `title`, `description`, `credit` and date) and put in the collection with `addItems`, as `lib/ai/generate.ts`, `lib/apod/source.ts` and `lib/commons/source.ts` do; `prune` (`lib/collections.ts`) drops the old ones. The pictures in an automatic collection are never listed by the Uploads source.
 
 ## The API
 
@@ -74,7 +79,7 @@ Immich keeps `POST /api/immich/search` and `POST /api/immich/import` as aliases 
 ## Steps
 
 1. Decide what the source does: `browse`, `fill`, or both. If it fills, choose the type name(s) it owns (`fill.types`). The list of valid types comes from the sources themselves (`collectionTypes()` in `lib/sources/index.ts`) and is stored as free text, so no migration is needed. 
-2. Write the source in its own folder under `apps/server/src/lib/` and export a `Source`. `lib/sources/uploads.ts` is one that only browses, `lib/ai/source.ts` one that only fills, in the background and with a settings check, and `lib/sources/immich.ts` one that does both and follows an outside server.
+2. Write the source in its own folder under `apps/server/src/lib/` and export a `Source`. `lib/sources/uploads.ts` is one that only browses, `lib/ai/source.ts` one that only fills, in the background and with a settings check, `lib/sources/immich.ts` one that does both and follows an outside server, and `lib/apod/source.ts` one that downloads pictures with a title, a text and a credit.
 3. List it in `sources` in `lib/sources/index.ts`. The routes, the scheduler and the choice of the next picture pick it up from there.
 4. In the web app, a source is only offered once the web app knows it: `GET /api/sources` says which sources exist and whether they are set up (`configured`), and `cards` in `apps/web/src/components/NewCollection.tsx` says which of them have a step. Add the source there with its icon and texts (`sources.name.<id>` or a proper name, a `sources.card_<id>` hint, and `collectionType.<type>` for each of its types) in every language, add the type to `CollectionType` in `apps/web/src/lib/api.ts`, and render its step in `NewCollectionDialog`. A source that browses gets a picker that takes a `Picking` (see `UploadsSource` and `ImmichSource`): the same picker then also serves **Add more** in a hand-picked collection (`AddPhotosDialog`, which offers the sources that browse, plus your other collections: their pictures are already on the hub, so they are added with `POST /api/collections/:id/items` without an import). A source that fills gets a form like `AiCollectionForm` in `components/AiCollection.tsx`. Its settings, if any, go in a block of **Settings > Photo sources** (`pages/Settings.tsx`).
 5. Add tests, with a stubbed `fetch` for anything that calls a service (see `apps/server/test/ai.test.ts`, `sources.test.ts` and `uploads-source.test.ts`).
@@ -100,7 +105,7 @@ The layout follows from what is there:
 
 Both layouts use the Canvas's label colours (`imaging/pill.ts`), including the automatic ones.
 
-A source that knows about its pictures fills `title`, `description` and `credit` when it stores them. This is the case for a picture of the day, which comes with an explanation and an author. Leave them `NULL` when the source has nothing. Only pictures that have one of these get the plate, and pictures without one keep their render hash.
+A source that knows about its pictures fills `title`, `description` and `credit` when it stores them. This is the case for the pictures of the day of NASA (`lib/apod/source.ts`), which come with an explanation and an author, and of Wikimedia Commons (`lib/commons/source.ts`), whose credit also names the licence, as the licences ask. Leave them `NULL` when the source has nothing. Only pictures that have one of these get the plate, and pictures without one keep their render hash.
 
 ## Links and menu
 

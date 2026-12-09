@@ -48,8 +48,11 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
   // and the Canvas wakes again at the earliest change of any of them.
   const plans = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
   const welcome = !frame.pendingImageId && !frame.welcomeShown;
+  // A browser checks again right at the next change, so it changes on time. Ten minutes early (as
+  // for a frame on a battery) would change before a picture made ahead of the change is ready.
+  const early = frame.kind === 'virtual' ? VIRTUAL_EARLY_MS : undefined;
   // A wake before the scheduled change (button press, reboot) only delivers queued photos.
-  const dueOne = welcome ? undefined : latestDue(plans, now);
+  const dueOne = welcome ? undefined : latestDue(plans, now, early);
   const active = dueOne ?? nextAssignment(plans);
   let imageId: number | null = null;
   let opts: DisplayOptions = assignmentOptions(ctx.db, active);
@@ -67,7 +70,7 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     const served = p.id === dueOne?.id;
     // Also due, but older than the one served: skipped, as the push scheduler does, so its
     // stale picture does not replace this one on the next wake.
-    const skipped = !!dueOne && !served && isDue(p.nextChange, now, p.schedule, p);
+    const skipped = !!dueOne && !served && isDue(p.nextChange, now, p.schedule, p, early);
     let t: Date | null = served || skipped || p.nextChange == null ? nextRun(p.schedule, now, p) : new Date(p.nextChange);
     // A rotation that was due but deferred (welcome shown instead) restarts from now.
     if (t && t <= now) t = firstRun(p.schedule, now, p);
@@ -87,6 +90,11 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
 
   try {
     const rendered = await renderFor(ctx, getImage(ctx.db, imageId), frame, opts);
+    // The very picture on screen (a weather report not made again since): the change is done, nothing to send.
+    if (dueOne && !frame.pendingImageId && rendered.hash === frame.currentRender) {
+      ctx.db.update(schema.assignments).set({ lastChange: now.getTime() }).where(eq(schema.assignments.id, dueOne.id)).run();
+      return { rendered: null, imageId: null, next };
+    }
     ctx.db
       .insert(schema.history)
       .values({ frameId: frame.id, imageId, shownAt: now.getTime(), method: 'pull', pullId: req.pullId ?? null, battery })
@@ -104,6 +112,11 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
 
 export const DEFAULT_MAX_POLL_MINUTES = 60;
 const MIN_POLL_S = 60;
+/** A browser has no battery: it checks often, so a photo sent by hand shows up within seconds. */
+const VIRTUAL_MAX_POLL_S = 30;
+const VIRTUAL_MIN_POLL_S = 10;
+/** How early a virtual Canvas's change counts as due: no more than the shortest gap between its checks. */
+export const VIRTUAL_EARLY_MS = VIRTUAL_MIN_POLL_S * 1000;
 
 /**
  * Seconds a DIY frame should sleep: until the next change, but never longer than its maximum
@@ -115,6 +128,7 @@ export function pollSeconds(ctx: Ctx, frame: Frame, next: Date, now = new Date()
   // Quiet only when every schedule is outside its active hours.
   const plans = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
   const quiet = plans.length > 0 && plans.every((a) => a.activeFrom && a.activeTo && !inWindow(now, a.activeFrom, a.activeTo));
-  const max = (frame.config?.maxPollMinutes ?? DEFAULT_MAX_POLL_MINUTES) * 60;
-  return Math.max(MIN_POLL_S, quiet ? untilNext : Math.min(untilNext, max));
+  const virtual = frame.kind === 'virtual';
+  const max = frame.config?.maxPollMinutes ? frame.config.maxPollMinutes * 60 : virtual ? VIRTUAL_MAX_POLL_S : DEFAULT_MAX_POLL_MINUTES * 60;
+  return Math.max(virtual ? VIRTUAL_MIN_POLL_S : MIN_POLL_S, quiet ? untilNext : Math.min(untilNext, max));
 }

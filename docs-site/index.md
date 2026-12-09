@@ -61,7 +61,7 @@ features:
 
 ## A quick look
 
-![Adding a simulated Canvas: Add Canvas, Add Canvas manually, Simulated Canvas, landscape, a name](/screenshots/add-canvas.gif)
+![Adding a Canvas: Add Canvas, Add Canvas manually, a kind of frame, a name](/screenshots/add-canvas.gif)
 
 <div class="screenshots">
 
@@ -97,7 +97,7 @@ curl -o .env https://raw.githubusercontent.com/yayitazale/eink-hub/main/.env.exa
 docker compose up -d
 ```
 
-Open `http://<your-server>:8080`, choose an admin password and add your first frame. No hardware yet? **Add Canvas → Simulated Canvas** gives you a virtual frame to try everything.
+Open `http://<your-server>:8080`, choose an admin password and add your first frame. No hardware yet? **Add Canvas → Virtual frame** shows a Canvas in any browser, to try everything.
 
 [Read the full guide →](/guide/getting-started)
 

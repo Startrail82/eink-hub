@@ -3,6 +3,7 @@ import { openMeteo } from './openmeteo.js';
 import { openWeatherMap } from './openweathermap.js';
 import { snapshotAt, WeatherError } from './provider.js';
 import type { WeatherForecast, WeatherProvider, WeatherSnapshot } from './provider.js';
+import type { Unit } from '../../imaging/weatherReport.js';
 
 export { cleanOffset, MAX_OFFSET_HOURS, snapshotAt, WeatherError } from './provider.js';
 export type { WeatherDay, WeatherForecast, WeatherHour, WeatherNow, WeatherProvider, WeatherRequest, WeatherSnapshot } from './provider.js';
@@ -26,7 +27,11 @@ export function weatherConfig(db: DB): WeatherConfig {
   };
 }
 
-export function saveWeatherConfig(db: DB, c: Partial<WeatherConfig>) {
+/** °C or °F for everything that shows a temperature the hub draws itself (the weather reports). */
+export const weatherUnit = (db: DB): Unit => (getSetting(db, 'weather.unit') === 'f' ? 'f' : 'c');
+
+export function saveWeatherConfig(db: DB, c: Partial<WeatherConfig> & { unit?: unknown }) {
+  if (c.unit === 'c' || c.unit === 'f') setSetting(db, 'weather.unit', c.unit);
   // A key belongs to one provider: choosing another one forgets it rather than sending it to a stranger.
   if (c.provider !== undefined && weatherProviders.some((p) => p.id === c.provider)) {
     if (c.provider !== weatherConfig(db).provider) setSetting(db, 'weather.apiKey', '');

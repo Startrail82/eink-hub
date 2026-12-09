@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Bluetooth, CircleDot, Copy, Download, Eraser, Image as ImageIcon, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bluetooth, Check, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { FRAME_COLORS, FRAME_STYLES, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
 import { PanelSizeFields, usePanelSize } from '../components/PanelSizeFields';
-import { dateTime, formatBytes, formatPercent, relativeTime } from '../lib/format';
+import { clock, dateTime, formatBytes, formatPercent, relativeTime } from '../lib/format';
 import { useAction, useBleStatus, useFrame, useSettings } from '../lib/hooks';
 import { phoneWakeSupport } from '../lib/webBluetooth';
+import { copyText } from '../lib/clipboard';
 import { PhoneWakeSheet } from '../components/PhoneWakeSheet';
 import { SendDialog } from '../components/SendDialog';
 import { useI18n, type MsgKey, type TFunction } from '../i18n';
@@ -20,7 +21,7 @@ import { WeekOverview } from '../components/WeekOverview';
 import { StatsTab } from '../components/StatsTab';
 import { SchedulePicker } from '../components/SchedulePicker';
 import { Button, Card, Field, Modal, Pill, Segmented, Spinner, Toggle, cx, inputClass, useConfirm } from '../components/ui';
-import { Battery, DOCS_URL, FrameStatus, KindPill, TestPill } from './Frames';
+import { Battery, DOCS_URL, FrameStatus, KindPill } from './Frames';
 import { Select } from '../components/Select';
 import { useIsAdmin } from '../lib/me';
 
@@ -206,12 +207,24 @@ function ModeTab({ frame }: { frame: Frame }) {
 
 function CopyField({ label, value, hint }: { label: string; value: string; hint?: string }) {
   const { t } = useI18n();
+  const input = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(id);
+  }, [copied]);
+  // A tick for a moment when it is copied; if the browser refuses, the text is left selected to copy by hand.
+  const copy = async () => {
+    if (await copyText(value)) setCopied(true);
+    else input.current?.select();
+  };
   return (
     <Field label={label} hint={hint}>
       <div className="flex gap-2">
-        <input className={cx(inputClass, 'font-mono text-xs')} readOnly value={value} onFocus={(e) => e.target.select()} />
-        <Button size="sm" variant="ghost" aria-label={t('common.copy')} onClick={() => navigator.clipboard?.writeText(value)}>
-          <Copy className="size-4" />
+        <input ref={input} className={cx(inputClass, 'font-mono text-xs')} readOnly value={value} onFocus={(e) => e.target.select()} />
+        <Button size="sm" variant="ghost" aria-label={t('common.copy')} onClick={copy}>
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </Button>
       </div>
     </Field>
@@ -232,6 +245,165 @@ const formatKey = (f?: ImageFormat) => (f ? (f.palette ? `${f.type}:${f.palette}
 const formatLabel = (f: ImageFormat | undefined, t: TFunction) =>
   f ? `${f.type.toUpperCase()}${f.palette ? ` · ${t(`palette.${f.palette}` as MsgKey)}` : ''}` : undefined;
 
+const VIRTUAL_LOOKS: { value: string; format: ImageFormat }[] = [
+  { value: 'jpeg', format: { type: 'jpeg' } },
+  { value: 'png:spectra6', format: { type: 'png', palette: 'spectra6' } },
+  { value: 'png:acep7', format: { type: 'png', palette: 'acep7' } },
+  { value: 'png:gray4', format: { type: 'png', palette: 'gray4' } },
+  { value: 'png:bw', format: { type: 'png', palette: 'bw' } },
+];
+
+/** "Android · Chrome", from a browser's user agent: enough to recognise the paired screen. */
+function deviceName(ua?: string) {
+  if (!ua) return '';
+  const os = [
+    [/CrKey/, 'Chromecast'],
+    [/Tizen|Web0S|webOS|SmartTV|SMART-TV|BRAVIA|AFT[A-Z]/, 'TV'],
+    [/iPad/, 'iPad'],
+    [/iPhone/, 'iPhone'],
+    [/Android/, 'Android'],
+    [/Windows/, 'Windows'],
+    [/Mac OS X|Macintosh/, 'macOS'],
+    [/CrOS/, 'ChromeOS'],
+    [/Linux/, 'Linux'],
+  ].find(([re]) => (re as RegExp).test(ua))?.[1];
+  const browser = [
+    [/Edg\//, 'Edge'],
+    [/SamsungBrowser/, 'Samsung Internet'],
+    [/Silk/, 'Silk'],
+    [/Firefox\//, 'Firefox'],
+    [/Chrome\//, 'Chrome'],
+    [/Safari\//, 'Safari'],
+  ].find(([re]) => (re as RegExp).test(ua))?.[1];
+  return [os, browser].filter(Boolean).join(' · ');
+}
+
+/** A Virtual frame: the screen paired with it, its links, how it looks and how big it is. */
+function VirtualConnection({ frame, hub }: { frame: Frame; hub: string }) {
+  const { t } = useI18n();
+  const confirm = useConfirm();
+  const kiosk = `${hub}/v/${frame.upstreamToken}`;
+  const landscape = frame.orientation === 'landscape';
+  const [look, setLook] = useState(formatKey(frame.config.format) || 'jpeg');
+  const [sizeMode, setSizeMode] = useState<'auto' | 'manual'>(frame.config.sizeMode ?? 'auto');
+  const [width, setWidth] = useState(landscape ? frame.height : frame.width);
+  const [height, setHeight] = useState(landscape ? frame.width : frame.height);
+  const save = useAction(
+    () =>
+      api.patch(`/api/frames/${frame.id}`, {
+        config: { sizeMode, format: VIRTUAL_LOOKS.find((x) => x.value === look)?.format },
+        ...(sizeMode === 'manual' ? { width, height, orientation: width > height ? 'landscape' : 'portrait' } : {}),
+      }),
+    { success: t('common.saved') },
+  );
+  const pair = useAction(() => api.post(`/api/frames/${frame.id}/pair`), { success: t('virtual.pairing_opened') });
+  const unpair = useAction(() => api.post(`/api/frames/${frame.id}/unpair`), { success: t('virtual.unpaired') });
+  const imageLink = useAction((enabled: boolean) => api.post(`/api/frames/${frame.id}/image-link`, { enabled }), {});
+  const sizeOk = [width, height].every((n) => Number.isInteger(n) && n >= 100 && n <= 4096);
+  const { pairedAt, pairedAgent, pairUntil, imageToken } = frame.config;
+  const pairing = !!pairUntil && pairUntil > Date.now();
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-muted">
+        {t('virtual.intro')}{' '}
+        <a className="font-semibold text-accent" href={`${DOCS_URL}devices/virtual`} target="_blank" rel="noreferrer">
+          {t('canvas.docs_link')}
+        </a>
+      </p>
+      <CopyField label={t('virtual.kiosk_link')} value={kiosk} hint={t('virtual.kiosk_link_hint')} />
+      <div className="rounded-3xl bg-surface-2 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-48 flex-1">
+            <p className="font-semibold">
+              {pairedAt ? t('virtual.paired', { device: deviceName(pairedAgent) || t('virtual.a_browser') }) : t('virtual.not_paired')}
+            </p>
+            <p className="text-xs text-muted">
+              {pairing
+                ? t('virtual.pairing_until', { time: clock(pairUntil!) })
+                : pairedAt
+                  ? t('virtual.paired_since', { when: relativeTime(pairedAt) })
+                  : t('virtual.pairing_closed')}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!pairing && (
+              <Button size="sm" icon={<Link2 className="size-4" />} loading={pair.isPending} onClick={() => pair.mutate(undefined)}>
+                {t(pairedAt ? 'virtual.pair_other' : 'virtual.pair')}
+              </Button>
+            )}
+            {(pairedAt || pairing) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Unlink className="size-4" />}
+                loading={unpair.isPending}
+                onClick={async () => (await confirm({ title: t('virtual.unpair'), message: t('virtual.unpair_confirm') })) && unpair.mutate(undefined)}
+              >
+                {t('virtual.unpair')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+      <Toggle
+        label={t('virtual.image_link')}
+        hint={t('virtual.image_link_hint')}
+        checked={!!imageToken}
+        onChange={async (on) => (on || (await confirm({ title: t('virtual.image_link'), message: t('virtual.image_link_off_confirm') }))) && imageLink.mutate(on)}
+      />
+      {imageToken && (
+        <div className="space-y-2">
+          <CopyField label={t('virtual.image_link')} value={`${hub}/v/img/${imageToken}`} />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<KeyRound className="size-4" />}
+            loading={imageLink.isPending}
+            onClick={async () => (await confirm({ title: t('virtual.image_link_renew'), message: t('virtual.image_link_renew_confirm') })) && imageLink.mutate(true)}
+          >
+            {t('virtual.image_link_renew')}
+          </Button>
+        </div>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('virtual.look')} hint={t('virtual.look_hint')} group>
+          <Select
+            aria-label={t('virtual.look')}
+            value={look}
+            onChange={setLook}
+            options={VIRTUAL_LOOKS.map((x) => ({ value: x.value, label: x.format.palette ? t(`palette.${x.format.palette}` as MsgKey) : t('virtual.full_colour') }))}
+          />
+        </Field>
+        <Field label={t('virtual.size')} hint={t(sizeMode === 'auto' ? 'virtual.size_auto_hint' : 'virtual.size_manual_hint')} group>
+          <Select
+            aria-label={t('virtual.size')}
+            value={sizeMode}
+            onChange={(v) => setSizeMode(v as 'auto' | 'manual')}
+            options={[
+              { value: 'auto', label: t('virtual.size_auto') },
+              { value: 'manual', label: t('virtual.size_manual') },
+            ]}
+          />
+        </Field>
+      </div>
+      {sizeMode === 'manual' && (
+        <div className="grid grid-cols-2 gap-4">
+          <Field label={t('virtual.width')}>
+            <input type="number" min={100} max={4096} className={inputClass} value={width} onChange={(e) => setWidth(Number(e.target.value))} />
+          </Field>
+          <Field label={t('virtual.height')}>
+            <input type="number" min={100} max={4096} className={inputClass} value={height} onChange={(e) => setHeight(Number(e.target.value))} />
+          </Field>
+        </div>
+      )}
+      <Button variant="primary" disabled={sizeMode === 'manual' && !sizeOk} loading={save.isPending} onClick={() => save.mutate()}>
+        {t('common.save')}
+      </Button>
+    </div>
+  );
+}
+
 /** How a non-BLOOMIN8 frame reaches the hub: token and URLs for DIY / TRMNL, credentials for SwitchBot. */
 function ConnectionTab({ frame }: { frame: Frame }) {
   const { t } = useI18n();
@@ -251,6 +423,8 @@ function ConnectionTab({ frame }: { frame: Frame }) {
       }),
     { success: t('common.saved') },
   );
+
+  if (frame.kind === 'virtual') return <VirtualConnection frame={frame} hub={hub} />;
 
   if (frame.kind === 'switchbot') {
     return (
@@ -886,8 +1060,6 @@ export function FrameDetail() {
     },
   );
   const refresh = useAction(() => api.post(`/api/frames/${id}/refresh`), {});
-  // Test Canvas only: its button wakes it without pulling and without telling the hub.
-  const press = useAction(() => api.post(`/api/frames/${id}/test/button`), { success: t('detail.test_button_done') });
   const ble = useBleStatus();
   const settings = useSettings();
   const wake = useAction(() => api.post(`/api/frames/${id}/actions/wake`), { success: t('detail.woken') });
@@ -899,13 +1071,12 @@ export function FrameDetail() {
   const ssid = (info.sta_ssid as string | undefined) || undefined;
   const ip = f.kind === 'bloomin8' ? f.host : (info.sta_ip as string | undefined);
   // How this Canvas can be woken from here: the hub's Bluetooth first (no device picker), else this phone's.
-  // A test Canvas fakes the phone's radio, so the phone flow can be tried without hardware.
   const caps = f.capabilities;
   const wakeVia = !caps.bleWake
     ? null
     : f.bleMac && ble.data?.available
       ? 'hub'
-      : f.simulated || phoneWakeSupport() === 'ok'
+      : phoneWakeSupport() === 'ok'
         ? 'phone'
         : null;
   const waking = wake.isPending;
@@ -979,17 +1150,12 @@ export function FrameDetail() {
             <div className="min-w-0">
               <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{f.name}</h1>
               <div className="mt-1 flex items-center gap-3">
-                {f.simulated ? <TestPill /> : <KindPill kind={f.kind} />}
+                <KindPill kind={f.kind} />
                 <FrameStatus frame={f} />
                 <Battery value={f.battery} />
               </div>
             </div>
             <div className="flex gap-1">
-              {f.simulated && (
-                <Button size="sm" variant="ghost" icon={<CircleDot className="size-4" />} title={t('detail.test_button_hint')} loading={press.isPending} onClick={() => press.mutate(undefined)}>
-                  {t('detail.test_button')}
-                </Button>
-              )}
               <Button size="sm" variant="ghost" icon={<Download className="size-4" />} title={t('detail.download_log_hint')} onClick={() => (window.location.href = `/api/frames/${id}/log`)}>
                 {t('detail.download_log')}
               </Button>

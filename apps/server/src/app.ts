@@ -22,14 +22,19 @@ import { createLogStream } from './lib/logbuffer.js';
 import { upstreamRoutes } from './upstream/routes.js';
 import { openFrameRoutes } from './upstream/openframe.js';
 import { trmnlRoutes } from './upstream/trmnl.js';
+import { virtualRoutes } from './upstream/virtual.js';
 import { APP_VERSION } from './version.js';
 import { checkUpdate } from './lib/updates.js';
 import { errorBody, ServiceError } from './lib/errors.js';
 import { recordServiceError } from './lib/servicelog.js';
+import { logRequest } from './lib/redact.js';
 
 export async function buildApp(db: DB, opts: { logger?: boolean; logDir?: string } = {}) {
   const app = Fastify({
-    logger: opts.logger === false ? false : { level: process.env.LOG_LEVEL ?? 'info', stream: createLogStream(opts.logDir) },
+    logger:
+      opts.logger === false
+        ? false
+        : { level: process.env.LOG_LEVEL ?? 'info', stream: createLogStream(opts.logDir), serializers: { req: logRequest } },
     trustProxy: true,
     bodyLimit: 10 * 1024 * 1024,
   });
@@ -62,6 +67,7 @@ export async function buildApp(db: DB, opts: { logger?: boolean; logDir?: string
   upstreamRoutes(app, ctx);
   openFrameRoutes(app, ctx);
   trmnlRoutes(app, ctx);
+  virtualRoutes(app, ctx);
   frameRoutes(app, ctx);
   libraryRoutes(app, ctx);
   sourceRoutes(app, ctx);

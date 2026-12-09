@@ -1,7 +1,7 @@
 import { catalogues, tr, type Lang, type MsgKey, type MsgVars } from '../i18n.js';
 
 /** Outside services whose failures get their own record in Settings > Logs. */
-export type Service = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather';
+export type Service = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons';
 
 /** What the user reads: a message key and its variables, translated when shown. */
 export interface Translation {

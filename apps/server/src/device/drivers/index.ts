@@ -1,7 +1,7 @@
 import type { DB } from '../../db/index.js';
 import type { Frame } from '../../db/schema.js';
 import { Bloomin8Driver } from './bloomin8.js';
-import { OpenFrameDriver, TrmnlDriver } from './pull.js';
+import { OpenFrameDriver, TrmnlDriver, VirtualDriver } from './pull.js';
 import { SWITCHBOT_CAPABILITIES, SwitchBotDriver } from './switchbot.js';
 import { JPEG, frameKinds, type DriverLog, type FrameDriver, type FrameKind, type ImageFormat } from './types.js';
 
@@ -18,6 +18,8 @@ export function driverFor(db: DB, frame: Frame, log?: DriverLog): FrameDriver {
       return new OpenFrameDriver(frame);
     case 'trmnl':
       return new TrmnlDriver(frame);
+    case 'virtual':
+      return new VirtualDriver(frame);
     default:
       return new Bloomin8Driver(frame);
   }
@@ -28,6 +30,7 @@ export function renderTarget(frame: Pick<Frame, 'kind' | 'config'>): { format: I
   switch (frame.kind) {
     case 'openframe':
     case 'trmnl':
+    case 'virtual':
       return { format: frame.kind === 'trmnl' ? new TrmnlDriver(frame).format : (frame.config?.format ?? JPEG), rotateBuffer: false };
     case 'switchbot':
       return { format: JPEG, rotateBuffer: false };

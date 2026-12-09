@@ -4,6 +4,8 @@ export interface Candidate {
   id: number;
   position: number;
   takenAt: number | null;
+  /** When the picture came into the hub (ms). */
+  createdAt?: number | null;
   width?: number | null;
   height?: number | null;
 }
@@ -72,9 +74,12 @@ export function nextWindowStart(now: Date, from: string): Date {
  * For generated pictures: the newest one this frame has not shown yet. When everything was
  * shown already (a generation failed, say), fall back to a random pick that avoids the last one.
  * @param recent image ids shown on this frame, most recent first.
+ * @param by `taken`: newest by the picture's date. `added`: the last one that came into the hub
+ *   (a picture of the day of a random day of the archive is new, though its date is old).
  */
-export function pickFresh(cands: Candidate[], recent: number[], rand = Math.random): number | null {
+export function pickFresh(cands: Candidate[], recent: number[], rand = Math.random, by: 'taken' | 'added' = 'taken'): number | null {
   const shown = new Set(recent);
-  const fresh = [...cands].filter((c) => !shown.has(c.id)).sort((a, b) => (b.takenAt ?? 0) - (a.takenAt ?? 0) || b.id - a.id);
+  const when = (c: Candidate) => (by === 'added' ? c.createdAt : c.takenAt) ?? 0;
+  const fresh = [...cands].filter((c) => !shown.has(c.id)).sort((a, b) => when(b) - when(a) || b.id - a.id);
   return fresh.length ? fresh[0].id : pickNext(cands, recent, 'random', rand);
 }

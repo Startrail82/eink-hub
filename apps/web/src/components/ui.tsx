@@ -427,7 +427,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(ToastCtx);
 
 /** A choice shown as a card, one of a `role="radiogroup"` (the Canvas brand, the source of a collection). */
-export function OptionCard({ selected, onSelect, icon, title, hint, muted, disabled }: { selected: boolean; onSelect: () => void; icon: ReactNode; title: string; hint: string; muted?: boolean; disabled?: boolean }) {
+/** A choice among a few, as a card with an icon. `square`: as wide as tall, for a grid of many. */
+export function OptionCard({ selected, onSelect, icon, title, hint, muted, disabled, square }: { selected: boolean; onSelect: () => void; icon: ReactNode; title: string; hint: string; muted?: boolean; disabled?: boolean; square?: boolean }) {
   return (
     <button
       type="button"
@@ -436,15 +437,16 @@ export function OptionCard({ selected, onSelect, icon, title, hint, muted, disab
       disabled={disabled}
       onClick={onSelect}
       className={cx(
-        'flex min-h-28 flex-col items-center justify-center gap-1.5 rounded-3xl border-2 p-4 text-center transition',
+        'flex flex-col items-center justify-center gap-1.5 rounded-3xl border-2 text-center transition',
+        square ? 'aspect-square overflow-hidden p-3' : 'min-h-28 p-4',
         selected ? 'border-ink bg-surface-2' : 'border-line enabled:hover:border-ink/30 enabled:hover:bg-surface-2/60',
         (muted || disabled) && !selected && 'opacity-60',
         disabled && 'cursor-not-allowed',
       )}
     >
       <span className={selected ? 'text-ink' : 'text-muted'}>{icon}</span>
-      <span className="text-sm font-bold">{title}</span>
-      <span className="text-xs text-muted">{hint}</span>
+      <span className={cx('text-sm font-bold', square && 'line-clamp-2')}>{title}</span>
+      <span className={cx('text-xs text-muted', square && 'line-clamp-3')}>{hint}</span>
     </button>
   );
 }
@@ -462,7 +464,7 @@ export function scrollToStep(step: HTMLElement | null | undefined, onlyUp = fals
 
 /**
  * Opening or leaving an album or a collection swaps the whole grid, which would leave the dialog
- * scrolled to its top: go back to the start of the step (`data-source-step`) instead, only if it is above.
+ * scrolled somewhere else: go back to the start of the step (`data-source-step`) instead, following it while it loads.
  */
 export function useStayInStep(key: unknown) {
   const ref = useRef<HTMLDivElement>(null);
@@ -472,7 +474,34 @@ export function useStayInStep(key: unknown) {
       first.current = false;
       return;
     }
-    scrollToStep(ref.current?.closest<HTMLElement>('[data-source-step]'), true);
+    // To the top of the step, not only when it is above: without room kept below, the swap may have left it lower.
+    return followStep(ref.current?.closest<HTMLElement>('[data-source-step]'), ref.current);
   }, [key]);
   return ref;
+}
+
+/**
+ * Scroll `step` up to the top of its dialog, and keep doing so while `growing` (the step, or a part
+ * of it that is loading) gets taller: a step too short to get there at first gets there once it has
+ * loaded, with no empty room kept below it. Stops after a moment, or as soon as you scroll yourself.
+ * Returns the cleanup, for an effect.
+ */
+export function followStep(step: HTMLElement | null | undefined, growing: HTMLElement | null | undefined = step, onlyUp = false): () => void {
+  if (!step) return () => {};
+  scrollToStep(step, onlyUp);
+  const scroller = step.closest<HTMLElement>('.overflow-y-auto');
+  const grow = new ResizeObserver(() => scrollToStep(step, onlyUp));
+  if (growing) grow.observe(growing);
+  const stop = () => {
+    grow.disconnect();
+    scroller?.removeEventListener('wheel', stop);
+    scroller?.removeEventListener('touchmove', stop);
+  };
+  const timer = setTimeout(stop, 2000);
+  scroller?.addEventListener('wheel', stop, { passive: true });
+  scroller?.addEventListener('touchmove', stop, { passive: true });
+  return () => {
+    clearTimeout(timer);
+    stop();
+  };
 }

@@ -274,7 +274,7 @@ export function AiCollectionForm({ active = true, collection, onSaved }: { activ
             />
           </div>
         </Field>
-        <Field label={t('ai.keep')} hint={t('ai.keep_hint')} hintFirst>
+        <Field label={t('common.keep')} hint={t('common.keep_hint')} hintFirst>
           <input className={inputClass} type="number" min={0} step={1} value={keep} onChange={(e) => setKeep(e.target.value)} />
         </Field>
       </div>

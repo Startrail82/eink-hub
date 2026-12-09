@@ -115,6 +115,9 @@ function tag(block: string, name: string): string {
   return m ? m[1] : '';
 }
 
+// Shared with the other feed readers (the NASA picture of the day).
+export { decode as decodeEntities, tag as feedTag, text as feedText };
+
 /** A minimal reader for RSS 2.0 and Atom: enough to get titles and summaries out of a news feed. */
 export function parseFeed(xml: string): FeedItem[] {
   const blocks = [...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)].map((m) => m[2]);

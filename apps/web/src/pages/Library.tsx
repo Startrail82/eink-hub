@@ -7,6 +7,8 @@ import { useI18n } from '../i18n';
 import { useAction, useCollections, useSettings } from '../lib/hooks';
 import { AddPhotosDialog, CopyToCollectionDialog, NewCollectionDialog } from '../components/NewCollection';
 import { AiCollectionDialog } from '../components/AiCollection';
+import { ApodCollectionDialog } from '../components/ApodCollection';
+import { CommonsCollectionDialog } from '../components/CommonsCollection';
 import { WeatherReportDialog } from '../components/WeatherReport';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
@@ -15,7 +17,8 @@ import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from
 export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => void }) {
   const { t, tn } = useI18n();
   return (
-    <button onClick={onOpen} className="group text-left">
+    // At the top of its row: a button centres what it holds, and a longer card would push the others down.
+    <button onClick={onOpen} className="group self-start text-left">
       <div className="aspect-square overflow-hidden rounded-3xl bg-surface-2">
         {c.coverImageId ? (
           <img src={thumbUrl(c.coverImageId)} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
@@ -26,7 +29,7 @@ export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => voi
         )}
       </div>
       <h3 className="mt-3 truncate font-bold">{c.name}</h3>
-      <p className="text-[13px] text-muted">
+      <p className="truncate text-[13px] text-muted">
         {t(`collectionType.${c.type}`)} · {tn('common.photos', c.itemCount)}
       </p>
     </button>
@@ -131,6 +134,8 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
   const deleteCol = useAction(() => api.del(`/api/collections/${collection.id}`), { success: t('library.deleted'), invalidate });
   const isManual = collection.type === 'manual';
   const isAi = collection.type === 'ai';
+  const isApod = collection.type === 'apod';
+  const isCommons = collection.type === 'commons';
   const isWeather = collection.type === 'weather';
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -224,6 +229,11 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                 <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
                   {t('library.sync')}
                 </Button>
+                {(isApod || isCommons) && (
+                  <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
+                    {t('apod.edit')}
+                  </Button>
+                )}
                 {isWeather && (
                   <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
                     {t('ai.edit')}
@@ -281,6 +291,8 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
       <CopyToCollectionDialog open={copying} onClose={() => setCopying(false)} from={collection} imageIds={[...selected]} onDone={() => setSelected(new Set())} />
       {isWeather && <WeatherReportDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
+      {isApod && <ApodCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
+      {isCommons && <CommonsCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
     </div>
   );
 }

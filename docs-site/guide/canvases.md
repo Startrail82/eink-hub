@@ -2,7 +2,7 @@
 
 A **Canvas** is a frame the hub drives. Add one under **Canvas → Add Canvas**.
 
-![Adding a simulated Canvas: Add Canvas, Add Canvas manually, Simulated Canvas, landscape, a name](/screenshots/add-canvas.gif)
+![Adding a Canvas: Add Canvas, Add Canvas manually, a kind of frame, a name](/screenshots/add-canvas.gif)
 
 ## Kinds of frame
 
@@ -12,13 +12,13 @@ A **Canvas** is a frame the hub drives. Add one under **Canvas → Add Canvas**.
   - **SwitchBot**: with your SwitchBot token and secret. See [SwitchBot](/devices/switchbot).
   - **TRMNL**: by MAC address. See [TRMNL firmware](/devices/trmnl).
   - **DIY frame**: you get an endpoint and a token for your firmware. See [Build your own](/diy/).
-  - **Simulated Canvas**: a virtual frame inside the hub, for trying things out without hardware.
+  - **Virtual frame**: shows the Canvas in a browser (an old tablet, a kiosk screen, a TV), and lets you try the hub without hardware. See [Virtual frame](/devices/virtual).
 
 How each kind compares (connection, how it wakes, battery) is in [Supported devices](/devices/).
 
 ## Orientation
 
-You choose how the frame hangs, **portrait** or **landscape** (a DIY frame takes it from the width and height you give it). You can change it later in the frame's **Settings**.
+You choose how the frame hangs, **portrait** or **landscape** (a DIY frame takes it from the width and height you give it, a Virtual frame from the window showing it). You can change it later in the frame's **Settings**.
 
 ## Welcome picture
 

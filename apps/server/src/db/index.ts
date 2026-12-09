@@ -274,6 +274,21 @@ export const migrations: string[] = [
   ALTER TABLE images ADD COLUMN credit TEXT;
   ALTER TABLE assignments ADD COLUMN show_text INTEGER NOT NULL DEFAULT 0;
   `,
+  // v18: Test Canvases (BLOOMIN8 simulators inside the hub, listed in the 'simulators' setting)
+  // become Virtual frames, shown by a browser. They keep their name, size, schedules and history.
+  `
+  UPDATE frames SET
+    kind = 'virtual', mode = 'pull', host = 'virtual', online = 0,
+    device_id = NULL, model = NULL, firmware = NULL, battery = NULL, last_info = NULL,
+    ble_mac = NULL, ble_auto_wake = 0, welcome_shown = 0,
+    config = json_set(coalesce(config, '{}'), '$.sizeMode', 'auto')
+  WHERE id IN (
+    SELECT json_extract(j.value, '$.frameId')
+    FROM settings s, json_each(CASE WHEN json_valid(s.value) THEN s.value ELSE '[]' END) j
+    WHERE s.key = 'simulators'
+  );
+  DELETE FROM settings WHERE key = 'simulators';
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {

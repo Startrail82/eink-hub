@@ -5,7 +5,7 @@ import type { Rendered } from '../../lib/images.js';
  * A brand of frame, or a protocol a DIY frame speaks. Everything brand-specific about
  * talking to a frame lives behind this interface; the rest of the hub only sees a Frame row.
  */
-export const frameKinds = ['bloomin8', 'switchbot', 'openframe', 'trmnl'] as const;
+export const frameKinds = ['bloomin8', 'switchbot', 'openframe', 'trmnl', 'virtual'] as const;
 export type FrameKind = (typeof frameKinds)[number];
 
 export interface Capabilities {

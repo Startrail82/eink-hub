@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { api, type WeatherNow, type WeatherSettings as WeatherSettingsData, type WeatherTestResult } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { useI18n } from '../i18n';
-import { Button, Card, Field, inputClass } from './ui';
+import { Button, Card, Field, Segmented, inputClass } from './ui';
 import { Select } from './Select';
 import { ErrorDetail } from './ErrorDetail';
 
@@ -28,6 +28,9 @@ export function WeatherSettings() {
     invalidate: [['settings', 'weather'], ['weather']],
   });
 
+  // Saved on its own, at once: it is not part of the source and its key.
+  const saveUnit = useAction((unit: 'c' | 'f') => api.put('/api/settings/weather', { unit }), { success: t('common.saved'), invalidate: [['settings', 'weather'], ['weather']] });
+
   const runTest = useAction(() => api.post<WeatherTestResult>('/api/settings/weather/test', { provider, ...(key ? { apiKey: key } : {}) }), { invalidate: [] });
 
   const providers = weather.data?.providers ?? [];
@@ -35,6 +38,9 @@ export function WeatherSettings() {
   // The saved key belongs to the saved provider only.
   const keySet = !!weather.data?.apiKeySet && provider === weather.data.provider;
   const w = now.data?.weather;
+  const f = weather.data?.unit === 'f';
+  // The service answers in °C; shown in the hub's unit.
+  const deg = (n: number) => Math.round(f ? (n * 9) / 5 + 32 : n);
 
   return (
     <Card className="p-6">
@@ -53,7 +59,7 @@ export function WeatherSettings() {
           <p className={`flex items-center gap-2 text-sm font-medium ${test.ok ? 'text-leaf' : 'text-red-600'}`}>
             {test.ok ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              {test.ok ? t('weather.connected', { provider: test.provider, temp: Math.round(test.temperature ?? 0), place: test.place }) : test.error}
+              {test.ok ? t('weather.connected', { provider: test.provider, temp: deg(test.temperature ?? 0), place: test.place }) : test.error}
             </span>
           </p>
         )}
@@ -73,11 +79,23 @@ export function WeatherSettings() {
             {!now.data.place
               ? t('weather.no_location')
               : w
-                ? `${w.low == null || w.high == null ? t('weather.now_simple', { place: now.data.place.name, temp: Math.round(w.temperature) }) : t('weather.now', { place: now.data.place.name, temp: Math.round(w.temperature), low: Math.round(w.low), high: Math.round(w.high) })}${w.rain === null ? '' : ` · ${t('weather.rain', { n: Math.round(w.rain) })}`}`
+                ? `${w.low == null || w.high == null ? t('weather.now_simple', { place: now.data.place.name, temp: deg(w.temperature) }) : t('weather.now', { place: now.data.place.name, temp: deg(w.temperature), low: deg(w.low), high: deg(w.high) })}${w.rain === null ? '' : ` · ${t('weather.rain', { n: Math.round(w.rain) })}`}`
                 : now.data.error}
             {!w && <ErrorDetail detail={now.data.detail} className="mt-1" />}
           </p>
         )}
+        <div className="border-t border-line pt-4">
+          <Field label={t('weather.unit')} hint={t('weather.unit_hint')} group>
+            <Segmented
+              value={weather.data?.unit ?? 'c'}
+              onChange={(v) => saveUnit.mutate(v)}
+              options={[
+                { value: 'c' as const, label: '\u00b0C \u00b7 km/h' },
+                { value: 'f' as const, label: '\u00b0F \u00b7 mph' },
+              ]}
+            />
+          </Field>
+        </div>
       </div>
     </Card>
   );

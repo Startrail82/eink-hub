@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { History, Pause, Play, Trash2 } from 'lucide-react';
+import { CalendarClock, History, Pause, Play, Trash2 } from 'lucide-react';
 import { api, type FitMode, type Assignment, type Frame, type LocationMode, type OrderMode, type SavedAssignment, type Schedule, type WeatherLabel } from '../lib/api';
 import { useAction, useCollections } from '../lib/hooks';
 import { SchedulePicker } from './SchedulePicker';
@@ -218,7 +218,15 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
         </div>
 
         <fieldset disabled={!ready} className={cx('min-w-0 space-y-5', !ready && 'opacity-50')}>
-          {!isMemories && (
+          {!isMemories && collection?.showsNewest && (
+            <Field label={t('assign.order')} group>
+              <p className="flex gap-3 rounded-2xl bg-surface-2 p-4 text-sm text-ink-2">
+                <CalendarClock className="mt-0.5 size-5 shrink-0 text-accent" />
+                <span>{t('assign.newest_info')}</span>
+              </p>
+            </Field>
+          )}
+          {!isMemories && !collection?.showsNewest && (
             <Field label={t('assign.order')} hint={t(`order.${orderMode}_hint`)} group>
               <Segmented
                 fill

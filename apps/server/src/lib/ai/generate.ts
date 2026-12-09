@@ -1,9 +1,9 @@
 import { and, eq } from 'drizzle-orm';
 import { getSetting, schema, setSetting, type DB } from '../../db/index.js';
 import type { Collection, Frame } from '../../db/schema.js';
-import { addItems, refreshCount } from '../collections.js';
+import { addItems, prune } from '../collections.js';
 import type { Ctx } from '../context.js';
-import { deleteImage, saveLocalUpload } from '../images.js';
+import { saveLocalUpload } from '../images.js';
 import { frameLocation, type Place } from '../location.js';
 import { cleanOffset, WeatherError } from '../weather/index.js';
 import { usesWeather, weatherPromptVars } from '../weather/prompt.js';
@@ -12,6 +12,9 @@ import { aiConfig, aiConfigured } from './settings.js';
 import { choosePicks, commonVars, fetchFeed, fillTemplate, nextFeedItem, type PromptVars } from './prompt.js';
 import { storeError } from '../errors.js';
 import { recordServiceError } from '../servicelog.js';
+
+// Shared with the other sources that keep a number of pictures; kept here for older imports.
+export { prune };
 
 export const aiSources = ['prompt', 'rss'] as const;
 export type AiSource = (typeof aiSources)[number];
@@ -228,38 +231,6 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
   }
 }
 
-/**
- * Drop the oldest pictures beyond `keep` from the collection, never one that is on a frame (or queued
- * for it). A picture that is also in another collection stays there.
- */
-export async function prune(db: DB, collectionId: number, keep: number) {
-  if (keep <= 0) return;
-  const members = db
-    .select({ img: schema.images })
-    .from(schema.collectionItems)
-    .innerJoin(schema.images, eq(schema.images.id, schema.collectionItems.imageId))
-    .where(eq(schema.collectionItems.collectionId, collectionId))
-    .all()
-    .map((r) => r.img)
-    .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id);
-  const onScreen = new Set(
-    db
-      .select({ a: schema.frames.currentImageId, b: schema.frames.pendingImageId })
-      .from(schema.frames)
-      .all()
-      .flatMap((f) => [f.a, f.b])
-      .filter((n): n is number => n != null),
-  );
-  for (const img of members.slice(keep)) {
-    if (onScreen.has(img.id)) continue;
-    // Only leave this collection; the picture itself goes when no other collection holds it
-    // (someone may have added a favourite to a manual collection).
-    db.delete(schema.collectionItems).where(and(eq(schema.collectionItems.collectionId, collectionId), eq(schema.collectionItems.imageId, img.id))).run();
-    const elsewhere = db.select().from(schema.collectionItems).where(eq(schema.collectionItems.imageId, img.id)).get();
-    if (!elsewhere) await deleteImage(db, img);
-  }
-  refreshCount(db, collectionId);
-}
 
 // --- Ahead of the frame ---------------------------------------------------------------------
 

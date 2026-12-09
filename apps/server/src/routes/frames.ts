@@ -19,8 +19,9 @@ import { nextRun, parseSchedule } from '../lib/schedule.js';
 import { requestLang, tr } from '../i18n.js';
 import { isDefaultPill, resolvePill, type PillStyle } from '../imaging/pill.js';
 import { parsePlace } from '../lib/location.js';
-import { forgetTestCanvas, isSimulated, remember, startTestCanvas, wakeTestCanvas } from '../lib/simulators.js';
 import { recordServiceError } from '../lib/servicelog.js';
+import { PAIR_WINDOW_MS } from '../upstream/virtual.js';
+import { remakeForResize } from '../lib/weather/report.js';
 
 export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
   const driver = driverFor(ctx.db, frame);
@@ -74,7 +75,6 @@ export function publicFrame(ctx: Ctx, f: Frame) {
     // The schedule that changes next (for clients with one schedule per Canvas), and all of them.
     assignment: getAssignment(ctx.db, f.id) ?? null,
     assignments: getAssignments(ctx.db, f.id),
-    simulated: isSimulated(ctx.db, f.id),
   };
 }
 
@@ -185,6 +185,20 @@ async function addOtherFrame(ctx: Ctx, req: FastifyRequest, b: AddFrameBody & { 
       battery: typeof status.battery === 'number' ? status.battery : null,
       lastInfo: status as Record<string, unknown>,
     };
+  } else if (b.kind === 'virtual') {
+    const count = all.filter((f) => f.kind === 'virtual').length;
+    const defaultName = tr(requestLang(req, db), 'virtual_frame_name');
+    values = {
+      ...base,
+      kind: 'virtual',
+      name: b.name?.trim() || (count ? `${defaultName} ${count + 1}` : defaultName),
+      host: 'virtual',
+      // Until a browser opens it and says how big its window is.
+      ...panel(b.width, b.height, { width: 1920, height: 1080 }),
+      mode: 'pull',
+      // The first browser to open the kiosk link within the hour becomes its screen.
+      config: { sizeMode: 'auto', pairUntil: Date.now() + PAIR_WINDOW_MS },
+    };
   } else {
     const mac = b.kind === 'trmnl' ? normalizeId(b.mac ?? '') : '';
     if (b.kind === 'trmnl' && !mac) throw new HttpError(400, 'trmnl_mac_missing');
@@ -288,28 +302,30 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
     return publicFrame(ctx, getFrame(db, (await addFrame(ctx, req, host, b.name, parseOrientation(b.orientation))).id));
   });
 
-  // A simulated Canvas living inside the hub, for trying things out without hardware.
-  app.post<{ Body: { name?: string; orientation?: Frame['orientation'] } }>('/api/frames/test', async (req) => {
-    const count = db.select().from(schema.frames).all().filter((f) => isSimulated(db, f.id)).length;
-    const base = tr(requestLang(req, db), 'test_canvas_name');
-    const name = req.body?.name?.trim() || (count ? `${base} ${count + 1}` : base);
-    const { sim, host } = await startTestCanvas(ctx, name);
-    const frame = await addFrame(ctx, req, host, name, parseOrientation(req.body?.orientation)).catch(async (err) => {
-      await sim.close();
-      throw err;
-    });
-    remember(ctx, frame.id, sim, name);
+  /** Virtual frames only: change its config and return it as the UI sees it. */
+  const virtualConfig = (id: string, change: (c: FrameConfig, f: Frame) => FrameConfig) => {
+    const frame = getFrame(db, +id);
+    if (frame.kind !== 'virtual') throw new HttpError(400, 'unsupported_for_kind');
+    db.update(schema.frames).set({ config: change({ ...frame.config }, frame) }).where(eq(schema.frames.id, frame.id)).run();
     return publicFrame(ctx, getFrame(db, frame.id));
+  };
+
+  // Let a screen pair: the next browser to open the kiosk link within the hour replaces the paired one.
+  app.post<{ Params: { id: string } }>('/api/frames/:id/pair', async (req) => {
+    req.log.info({ frame: +req.params.id }, 'virtual frame: pairing open');
+    return virtualConfig(req.params.id, (c) => ({ ...c, pairUntil: Date.now() + PAIR_WINDOW_MS }));
   });
 
-  // Press the button of a test Canvas: it wakes without pulling and without telling the hub,
-  // like the real one, so "what happens when it is woken from elsewhere" can be tried.
-  app.post<{ Params: { id: string } }>('/api/frames/:id/test/button', async (req) => {
-    const frame = getFrame(db, +req.params.id);
-    if (!isSimulated(db, frame.id) || !wakeTestCanvas(frame.id)) throw new HttpError(400, 'unsupported_for_kind');
-    return { ok: true };
+  // Forget the paired screen (and close pairing): the kiosk link serves nobody.
+  app.post<{ Params: { id: string } }>('/api/frames/:id/unpair', async (req) => {
+    req.log.info({ frame: +req.params.id }, 'virtual frame: screen unpaired');
+    return virtualConfig(req.params.id, ({ kioskKeyHash: _k, pairedAt: _a, pairedAgent: _g, pairUntil: _u, ...c }) => c);
   });
 
+  // The image link, off by default: on gives it a new token (the old image link stops working), off removes it.
+  app.post<{ Params: { id: string }; Body: { enabled?: boolean } }>('/api/frames/:id/image-link', async (req) =>
+    virtualConfig(req.params.id, ({ imageToken: _t, ...c }) => (req.body?.enabled ? { ...c, imageToken: newToken() } : c)),
+  );
 
   app.get<{ Params: { id: string } }>('/api/frames/:id', async (req) => publicFrame(ctx, getFrame(db, +req.params.id)));
 
@@ -318,7 +334,7 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
     Body: Partial<Pick<Frame, 'name' | 'host' | 'orientation' | 'rotate' | 'width' | 'height' | 'bleAutoWake'>> & {
       pullSchedule?: unknown;
       bleMac?: string | null;
-      config?: Partial<Pick<FrameConfig, 'maxPollMinutes' | 'notifyUrl' | 'format' | 'token' | 'secret'>> & { pill?: unknown; location?: unknown };
+      config?: Partial<Pick<FrameConfig, 'maxPollMinutes' | 'notifyUrl' | 'format' | 'sizeMode' | 'token' | 'secret'>> & { pill?: unknown; location?: unknown };
       /** Inches; null goes back to the inferred size. */
       diagonal?: number | null;
       appearance?: Partial<FrameAppearance>;
@@ -336,6 +352,11 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
         if (c.maxPollMinutes !== undefined) next.maxPollMinutes = Math.max(1, Math.min(24 * 60, Math.round(Number(c.maxPollMinutes)) || 60));
         if (c.notifyUrl !== undefined) next.notifyUrl = c.notifyUrl || undefined;
         if (c.format !== undefined) next.format = parseFormat(c.format);
+        if (frame.kind === 'virtual' && (c.sizeMode === 'auto' || c.sizeMode === 'manual')) {
+          next.sizeMode = c.sizeMode;
+          // A size set by hand is the user's: forget the one the last browser window reported.
+          if (c.sizeMode === 'manual') patch.lastInfo = { ...(frame.lastInfo ?? {}), width: undefined, height: undefined };
+        }
         // Pill colours: only what differs from the defaults is kept; null or nothing goes back to them.
         if (c.pill !== undefined) {
           const p = resolvePill(c.pill as Partial<PillStyle> | null);
@@ -400,6 +421,8 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
       if (turned && frame.welcomeShown && !frame.currentImageId && !frame.pendingImageId) {
         requeueWelcome(ctx, updated, qrUrl(db, req)).catch((err) => req.log.warn({ err, frame: id }, 'welcome resend failed'));
       }
+      // A weather report on it is made again for the new panel.
+      if (turned && !frame.pendingImageId) remakeForResize(ctx, id);
       return publicFrame(ctx, updated);
     },
   );
@@ -409,7 +432,6 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
     db.delete(schema.assignments).where(eq(schema.assignments.frameId, id)).run();
     db.delete(schema.history).where(eq(schema.history.frameId, id)).run();
     db.delete(schema.frames).where(eq(schema.frames.id, id)).run();
-    await forgetTestCanvas(db, id);
     return { ok: true };
   });
 

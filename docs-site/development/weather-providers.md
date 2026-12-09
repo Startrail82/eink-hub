@@ -47,7 +47,7 @@ npm test -w apps/server -- weather
 1. Set a place under **Settings > Location**.
 2. Under **Settings > Weather**, choose your provider, enter a key if it needs one, and press **Test connection**. It should name your service and give the temperature now.
 3. Save, and check the weather the Hub shows below the choice.
-4. Send a picture to a Canvas (the Test Canvas is enough) with **Weather** on under **Label on the photo**, and use **Preview** with a few values of **Weather in (hours)**, including the next day and up to 47 hours ahead. The sky, low, high and chance of rain should match what the service itself says.
+4. Send a picture to a Canvas (a Virtual frame is enough) with **Weather** on under **Label on the photo**, and use **Preview** with a few values of **Weather in (hours)**, including the next day and up to 47 hours ahead. The sky, low, high and chance of rain should match what the service itself says.
 
 Try a place in another time zone too, since times must be local at the place.
 

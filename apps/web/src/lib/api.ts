@@ -2,7 +2,7 @@ import { currentLang } from '../i18n';
 
 export type FitMode = 'cover' | 'contain' | 'blur';
 export type OrderMode = 'random' | 'sequential' | 'newest';
-export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'weather';
+export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod' | 'commons' | 'weather';
 
 export type Schedule =
   | { kind: 'interval'; hours: 1 | 3 | 6 | 12 }
@@ -110,7 +110,7 @@ export interface LogEntry {
   data?: Record<string, unknown>;
 }
 
-export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather';
+export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons';
 export type ServiceAction =
   | 'collection_sync'
   | 'ai_generation'
@@ -143,7 +143,7 @@ export interface ServiceErrorEntry {
   lastAt: number;
 }
 
-export type FrameKind = 'bloomin8' | 'switchbot' | 'openframe' | 'trmnl';
+export type FrameKind = 'bloomin8' | 'switchbot' | 'openframe' | 'trmnl' | 'virtual';
 export type Palette = 'bw' | 'gray4' | 'spectra6' | 'acep7';
 export interface ImageFormat {
   type: 'jpeg' | 'png' | 'bmp';
@@ -168,7 +168,7 @@ export interface Frame {
   id: number;
   kind: FrameKind;
   /** Per-kind settings; secrets (SwitchBot token/secret) are never sent. */
-  config: { deviceId?: string; format?: ImageFormat; notifyUrl?: string; maxPollMinutes?: number; pill?: { bg?: string; text?: string; opacity?: number }; location?: Place };
+  config: { deviceId?: string; format?: ImageFormat; notifyUrl?: string; maxPollMinutes?: number; sizeMode?: 'auto' | 'manual'; pairUntil?: number; pairedAt?: number; pairedAgent?: string; imageToken?: string; pill?: { bg?: string; text?: string; opacity?: number }; location?: Place };
   capabilities: Capabilities;
   /** How a sleeping frame gets a new picture: ble, cloud, scheduled-pull or notify. */
   wakeModel: 'ble' | 'cloud' | 'scheduled-pull' | 'notify';
@@ -198,8 +198,6 @@ export interface Frame {
   /** The schedule that changes next (kept for older code); all of them are in `assignments`. */
   assignment: Assignment | null;
   assignments: Assignment[];
-  /** A simulated Canvas running inside the hub. */
-  simulated?: boolean;
   /** Bluetooth address used to wake it ("AA:BB:CC:DD:EE:FF"). */
   bleMac: string | null;
   /** Wake over the hub's Bluetooth before sending when asleep. */
@@ -253,6 +251,8 @@ export interface Collection {
   coverImageId: number | null;
   /** An AI collection is busy making a picture. */
   generating?: boolean;
+  /** A Canvas shows its newest picture not shown yet, so a schedule's order does not apply (AI, picture of the day). */
+  showsNewest?: boolean;
 }
 
 /** A source as `GET /api/sources` describes it. */
@@ -319,6 +319,8 @@ export interface Settings {
   aiConfigured: boolean;
   /** The image service that is set up, e.g. 'comfyui'. */
   aiProvider: string;
+  /** A NASA API key of its own is saved for the picture of the day (else NASA's DEMO_KEY). */
+  apodApiKeySet: boolean;
 }
 
 export class ApiError extends Error {
@@ -423,6 +425,22 @@ export interface AiCollectionConfig {
   hoursAhead: number;
 }
 
+/** A NASA picture-of-the-day collection: today's picture or random days, and how many to keep (1–60). */
+export interface ApodCollectionConfig {
+  mode: 'today' | 'random';
+  keep: number;
+  /** Today's picture only: on a video day, a random day of the archive instead of the last picture. */
+  randomOnVideo: boolean;
+}
+
+/** A Wikimedia Commons picture-of-the-day collection: today's picture or random days since 2016, and how many to keep (1–60). */
+export interface CommonsCollectionConfig {
+  mode: 'today' | 'random';
+  keep: number;
+  /** Today's picture only: on a video day, a random day of the archive instead of the last picture. */
+  randomOnVideo: boolean;
+}
+
 export interface WeatherProviderInfo {
   id: string;
   name: string;
@@ -432,6 +450,8 @@ export interface WeatherProviderInfo {
 
 export interface WeatherSettings {
   provider: string;
+  /** °C or °F, for the whole hub. */
+  unit: 'c' | 'f';
   apiKeySet: boolean;
   providers: WeatherProviderInfo[];
 }

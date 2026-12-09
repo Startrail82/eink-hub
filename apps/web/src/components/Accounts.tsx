@@ -10,6 +10,7 @@ import { useI18n } from '../i18n';
 import { Button, Card, Field, IconButton, Modal, Pill, inputClass, useConfirm, useToast } from './ui';
 import { Select } from './Select';
 import { logout } from './Layout';
+import { copyText } from '../lib/clipboard';
 
 const PASSKEYS_GUIDE_URL = 'https://yayitazale.github.io/eink-hub/guide/users#passkeys';
 
@@ -188,12 +189,8 @@ function InviteSheet({ link, onClose }: { link: InviteLink | null; onClose: () =
   const toast = useToast();
   if (!link) return null;
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link.url);
-      toast(t('users.link_copied'), 'ok');
-    } catch {
-      toast(link.url, 'ok');
-    }
+    if (await copyText(link.url)) toast(t('users.link_copied'), 'ok');
+    else toast(link.url, 'ok');
   };
   return (
     <Modal open onClose={onClose} title={t('users.invite_link')} wide="sm">

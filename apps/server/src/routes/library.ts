@@ -4,7 +4,7 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
 import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
-import { fillOf, isCollectionType } from '../lib/sources/index.js';
+import { fillOf, isCollectionType, showsNewest } from '../lib/sources/index.js';
 import { uploadsEnabled, uploadsOnly } from '../lib/sources/uploads.js';
 import { addItems, getCollection, manualCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
@@ -128,7 +128,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .all();
     const coverOf = new Map(covers.map((c) => [c.collectionId, c.imageId]));
     const lang = requestLang(req, db);
-    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: fillOf(c.type)?.isBusy?.(c.id) ?? false }));
+    return cols.map((c) => ({ ...presentCollection(c, lang), coverImageId: coverOf.get(c.id) ?? null, generating: fillOf(c.type)?.isBusy?.(c.id) ?? false, showsNewest: showsNewest(c.type) }));
   });
 
   app.post<{ Body: { name: string; type: CollectionType; config?: Record<string, unknown>; imageIds?: number[] } }>(

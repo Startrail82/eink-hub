@@ -62,8 +62,8 @@ export function getAssignmentById(db: DB, id: number): Assignment {
  * Of the schedules that are due, the one that was due most recently. A frame that slept through
  * the 07:00 change and wakes at 12:00 should show the 12:00 picture, not the stale 07:00 one.
  */
-export function latestDue<T extends Assignment>(plans: T[], now: Date): T | undefined {
-  const due = plans.filter((a) => a.enabled && isDue(a.nextChange, now, a.schedule, a));
+export function latestDue<T extends Assignment>(plans: T[], now: Date, early?: number): T | undefined {
+  const due = plans.filter((a) => a.enabled && isDue(a.nextChange, now, a.schedule, a, early));
   return due.reduce<T | undefined>((best, a) => (!best || (a.nextChange ?? now.getTime()) > (best.nextChange ?? now.getTime()) ? a : best), undefined);
 }
 
@@ -98,7 +98,7 @@ export function assignmentOptions(db: DB, a?: Assignment): DisplayOptions {
 /** Pick the next image of the frame's assigned collection, avoiding recent repeats. */
 export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | null {
   const cands = db
-    .select({ id: schema.images.id, position: schema.collectionItems.position, takenAt: schema.images.takenAt, width: schema.images.width, height: schema.images.height })
+    .select({ id: schema.images.id, position: schema.collectionItems.position, takenAt: schema.images.takenAt, createdAt: schema.images.createdAt, width: schema.images.width, height: schema.images.height })
     .from(schema.collectionItems)
     .innerJoin(schema.images, eq(schema.images.id, schema.collectionItems.imageId))
     .where(eq(schema.collectionItems.collectionId, a.collectionId))
@@ -112,9 +112,14 @@ export function chooseNextImage(db: DB, frame: Frame, a: Assignment): number | n
     .all()
     .map((r) => r.imageId);
   const type = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.type;
+  const fill = type ? fillOf(type) : undefined;
+  if (fill?.latestOnly) return cands.reduce<(typeof cands)[number] | null>((best, c) => (!best || c.id > best.id ? c : best), null)?.id ?? null;
   // Generated pictures (AI, weather) are made for the Canvas's own orientation, so only the others are matched.
-  if (type && fillOf(type)?.generated) return pickFresh(cands, recent);
+  if (fill?.generated) return pickFresh(cands, recent);
   const pool = a.matchOrientation ? matchOrientation(cands, frame.orientation) : cands;
+  // A source whose newest picture is the one to see (the picture of the day) ignores the schedule's order:
+  // the last one added, which in random mode may be of an older day.
+  if (fill?.showsNewest) return pickFresh(pool, recent, Math.random, 'added');
   return pickNext(pool, recent, a.orderMode);
 }
 

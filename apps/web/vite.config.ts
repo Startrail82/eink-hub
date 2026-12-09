@@ -8,6 +8,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    proxy: { '/api': target, '/u': target, '/eink_pull': target, '/eink_signal': target },
+    proxy: { '/api': target, '/u': target, '/v/': target, '/eink_pull': target, '/eink_signal': target },
   },
 });

@@ -73,3 +73,32 @@ describe('matching the way a Canvas hangs', () => {
     expect(legacy.json().matchOrientation).toBe(true);
   });
 });
+
+describe('a collection whose newest picture is the one to see', () => {
+  it('shows the last picture added and not shown yet, whatever the schedule’s order', async () => {
+    const frameId = (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'openframe', name: 'Sterren', width: 1200, height: 1600 } })).json().id as number;
+    // Made by hand: creating it through the API would ask NASA.
+    const col = db.insert(schema.collections).values({ name: 'APOD', type: 'apod', config: {}, createdAt: Date.now() }).returning().get();
+    const day = async (date: string) => {
+      const buf = await sharp({ create: { width: 640, height: 480, channels: 3, background: '#203040' } }).jpeg().toBuffer();
+      return (await saveLocalUpload(db, buf, `apod-${date}.jpg`, { takenAt: Date.parse(`${date}T12:00:00Z`) })).id;
+    };
+    const [older, newest, middle] = [await day('2026-12-01'), await day('2026-12-08'), await day('2026-12-05')];
+    for (const [i, id] of [older, newest, middle].entries()) db.insert(schema.collectionItems).values({ collectionId: col.id, imageId: id, position: i }).run();
+    const a = (await app.inject({ method: 'POST', url: `/api/frames/${frameId}/assignments`, payload: { collectionId: col.id, orderMode: 'sequential' } })).json().assignment as { id: number };
+    const assignment = getAssignments(db, frameId).find((x) => x.id === a.id)!;
+    const shown = (imageId: number) => db.insert(schema.history).values({ frameId, imageId, shownAt: Date.now(), method: 'push' }).run();
+
+    // The last one added comes first, though its day is older (a random day of the archive).
+    expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(middle);
+    shown(middle);
+    expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(newest);
+    shown(newest);
+    expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(older);
+
+    // The list tells the app, so the schedule editor does not offer an order that would not apply.
+    const list = (await app.inject({ url: '/api/collections' })).json() as { id: number; type: string; showsNewest: boolean }[];
+    expect(list.find((c) => c.id === col.id)?.showsNewest).toBe(true);
+    expect(list.filter((c) => c.type === 'manual').every((c) => c.showsNewest === false)).toBe(true);
+  });
+});
