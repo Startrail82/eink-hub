@@ -224,10 +224,9 @@ function Albums() {
   const albums = useQuery({ queryKey: ['immich', 'albums'], queryFn: () => api.get<{ id: string; name: string; count: number; thumbAssetId: string | null }[]>('/api/immich/albums') });
   const [open, setOpen] = useState<{ id: string; name: string } | null>(null);
   const ref = useStayInStep(open?.id);
-  // Keeps its height while the album loads, so the dialog does not jump to the top.
   if (open)
     return (
-      <div ref={ref} className="min-h-[calc(92dvh-4rem)]">
+      <div ref={ref}>
         <AlbumView album={open} onBack={() => setOpen(null)} />
       </div>
     );
