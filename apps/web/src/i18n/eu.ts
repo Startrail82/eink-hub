@@ -308,7 +308,7 @@ export const eu: Messages = {
   'weather.sec_look': "Itxura",
   'weather.sec_look_hint': "Zati handiaren eta bere testuaren kolorea.",
   'weather.colour_auto_hint': "Horia eguzkiarekin, urdina euriarekin, iluna gauez.",
-  'weather.preview_hint': "Oraingo eguraldiarekin. Canvas bakoitzean bere forma hartzen du.",
+  'weather.preview_hint': "Oraingo eguraldiarekin. Orientazio honetan sortzen da, Canvas bakoitzaren panelaren tamainan.",
   'weather.cfg_location_auto': 'Canvasaren lekua, bestela hubarena',
   'weather.report_title': 'Eguraldi-txostena',
   'weather.unit': 'Unitateak',

@@ -316,7 +316,7 @@ export const pl: Catalogue = {
   'weather.sec_look': "Wygląd",
   'weather.sec_look_hint': "Kolor dużej części i jej tekstu.",
   'weather.colour_auto_hint': "Żółty przy słońcu, niebieski przy deszczu, ciemny w nocy.",
-  'weather.preview_hint': "Z pogodą w tej chwili. Na każdym Canvasie przyjmuje jego kształt.",
+  'weather.preview_hint': "Z bieżącą pogodą. Powstaje w tej orientacji, w rozmiarze panelu każdego Canvasa.",
   'weather.cfg_location_auto': 'Miejsce Canvasa, w przeciwnym razie huba',
   'weather.report_title': 'Raport pogodowy',
   'weather.unit': 'Jednostki',

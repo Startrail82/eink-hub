@@ -308,7 +308,7 @@ export const zhTW: Catalogue = {
   'weather.sec_look': "外觀",
   'weather.sec_look_hint': "大塊區域及其文字的顏色。",
   'weather.colour_auto_hint': "晴天為黃色，雨天為藍色，夜間為深色。",
-  'weather.preview_hint': "依目前天氣顯示。在每個 Canvas 上會採用它自己的形狀。",
+  'weather.preview_hint': "使用目前天氣。依此方向、以每個 Canvas 的面板尺寸產生。",
   'weather.cfg_location_auto': 'Canvas 的位置（否則用 Hub 的）',
   'weather.report_title': '天氣報告',
   'weather.unit': '單位',

@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, type Collection, type Place } from '../lib/api';
-import { useAction, useSettings } from '../lib/hooks';
+import { useAction, useFrames, useSettings } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { FrameMockup } from './FrameMockup';
 import { LocationPicker } from './LocationPicker';
@@ -19,11 +19,13 @@ export interface WeatherReportConfig {
   /** The text on a colour of your own; `null`: black or white, whichever reads best. */
   text: string | null;
   location: Place | null;
-  /** How many pictures the collection keeps, 1 to 60. */
+  /** How many pictures the collection keeps; 0 keeps them all. */
   keep: number;
+  /** Upright or on its side; `null` (made before this setting) takes the Canvas's. */
+  orientation: 'portrait' | 'landscape' | null;
 }
 
-export const REPORT_DEFAULTS: WeatherReportConfig = { details: true, hours: true, hoursStep: 3, days: 3, sun: true, colour: 'auto', text: null, location: null, keep: 4 };
+export const REPORT_DEFAULTS: WeatherReportConfig = { details: true, hours: true, hoursStep: 3, days: 3, sun: true, colour: 'auto', text: null, location: null, keep: 4, orientation: null };
 
 /** Where a colour of your own starts when "By the weather" is turned off: the rain blue, with white text. */
 const OWN_START = { colour: '#2f5fa8', text: '#ffffff' };
@@ -94,11 +96,13 @@ function ReportFields({
   const settings = useSettings();
   // Off while choosing: the picker shows until a place is picked. Starts from the settings it is given: the form is made after they are known.
   const [custom, setCustom] = useState(!!cfg.location);
-  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
   const set = <K extends keyof WeatherReportConfig>(k: K, v: WeatherReportConfig[K]) => setCfg((c) => ({ ...c, [k]: v }));
   const own = cfg.colour !== 'auto';
+  // Saved with the report, and the preview turns at once: it is not part of the settings that wait for a pause.
+  const orientation = cfg.orientation ?? 'portrait';
+  const look = useMemo(() => ({ ...cfg, orientation: null }), [cfg]);
 
-  const shown = useDebounced(cfg, 400);
+  const shown = useDebounced(look, 400);
   const preview = useQuery({
     // Under 'weather', so changing the hub's place or unit draws it again.
     queryKey: ['weather', 'report-preview', collectionId ?? null, orientation, shown],
@@ -180,7 +184,7 @@ function ReportFields({
         <Segmented
           fill
           value={orientation}
-          onChange={setOrientation}
+          onChange={(v) => set('orientation', v)}
           options={[
             { value: 'portrait', label: t('canvasSettings.portrait') },
             { value: 'landscape', label: t('canvasSettings.landscape') },
@@ -203,7 +207,12 @@ export function WeatherReportForm({ active = true, collection, onSaved }: { acti
   useEffect(() => {
     if (active) setRound((r) => r + 1);
   }, [active]);
-  const start = collection ? readConfig(collection) : REPORT_DEFAULTS;
+  const frames = useFrames();
+  const saved = collection ? readConfig(collection) : REPORT_DEFAULTS;
+  // Nothing chosen yet (new, or made before this setting existed): as the first Canvas showing it, else any Canvas, as AI collections do.
+  const first = frames.data?.find((f) => f.assignment?.collectionId === collection?.id) ?? (collection ? undefined : frames.data?.[0]);
+  const start = saved.orientation ? saved : { ...saved, orientation: first?.orientation ?? 'portrait' };
+  if (!saved.orientation && frames.isLoading) return <Spinner />;
   return <ReportFormBody key={`${collection?.id ?? 'new'}-${round}`} active={active} collection={collection} start={start} onSaved={onSaved} />;
 }
 

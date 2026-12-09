@@ -72,7 +72,8 @@ export function weatherRoutes(app: FastifyInstance, ctx: Ctx) {
     if (col && col.type !== 'weather') throw new HttpError(400, 'collection_type_invalid');
     const o = req.body?.orientation;
     const orientation = o === 'portrait' || o === 'landscape' ? o : undefined;
-    return reply.header('content-type', 'image/png').send(await buildReport(ctx, col, cleanReportConfig(req.body?.config ?? col?.config), 700, orientation));
+    const cfg = cleanReportConfig(req.body?.config ?? col?.config);
+    return reply.header('content-type', 'image/png').send(await buildReport(ctx, col, cfg, 700, orientation ?? cfg.orientation ?? undefined));
   });
 
   /** The weather at the hub's location right now, to check that the chosen source works. */

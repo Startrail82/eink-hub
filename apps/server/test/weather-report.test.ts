@@ -79,6 +79,12 @@ describe('weather report settings', () => {
     expect(cleanLook({ colour: 'auto', text: '#ffee00' })).toMatchObject({ colour: 'auto', text: null });
   });
 
+  it("keeps the orientation chosen, else none (the Canvas's)", () => {
+    expect(cleanReportConfig({}).orientation).toBeNull();
+    expect(cleanReportConfig({ orientation: 'landscape' }).orientation).toBe('landscape');
+    expect(cleanReportConfig({ orientation: 'sideways' }).orientation).toBeNull();
+  });
+
   it('keeps 4 pictures unless told otherwise, 0 for all', () => {
     expect(cleanReportConfig({}).keep).toBe(4);
     expect(cleanReportConfig({ keep: 10 }).keep).toBe(10);
@@ -150,6 +156,11 @@ describe('weather report collection', () => {
     expect(col.syncError).toBeNull();
     expect(col.itemCount).toBe(1);
     expect(db.select().from(schema.images).all().some((i) => i.originalName?.startsWith(`weather-${col.id}-`))).toBe(true);
+
+    // Made on its side when chosen so, even with no Canvas to take the shape from.
+    const wide = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Weer breed', type: 'weather', config: { orientation: 'landscape' } } })).json();
+    const pic = db.select().from(schema.images).all().find((i) => i.originalName?.startsWith(`weather-${wide.id}-`));
+    expect(pic!.width! > pic!.height!).toBe(true);
 
     // The preview draws the settings being edited, not the saved ones, and its own place when it has one.
     const preview = await app.inject({ method: 'POST', url: '/api/weather/report-preview', payload: { collectionId: col.id, config: { colour: 'red', location: { name: 'Gent', latitude: 51.05, longitude: 3.72 } } } });

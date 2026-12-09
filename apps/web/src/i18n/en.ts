@@ -308,7 +308,7 @@ export const en: Messages = {
   'weather.sec_look': "Look",
   'weather.sec_look_hint': "The colour of the big part and its text.",
   'weather.colour_auto_hint': "Yellow with sun, blue with rain, dark at night.",
-  'weather.preview_hint': "With the weather right now. On each Canvas it takes that Canvas's own shape.",
+  'weather.preview_hint': "With the weather now. It is made in this orientation, at the panel size of each Canvas.",
   'weather.cfg_location_auto': 'The Canvas’s own place, else the hub’s',
   'weather.report_title': 'Weather report',
   'weather.unit': 'Units',

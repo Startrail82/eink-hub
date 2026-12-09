@@ -308,7 +308,7 @@ export const gl: Catalogue = {
   'weather.sec_look': "Aspecto",
   'weather.sec_look_hint': "A cor da parte grande e do seu texto.",
   'weather.colour_auto_hint': "Amarelo con sol, azul con chuvia, escuro de noite.",
-  'weather.preview_hint': "Co tempo de agora. En cada Canvas toma a súa propia forma.",
+  'weather.preview_hint': "Co tempo de agora. Xérase nesta orientación, ao tamaño do panel de cada Canvas.",
   'weather.cfg_location_auto': 'O lugar do Canvas, se non o do hub',
   'weather.report_title': 'Informe do tempo',
   'weather.unit': 'Unidades',

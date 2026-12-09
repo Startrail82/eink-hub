@@ -308,7 +308,7 @@ export const nl: Catalogue = {
   'weather.sec_look': "Uiterlijk",
   'weather.sec_look_hint': "De kleur van het grote deel en de tekst erop.",
   'weather.colour_auto_hint': "Geel bij zon, blauw bij regen, donker 's nachts.",
-  'weather.preview_hint': "Met het weer van nu. Op elk Canvas krijgt het de vorm van dat Canvas.",
+  'weather.preview_hint': "Met het weer van nu. Het wordt in deze stand gemaakt, op het paneelformaat van elk Canvas.",
   'weather.cfg_location_auto': 'De plaats van het Canvas, anders die van de hub',
   'weather.report_title': 'Weerbericht',
   'weather.unit': 'Eenheden',

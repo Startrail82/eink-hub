@@ -6,7 +6,7 @@ A **weather report** is a collection that shows a picture of the forecast: the s
 
 In **Collections**, press **New collection** and choose **Weather report**. Give it a name, choose what it shows (the picture beside the settings shows the effect at once) and press **Create**. Then show the collection on a Canvas in its [schedule](/guide/schedules).
 
-A report is drawn shortly before the Canvas changes, in the Canvas's own panel size, so it never holds up the change. **Sync** makes one right away. Each one is a new picture: the collection keeps the newest few (4 unless you choose otherwise) and the one on a Canvas stays until it is replaced.
+A report is drawn shortly before the Canvas changes, in the Canvas's own panel size, upright or on its side as chosen under the preview, so it never holds up the change. **Sync** makes one right away. Each one is a new picture: the collection keeps the newest few (4 unless you choose otherwise) and the one on a Canvas stays until it is replaced.
 
 ## Settings
 

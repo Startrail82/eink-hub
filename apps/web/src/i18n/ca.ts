@@ -308,7 +308,7 @@ export const ca: Catalogue = {
   'weather.sec_look': "Aspecte",
   'weather.sec_look_hint': "El color de la part gran i del seu text.",
   'weather.colour_auto_hint': "Groc amb sol, blau amb pluja, fosc de nit.",
-  'weather.preview_hint': "Amb el temps d'ara. A cada Canvas pren la seva pròpia forma.",
+  'weather.preview_hint': "Amb el temps d'ara. Es genera en aquesta orientació, a la mida del panell de cada Canvas.",
   'weather.cfg_location_auto': 'El lloc del Canvas, si no el del hub',
   'weather.report_title': 'Informe del temps',
   'weather.unit': 'Unitats',

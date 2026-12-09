@@ -308,7 +308,7 @@ export const ko: Catalogue = {
   'weather.sec_look': "모양",
   'weather.sec_look_hint': "큰 부분과 그 글자의 색.",
   'weather.colour_auto_hint': "맑으면 노랑, 비가 오면 파랑, 밤에는 어둡게.",
-  'weather.preview_hint': "지금 날씨로 보여 줍니다. 각 Canvas에서는 그 모양에 맞춰집니다.",
+  'weather.preview_hint': "지금 날씨로 보여 줍니다. 이 방향으로, 각 Canvas의 패널 크기에 맞춰 만들어집니다.",
   'weather.cfg_location_auto': 'Canvas의 위치(없으면 허브의 위치)',
   'weather.report_title': '날씨 리포트',
   'weather.unit': '단위',

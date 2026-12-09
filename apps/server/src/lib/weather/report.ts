@@ -26,6 +26,8 @@ export interface WeatherReportConfig extends ReportLook {
   location: Place | null;
   /** How many pictures the collection keeps, 0 for all; the one on a Canvas stays until it is replaced. */
   keep: number;
+  /** Upright or on its side, in the panel size of the Canvas; `null` (reports made before this setting) takes the Canvas's. */
+  orientation: 'portrait' | 'landscape' | null;
 }
 
 export function reportConfig(c: Pick<Collection, 'config'>): WeatherReportConfig {
@@ -40,6 +42,7 @@ export function cleanReportConfig(raw: unknown): WeatherReportConfig {
     ...cleanLook(o),
     location: o.location ? parsePlace(o.location) : null,
     keep: Number.isInteger(keep) && keep >= 0 ? keep : REPORT_KEEP,
+    orientation: o.orientation === 'portrait' || o.orientation === 'landscape' ? o.orientation : null,
   };
 }
 
@@ -79,7 +82,7 @@ export async function generateReport(ctx: Ctx, collectionId: number): Promise<bo
     const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
     if (!c || c.type !== 'weather') return false;
     const cfg = reportConfig(c);
-    const buf = await buildReport(ctx, c, cfg);
+    const buf = await buildReport(ctx, c, cfg, undefined, cfg.orientation ?? undefined);
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
     const img = await saveLocalUpload(ctx.db, buf, `weather-${c.id}-${stamp}.png`);
     addItems(ctx.db, c.id, [img.id]);

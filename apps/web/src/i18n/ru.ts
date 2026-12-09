@@ -316,7 +316,7 @@ export const ru: Catalogue = {
   'weather.sec_look': "Вид",
   'weather.sec_look_hint': "Цвет большой части и её текста.",
   'weather.colour_auto_hint': "Жёлтый при солнце, синий при дожде, тёмный ночью.",
-  'weather.preview_hint': "С погодой на сейчас. На каждом Canvas принимает его собственную форму.",
+  'weather.preview_hint': "С текущей погодой. Создаётся в этой ориентации, в размере панели каждого Canvas.",
   'weather.cfg_location_auto': 'Место Canvas, иначе хаба',
   'weather.report_title': 'Прогноз погоды',
   'weather.unit': 'Единицы',

@@ -308,7 +308,7 @@ export const ja: Catalogue = {
   'weather.sec_look': "見た目",
   'weather.sec_look_hint': "大きい部分とその文字の色。",
   'weather.colour_auto_hint': "晴れは黄色、雨は青、夜は暗い色。",
-  'weather.preview_hint': "現在の天気で表示します。各Canvasではそれぞれの形になります。",
+  'weather.preview_hint': "現在の天気で表示しています。この向きで、各 Canvas のパネルサイズに合わせて作成されます。",
   'weather.cfg_location_auto': 'Canvasの場所（なければハブの場所）',
   'weather.report_title': '天気予報',
   'weather.unit': '単位',

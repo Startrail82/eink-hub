@@ -316,7 +316,7 @@ export const cs: Catalogue = {
   'weather.sec_look': "Vzhled",
   'weather.sec_look_hint': "Barva velké části a jejího textu.",
   'weather.colour_auto_hint': "Žlutá při slunci, modrá při dešti, tmavá v noci.",
-  'weather.preview_hint': "S počasím právě teď. Na každém Canvasu dostane jeho vlastní tvar.",
+  'weather.preview_hint': "S aktuálním počasím. Vytváří se v této orientaci, ve velikosti panelu každého Canvasu.",
   'weather.cfg_location_auto': 'Poloha Canvasu, jinak hubu',
   'weather.report_title': 'Zpráva o počasí',
   'weather.unit': 'Jednotky',

@@ -308,7 +308,7 @@ export const it: Catalogue = {
   'weather.sec_look': "Aspetto",
   'weather.sec_look_hint': "Il colore della parte grande e del suo testo.",
   'weather.colour_auto_hint': "Giallo col sole, blu con la pioggia, scuro di notte.",
-  'weather.preview_hint': "Con il meteo di adesso. Su ogni Canvas prende la sua forma.",
+  'weather.preview_hint': "Con il meteo di adesso. Viene creato in questo orientamento, alla dimensione del pannello di ogni Canvas.",
   'weather.cfg_location_auto': 'Il luogo del Canvas, altrimenti quello dell’hub',
   'weather.report_title': 'Bollettino meteo',
   'weather.unit': 'Unità',

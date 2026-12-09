@@ -307,7 +307,7 @@ export const es = {
   'weather.sec_look': "Aspecto",
   'weather.sec_look_hint': "El color de la parte grande y de su texto.",
   'weather.colour_auto_hint': "Amarillo con sol, azul con lluvia, oscuro de noche.",
-  'weather.preview_hint': "Con el tiempo de ahora. En cada Canvas toma su propia forma.",
+  'weather.preview_hint': "Con el tiempo de ahora. Se genera en esta orientación, al tamaño del panel de cada Canvas.",
   'weather.cfg_location_auto': 'El lugar del Canvas, si no el del hub',
   'weather.report_title': 'Informe del tiempo',
   'weather.unit': 'Unidades',
