@@ -827,4 +827,12 @@ export const ko: Catalogue = {
   'assign.newest_info': "이 컬렉션은 새 사진으로 저절로 채워집니다. Canvas는 아직 보여 주지 않은 사진 중 가장 새로운 것을 항상 보여 줍니다. 모두 보여 준 뒤에는 무작위로 고릅니다.",
   'apod.random_on_video': "동영상인 날에는 아카이브에서 무작위로",
   'apod.random_on_video_hint': "오늘의 사진이 동영상이면 이전 사진을 유지하는 대신 아카이브의 무작위 날짜 사진을 추가합니다.",
+  'sources.name.commons': "오늘의 사진 (위키미디어 공용)",
+  'sources.card_commons': "공용 커뮤니티가 매일 고르는 사진과 그 설명",
+  'collectionType.commons': "위키미디어 공용 오늘의 사진",
+  'commons.default_name': "공용 오늘의 사진",
+  'commons.collection_edit': "오늘의 사진 설정",
+  'commons.mode_today_hint': "매일 위키미디어 공용의 가장 최신 오늘의 사진이 추가됩니다.",
+  'commons.mode_random_hint': "매일 2016년 이후 아카이브에서 무작위로 고른 날의 사진이 추가됩니다.",
+  'commons.plate_hint': "각 사진에는 설명(공용에 있으면 허브의 언어로), 저작자, 라이선스가 함께 오며, 라이선스는 이를 표시하도록 요구합니다. Canvas에서 보려면 사진을 Canvas로 보낼 때나 이 컬렉션의 일정을 만들 때 “제목과 텍스트”를 켜세요.",
 };

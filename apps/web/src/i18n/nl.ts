@@ -827,4 +827,12 @@ export const nl: Catalogue = {
   'assign.newest_info': "Deze collectie vult zichzelf met nieuwe foto’s: het Canvas toont altijd de nieuwste die het nog niet heeft getoond. Als het ze allemaal heeft getoond, kiest het er willekeurig een.",
   'apod.random_on_video': "Op videodagen een willekeurige uit het archief",
   'apod.random_on_video_hint': "Als de foto van de dag een video is, wordt de foto van een willekeurige dag uit het archief toegevoegd in plaats van de vorige te houden.",
+  'sources.name.commons': "Afbeelding van de dag (Wikimedia Commons)",
+  'sources.card_commons': "Een foto die de Commons-gemeenschap elke dag kiest, met de beschrijving",
+  'collectionType.commons': "Afbeelding van de dag van Wikimedia Commons",
+  'commons.default_name': "Commons-afbeelding van de dag",
+  'commons.collection_edit': "Instellingen afbeelding van de dag",
+  'commons.mode_today_hint': "Elke dag wordt de nieuwste afbeelding van de dag van Wikimedia Commons toegevoegd.",
+  'commons.mode_random_hint': "Elke dag wordt de afbeelding van een willekeurige dag uit het archief toegevoegd, sinds 2016.",
+  'commons.plate_hint': "Elke afbeelding komt met de beschrijving (in de taal van de Hub als Commons die heeft), de maker en de licentie, die de licentie vraagt te tonen. Om ze op het Canvas te zien, zet je ‘Titel en tekst’ aan wanneer je een afbeelding naar het Canvas stuurt of een schema voor deze collectie maakt.",
 };

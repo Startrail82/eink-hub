@@ -86,6 +86,7 @@ export const zh: Catalogue = {
   weather_key_required: '{service} 需要 API 密钥 (设置 > 天气)',
   apod_rate_limited: 'NASA 试用密钥的调用次数已用完：请在 设置 > 照片来源 中添加你自己的免费密钥',
   apod_config_invalid: '每日一图合集的设置无效',
+  commons_config_invalid: '维基共享资源每日图片合集的设置无效',
   weather_no_forecast: '天气服务没有该时间的预报',
   weather_unavailable: '无法获取天气',
   owm_onecall_refused: 'OpenWeatherMap 拒绝了密钥：需要订阅 One Call API',

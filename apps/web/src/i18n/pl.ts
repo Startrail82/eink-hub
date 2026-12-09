@@ -851,4 +851,12 @@ export const pl: Catalogue = {
   'assign.newest_info': "Ta kolekcja sama wypełnia się nowymi zdjęciami: Canvas zawsze pokazuje najnowsze, którego jeszcze nie pokazał. Gdy pokaże już wszystkie, wybiera jedno losowo.",
   'apod.random_on_video': "W dni z filmem losowe z archiwum",
   'apod.random_on_video_hint': "Gdy zdjęcie dnia jest filmem, dodawane jest zdjęcie z losowego dnia archiwum zamiast zostawiać poprzednie.",
+  'sources.name.commons': "Zdjęcie dnia (Wikimedia Commons)",
+  'sources.card_commons': "Zdjęcie wybierane codziennie przez społeczność Commons, z opisem",
+  'collectionType.commons': "Zdjęcie dnia Wikimedia Commons",
+  'commons.default_name': "Zdjęcie dnia Commons",
+  'commons.collection_edit': "Ustawienia zdjęcia dnia",
+  'commons.mode_today_hint': "Codziennie dodawane jest najnowsze zdjęcie dnia z Wikimedia Commons.",
+  'commons.mode_random_hint': "Codziennie dodawane jest zdjęcie z losowego dnia archiwum, od 2016 roku.",
+  'commons.plate_hint': "Każde zdjęcie ma swój opis (w języku Huba, jeśli Commons go ma), autora i licencję, której pokazania wymaga licencja. Aby zobaczyć je na Canvasie, włącz „Tytuł i tekst” przy wysyłaniu zdjęcia na Canvas lub tworzeniu harmonogramu dla tej kolekcji.",
 };

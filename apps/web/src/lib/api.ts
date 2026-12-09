@@ -2,7 +2,7 @@ import { currentLang } from '../i18n';
 
 export type FitMode = 'cover' | 'contain' | 'blur';
 export type OrderMode = 'random' | 'sequential' | 'newest';
-export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod';
+export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod' | 'commons';
 
 export type Schedule =
   | { kind: 'interval'; hours: 1 | 3 | 6 | 12 }
@@ -110,7 +110,7 @@ export interface LogEntry {
   data?: Record<string, unknown>;
 }
 
-export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod';
+export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons';
 export type ServiceAction =
   | 'collection_sync'
   | 'ai_generation'
@@ -431,6 +431,12 @@ export interface ApodCollectionConfig {
   keep: number;
   /** Today's picture only: on a video day, a random day of the archive instead of the last picture. */
   randomOnVideo: boolean;
+}
+
+/** A Wikimedia Commons picture-of-the-day collection: today's picture or random days since 2016, and how many to keep (1–60). */
+export interface CommonsCollectionConfig {
+  mode: 'today' | 'random';
+  keep: number;
 }
 
 export interface WeatherProviderInfo {

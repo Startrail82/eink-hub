@@ -8,6 +8,7 @@ import { useAction, useCollections, useSettings } from '../lib/hooks';
 import { AddPhotosDialog, CopyToCollectionDialog, NewCollectionDialog } from '../components/NewCollection';
 import { AiCollectionDialog } from '../components/AiCollection';
 import { ApodCollectionDialog } from '../components/ApodCollection';
+import { CommonsCollectionDialog } from '../components/CommonsCollection';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from '../components/ui';
@@ -132,6 +133,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
   const isManual = collection.type === 'manual';
   const isAi = collection.type === 'ai';
   const isApod = collection.type === 'apod';
+  const isCommons = collection.type === 'commons';
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -224,7 +226,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
                 <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
                   {t('library.sync')}
                 </Button>
-                {isApod && (
+                {(isApod || isCommons) && (
                   <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
                     {t('apod.edit')}
                   </Button>
@@ -281,6 +283,7 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
       <CopyToCollectionDialog open={copying} onClose={() => setCopying(false)} from={collection} imageIds={[...selected]} onDone={() => setSelected(new Set())} />
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isApod && <ApodCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
+      {isCommons && <CommonsCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
     </div>
   );
 }

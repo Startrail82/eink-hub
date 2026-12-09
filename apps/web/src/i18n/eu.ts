@@ -827,4 +827,12 @@ export const eu: Messages = {
   'assign.newest_info': "Bilduma hau irudi berriekin betetzen da bere kabuz: Canvasak oraindik erakutsi ez duen berriena erakusten du beti. Denak erakutsi dituenean, bat ausaz aukeratzen du.",
   'apod.random_on_video': "Bideo-egunetan, artxiboko bat ausaz",
   'apod.random_on_video_hint': "Eguneko irudia bideoa denean, artxiboko ausazko egun bateko irudia gehitzen da, aurrekoa mantendu beharrean.",
+  'sources.name.commons': "Eguneko irudia (Wikimedia Commons)",
+  'sources.card_commons': "Commons-eko komunitateak egunero aukeratutako argazki bat, bere deskribapenarekin",
+  'collectionType.commons': "Wikimedia Commons-en eguneko irudia",
+  'commons.default_name': "Commons-en eguneko irudia",
+  'commons.collection_edit': "Eguneko irudiaren ezarpenak",
+  'commons.mode_today_hint': "Egunero Wikimedia Commons-en eguneko irudi berriena gehitzen da.",
+  'commons.mode_random_hint': "Egunero artxiboko ausazko egun bateko irudia gehitzen da, 2016tik aurrera.",
+  'commons.plate_hint': "Irudi bakoitzak bere deskribapena (Hub-aren hizkuntzan, Commons-ek baldin badu), egilea eta lizentzia dakartza; lizentziak erakustea eskatzen du. Canvasean ikusteko, aktibatu «Izenburua eta testua» irudi bat Canvasera bidaltzean edo bilduma honen programazio bat sortzean.",
 };

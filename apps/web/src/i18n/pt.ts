@@ -827,4 +827,12 @@ export const pt: Catalogue = {
   'assign.newest_info': "Esta coleção enche-se sozinha com imagens novas: o Canvas mostra sempre a mais recente que ainda não mostrou. Quando já as mostrou todas, escolhe uma ao acaso.",
   'apod.random_on_video': "Nos dias de vídeo, uma ao acaso do arquivo",
   'apod.random_on_video_hint': "Quando a imagem do dia é um vídeo, é adicionada a de um dia ao acaso do arquivo em vez de manter a anterior.",
+  'sources.name.commons': "Imagem do dia (Wikimedia Commons)",
+  'sources.card_commons': "Uma foto escolhida todos os dias pela comunidade do Commons, com a sua descrição",
+  'collectionType.commons': "Imagem do dia da Wikimedia Commons",
+  'commons.default_name': "Imagem do dia do Commons",
+  'commons.collection_edit': "Definições da imagem do dia",
+  'commons.mode_today_hint': "Todos os dias é adicionada a imagem do dia mais recente da Wikimedia Commons.",
+  'commons.mode_random_hint': "Todos os dias é adicionada a imagem de um dia aleatório do arquivo, desde 2016.",
+  'commons.plate_hint': "Cada imagem traz a sua descrição (no idioma do Hub quando o Commons a tem), o seu autor e a sua licença, que a licença pede para mostrar. Para os ver no Canvas, ativa «Título e texto» ao enviar uma imagem para o Canvas ou ao criar uma programação para esta coleção.",
 };

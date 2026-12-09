@@ -86,6 +86,7 @@ export const pt: Catalogue = {
   weather_key_required: '{service} precisa de uma chave de API (Definições > Meteorologia)',
   apod_rate_limited: 'A chave de teste da NASA esgotou o limite: adicione a sua chave gratuita em Definições > Fontes de fotos',
   apod_config_invalid: 'Definições inválidas da coleção da imagem do dia',
+  commons_config_invalid: 'Definições inválidas da coleção da imagem do dia da Wikimedia Commons',
   weather_no_forecast: 'O serviço de meteorologia não tem previsão para esse momento',
   weather_unavailable: 'Não foi possível consultar a meteorologia',
   owm_onecall_refused: 'O OpenWeatherMap recusou a chave: precisa da subscrição One Call API',

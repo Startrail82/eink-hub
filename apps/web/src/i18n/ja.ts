@@ -827,4 +827,12 @@ export const ja: Catalogue = {
   'assign.newest_info': "このコレクションは新しい写真で自動的に増えていきます。Canvas は、まだ表示していない中で最も新しい写真を常に表示します。すべて表示し終えたら、ランダムに選びます。",
   'apod.random_on_video': "動画の日はアーカイブからランダムに",
   'apod.random_on_video_hint': "今日の一枚が動画のときは、前の写真を残す代わりに、アーカイブのランダムな日の写真を追加します。",
+  'sources.name.commons': "今日の一枚（ウィキメディア・コモンズ）",
+  'sources.card_commons': "コモンズのコミュニティが毎日選ぶ写真と、その説明",
+  'collectionType.commons': "ウィキメディア・コモンズの今日の一枚",
+  'commons.default_name': "コモンズの今日の一枚",
+  'commons.collection_edit': "今日の一枚の設定",
+  'commons.mode_today_hint': "毎日、ウィキメディア・コモンズの最新の今日の一枚が追加されます。",
+  'commons.mode_random_hint': "毎日、2016年以降のアーカイブからランダムな日の画像が追加されます。",
+  'commons.plate_hint': "各画像には説明（コモンズにあればHubの言語で）、作者、ライセンスが付きます。ライセンスはこれらの表示を求めています。Canvasに表示するには、画像をCanvasに送るとき、またはこのコレクションのスケジュールを作るときに「タイトルとテキスト」をオンにしてください。",
 };

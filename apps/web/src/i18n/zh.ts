@@ -827,4 +827,12 @@ export const zh: Catalogue = {
   'assign.newest_info': "此合集会自动加入新图片：Canvas 总是显示尚未显示过的最新一张。全部显示过之后，会随机选择一张。",
   'apod.random_on_video': "视频日从存档中随机选一张",
   'apod.random_on_video_hint': "当天的每日一图是视频时，会加入存档中随机一天的图片，而不是保留上一张。",
+  'sources.name.commons': "每日图片（维基共享资源）",
+  'sources.card_commons': "维基共享资源社区每天选出的一张照片，附带说明",
+  'collectionType.commons': "维基共享资源每日图片",
+  'commons.default_name': "共享资源每日图片",
+  'commons.collection_edit': "每日图片设置",
+  'commons.mode_today_hint': "每天添加维基共享资源最新的每日图片。",
+  'commons.mode_random_hint': "每天添加档案中随机一天（2016 年起）的图片。",
+  'commons.plate_hint': "每张图片都附带说明（共享资源有时使用 Hub 的语言）、作者和许可证，许可证要求显示这些信息。要在 Canvas 上看到它们，请在把图片发送到 Canvas 或为此合集创建计划时打开“标题和文字”。",
 };

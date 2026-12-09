@@ -826,6 +826,14 @@ export const es = {
   'assign.newest_info': "Esta colección se rellena sola con imágenes nuevas: el Canvas muestra siempre la más nueva que aún no ha mostrado. Cuando ya las ha mostrado todas, elige una al azar.",
   'apod.random_on_video': "Los días de vídeo, una al azar del archivo",
   'apod.random_on_video_hint': "Cuando la imagen del día es un vídeo, se añade la de un día al azar del archivo en vez de mantener la anterior.",
+  'sources.name.commons': "Imagen del día (Wikimedia Commons)",
+  'sources.card_commons': "Una foto elegida cada día por la comunidad de Commons, con su descripción",
+  'collectionType.commons': "Imagen del día de Wikimedia Commons",
+  'commons.default_name': "Imagen del día de Commons",
+  'commons.collection_edit': "Ajustes de la imagen del día",
+  'commons.mode_today_hint': "Cada día se añade la imagen del día más reciente de Wikimedia Commons.",
+  'commons.mode_random_hint': "Cada día se añade la imagen de un día al azar del archivo, desde 2016.",
+  'commons.plate_hint': "Cada imagen trae su descripción (en el idioma del Hub cuando Commons la tiene), su autor y su licencia, que la licencia pide mostrar. Para verlos en el Canvas, activa «Título y texto» al enviar una imagen al Canvas o al crear una programación sobre esta colección.",
 };
 
 export type Messages = Record<keyof typeof es, string>;

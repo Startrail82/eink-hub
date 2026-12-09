@@ -89,6 +89,7 @@ export const ru: Catalogue = {
   weather_key_required: '{service} нужен API-ключ (Настройки > Погода)',
   apod_rate_limited: 'Пробный ключ NASA исчерпал лимит: добавьте свой бесплатный ключ в Настройки > Источники фото',
   apod_config_invalid: 'Неверные настройки коллекции «Снимок дня»',
+  commons_config_invalid: 'Неверные настройки коллекции «Изображение дня» Викисклада',
   weather_no_forecast: 'У сервиса погоды нет прогноза на это время',
   weather_unavailable: 'Не удалось узнать погоду',
   owm_onecall_refused: 'OpenWeatherMap отклонил ключ: нужна подписка One Call API',

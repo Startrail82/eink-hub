@@ -86,6 +86,7 @@ export const ko: Catalogue = {
   weather_key_required: '{service}에는 API 키가 필요합니다 (설정 > 날씨)',
   apod_rate_limited: 'NASA 체험용 키의 호출 한도가 소진되었습니다: 설정 > 사진 소스에서 무료 개인 키를 추가하세요',
   apod_config_invalid: '오늘의 사진 컬렉션 설정이 잘못되었습니다',
+  commons_config_invalid: '위키미디어 공용 오늘의 사진 컬렉션 설정이 잘못되었습니다',
   weather_no_forecast: '날씨 서비스에 해당 시간의 예보가 없습니다',
   weather_unavailable: '날씨를 확인할 수 없습니다',
   owm_onecall_refused: 'OpenWeatherMap이 키를 거부했습니다: One Call API 구독이 필요합니다',

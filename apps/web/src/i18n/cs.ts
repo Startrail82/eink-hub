@@ -851,4 +851,12 @@ export const cs: Catalogue = {
   'assign.newest_info': "Tato kolekce se sama plní novými snímky: Canvas vždy ukáže nejnovější, který ještě neukázal. Když už ukázal všechny, vybere jeden náhodně.",
   'apod.random_on_video': "Ve dnech s videem náhodný z archivu",
   'apod.random_on_video_hint': "Když je snímkem dne video, přidá se snímek z náhodného dne archivu místo ponechání předchozího.",
+  'sources.name.commons': "Obrázek dne (Wikimedia Commons)",
+  'sources.card_commons': "Fotka, kterou každý den vybírá komunita Commons, s popisem",
+  'collectionType.commons': "Obrázek dne z Wikimedia Commons",
+  'commons.default_name': "Obrázek dne z Commons",
+  'commons.collection_edit': "Nastavení obrázku dne",
+  'commons.mode_today_hint': "Každý den se přidá nejnovější obrázek dne z Wikimedia Commons.",
+  'commons.mode_random_hint': "Každý den se přidá obrázek z náhodného dne archivu, od roku 2016.",
+  'commons.plate_hint': "Každý obrázek má svůj popis (v jazyce Hubu, pokud ho Commons má), autora a licenci, kterou licence žádá uvádět. Chcete-li je vidět na Canvasu, zapněte „Název a text“ při odeslání obrázku na Canvas nebo při vytváření plánu pro tuto kolekci.",
 };

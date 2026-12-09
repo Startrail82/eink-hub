@@ -89,6 +89,7 @@ export const pl: Catalogue = {
   weather_key_required: '{service} wymaga klucza API (Ustawienia > Pogoda)',
   apod_rate_limited: 'Klucz testowy NASA wyczerpał limit: dodaj własny bezpłatny klucz w Ustawienia > Źródła zdjęć',
   apod_config_invalid: 'Nieprawidłowe ustawienia kolekcji zdjęcia dnia',
+  commons_config_invalid: 'Nieprawidłowe ustawienia kolekcji zdjęcia dnia Wikimedia Commons',
   weather_no_forecast: 'Serwis pogodowy nie ma prognozy na ten czas',
   weather_unavailable: 'Nie udało się sprawdzić pogody',
   owm_onecall_refused: 'OpenWeatherMap odrzucił klucz: wymaga subskrypcji One Call API',
