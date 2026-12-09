@@ -3,7 +3,7 @@ import { getSetting, schema, setSetting, type DB } from '../../db/index.js';
 import type { Collection, Frame } from '../../db/schema.js';
 import { hubLang } from '../../i18n.js';
 import { cleanLook, renderWeatherReport, type ReportLook } from '../../imaging/weatherReport.js';
-import { generationDue, prune, targetSize } from '../ai/generate.js';
+import { framesOf, pregenerateType, prune, targetSize } from '../ai/generate.js';
 import { addItems } from '../collections.js';
 import type { Ctx } from '../context.js';
 import { storeError } from '../errors.js';
@@ -73,16 +73,6 @@ export async function buildReport(ctx: Ctx, c: Pick<Collection, 'id'> | null, cf
 const running = new Set<number>();
 export const isReporting = (collectionId: number) => running.has(collectionId);
 
-function framesOf(db: DB, collectionId: number): Frame[] {
-  return db
-    .select({ frame: schema.frames })
-    .from(schema.assignments)
-    .innerJoin(schema.frames, eq(schema.frames.id, schema.assignments.frameId))
-    .where(eq(schema.assignments.collectionId, collectionId))
-    .all()
-    .map((r) => r.frame);
-}
-
 /** Make one new picture for a weather report collection. Never throws: a failure is stored on the collection. */
 export async function generateReport(ctx: Ctx, collectionId: number): Promise<boolean> {
   if (running.has(collectionId)) return false;
@@ -111,17 +101,4 @@ export async function generateReport(ctx: Ctx, collectionId: number): Promise<bo
 const failedAt = new Map<number, number>();
 
 /** Called every minute by the scheduler: make the report for each collection whose Canvas changes soon. */
-export async function pregenerateReports(ctx: Ctx, now = Date.now()) {
-  const cols: Collection[] = ctx.db.select().from(schema.collections).where(eq(schema.collections.type, 'weather')).all();
-  for (const c of cols) {
-    const nexts = ctx.db
-      .select({ n: schema.assignments.nextChange })
-      .from(schema.assignments)
-      .where(and(eq(schema.assignments.collectionId, c.id), eq(schema.assignments.enabled, true)))
-      .all()
-      .map((r) => r.n);
-    if (!generationDue(nexts, c.lastSync, failedAt.get(c.id) ?? null, now)) continue;
-    if (await generateReport(ctx, c.id)) failedAt.delete(c.id);
-    else failedAt.set(c.id, now);
-  }
-}
+export const pregenerateReports = (ctx: Ctx, now = Date.now()) => pregenerateType(ctx, 'weather', now, failedAt, (c) => c.lastSync, (id) => generateReport(ctx, id));

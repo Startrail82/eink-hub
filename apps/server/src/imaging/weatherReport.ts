@@ -128,9 +128,10 @@ function facts(f: WeatherForecast, lang: Lang, look: ReportLook) {
   const today = f.current.time.slice(0, 10);
   const day = f.daily.find((d) => d.date === today) ?? f.daily[0];
   const hourNow = f.current.time.slice(0, 13);
-  const from = Math.max(0, f.hourly.findIndex((h) => h.time.slice(0, 13) >= hourNow));
+  // No hour at or after now (a stale forecast): no row, rather than hours that are already past.
+  const from = f.hourly.findIndex((h) => h.time.slice(0, 13) >= hourNow);
   // Six columns: far enough ahead to be useful, few enough to read from across a room.
-  const hours = look.hours ? [0, 1, 2, 3, 4, 5].map((i) => f.hourly[from + i * look.hoursStep]).filter((h): h is WeatherHour => !!h) : [];
+  const hours = look.hours && from >= 0 ? [0, 1, 2, 3, 4, 5].map((i) => f.hourly[from + i * look.hoursStep]).filter((h): h is WeatherHour => !!h) : [];
   const date = cap(new Intl.DateTimeFormat(locales[lang], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${today}T12:00Z`)), lang);
   const days = f.daily.filter((d) => d.date > today).slice(0, look.days);
   const dayName = (d: string, i: number) =>
@@ -141,13 +142,22 @@ function facts(f: WeatherForecast, lang: Lang, look: ReportLook) {
 }
 type Facts = ReturnType<typeof facts>;
 
+/** The wind as the unit of the temperature goes: km/h with °C, mph with °F. */
+const windText = (kmh: number | null | undefined, unit: 'c' | 'f') =>
+  kmh == null ? '-' : unit === 'f' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+
 const clock = (t: string | null | undefined) => (t ? t.slice(11, 16) : '-');
 
 /** The big part: place and date, the sky and the temperature, the day's figures. */
 function hero(f: WeatherForecast, o: ReportOptions, k: Facts, look: ReportLook, b: Box, theme: Theme): string {
   const pad = Math.round(Math.min(b.w, b.h) * 0.07);
   const out: string[] = [];
-  out.push(text(o.place, b.x + pad, b.y + pad + 52, { size: 64, weight: 800, fill: theme.fg }));
+  // A long name gets a smaller type (the average letter is about 0.6 of the size wide), down to a point, then an ellipsis.
+  const room = b.w - 2 * pad;
+  const size = Math.max(32, Math.min(64, Math.floor(room / (Math.max(o.place.length, 1) * 0.6))));
+  const maxChars = Math.floor(room / (size * 0.6));
+  const place = o.place.length > maxChars ? `${o.place.slice(0, Math.max(1, maxChars - 1)).trimEnd()}\u2026` : o.place;
+  out.push(text(place, b.x + pad, b.y + pad + 52, { size, weight: 800, fill: theme.fg }));
   out.push(text(k.date, b.x + pad, b.y + pad + 52 + 54, { size: 40, weight: 500, fill: theme.fg, opacity: 0.8 }));
   // The sky and the temperature side by side (a tall panel's hero), or stacked (the narrow hero beside the card).
   const stacked = b.h > b.w * 0.9;
@@ -172,7 +182,7 @@ function hero(f: WeatherForecast, o: ReportOptions, k: Facts, look: ReportLook, 
     [ArrowUp, k.deg(k.day?.high ?? null)],
     [ArrowDown, k.deg(k.day?.low ?? null)],
     [Droplets, k.day?.rain == null ? '-' : `${Math.round(k.day.rain)}%`],
-    [Wind, f.current.wind == null ? '-' : `${Math.round(f.current.wind)}`],
+    [Wind, windText(f.current.wind, look.unit)],
   ];
   const cols = stacked ? 2 : 4;
   const step = (b.w - 2 * pad) / cols;
