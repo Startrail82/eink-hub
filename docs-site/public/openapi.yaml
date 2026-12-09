@@ -1712,7 +1712,7 @@ paths:
         `message` is in the request's language; `detail` is the service's technical text.
       security: [{ session: [] }]
       parameters:
-        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod] } }
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons] } }
       responses:
         '200':
           description: Entries
@@ -1738,7 +1738,7 @@ paths:
         attach to a bug report. Takes the same filters as the page.
       security: [{ session: [] }]
       parameters:
-        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod] } }
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons] } }
         - { name: frame, in: query, schema: { type: integer }, description: Only this frame's failures }
         - { name: q, in: query, schema: { type: string }, description: Text to look for }
       responses:
@@ -1934,7 +1934,7 @@ components:
             lastChange: { type: [integer, 'null'] }
     CollectionType:
       type: string
-      enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod]
+      enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod, commons]
     CollectionConfig:
       type: object
       description: 'What an Immich collection follows: `albumId`, `personIds`, or `query` for smart search.'
@@ -1952,12 +1952,12 @@ components:
         itemCount: { type: integer }
         createdAt: { type: integer }
         coverImageId: { type: [integer, 'null'], description: Only in the list }
-        showsNewest: { type: boolean, description: 'Only in the list. A Canvas shows its newest picture not shown yet, whatever the schedule''s order (AI, picture of the day)' }
+        showsNewest: { type: boolean, description: 'Only in the list. A Canvas shows its newest picture not shown yet, whatever the schedule''s order (AI, pictures of the day)' }
     ServiceError:
       type: object
       properties:
         id: { type: integer }
-        service: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod] }
+        service: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons] }
         action:
           type: string
           enum: [collection_sync, ai_generation, ai_test, weather_test, weather_check, weather_preview, photo_label, schedule, pull, status, immich_test, request]

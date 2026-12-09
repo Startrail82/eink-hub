@@ -827,4 +827,11 @@ export const ca: Catalogue = {
   'assign.newest_info': "Aquesta col·lecció s’omple sola amb imatges noves: el Canvas mostra sempre la més nova que encara no ha mostrat. Quan ja les ha mostrades totes, en tria una a l’atzar.",
   'apod.random_on_video': "Els dies de vídeo, una a l’atzar de l’arxiu",
   'apod.random_on_video_hint': "Quan la imatge del dia és un vídeo, s’afegeix la d’un dia a l’atzar de l’arxiu en lloc de mantenir l’anterior.",
+  'sources.card_commons': "La imatge del dia triada per la seva comunitat",
+  'collectionType.commons': "Imatge del dia de Wikimedia Commons",
+  'commons.default_name': "Imatge del dia de Commons",
+  'commons.collection_edit': "Configuració de la imatge del dia",
+  'commons.mode_today_hint': "Cada dia s’afegeix la imatge del dia més recent de Wikimedia Commons.",
+  'commons.mode_random_hint': "Cada dia s’afegeix la imatge d’un dia a l’atzar de l’arxiu, des del 2016.",
+  'commons.plate_hint': "Cada imatge porta la seva descripció (en l’idioma del Hub quan Commons la té), el seu autor i la seva llicència, que la llicència demana mostrar. Per veure’ls al Canvas, activa «Títol i text» en enviar una imatge al Canvas o en crear una programació per a aquesta col·lecció.",
 };

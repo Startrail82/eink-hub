@@ -827,4 +827,11 @@ export const gl: Catalogue = {
   'assign.newest_info': "Esta colección énchese soa con imaxes novas: o Canvas mostra sempre a máis nova que aínda non mostrou. Cando xa as mostrou todas, escolle unha ao chou.",
   'apod.random_on_video': "Os días de vídeo, unha ao chou do arquivo",
   'apod.random_on_video_hint': "Cando a imaxe do día é un vídeo, engádese a dun día ao chou do arquivo en vez de manter a anterior.",
+  'sources.card_commons': "A imaxe do día escollida pola súa comunidade",
+  'collectionType.commons': "Imaxe do día de Wikimedia Commons",
+  'commons.default_name': "Imaxe do día de Commons",
+  'commons.collection_edit': "Axustes da imaxe do día",
+  'commons.mode_today_hint': "Cada día engádese a imaxe do día máis recente de Wikimedia Commons.",
+  'commons.mode_random_hint': "Cada día engádese a imaxe dun día ao chou do arquivo, desde 2016.",
+  'commons.plate_hint': "Cada imaxe trae a súa descrición (no idioma do Hub cando Commons a ten), o seu autor e a súa licenza, que a licenza pide mostrar. Para velos no Canvas, activa «Título e texto» ao enviar unha imaxe ao Canvas ou ao crear unha programación sobre esta colección.",
 };

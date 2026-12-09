@@ -75,7 +75,7 @@ describe('matching the way a Canvas hangs', () => {
 });
 
 describe('a collection whose newest picture is the one to see', () => {
-  it('shows the newest picture not shown yet, whatever the schedule’s order', async () => {
+  it('shows the last picture added and not shown yet, whatever the schedule’s order', async () => {
     const frameId = (await app.inject({ method: 'POST', url: '/api/frames', payload: { kind: 'openframe', name: 'Sterren', width: 1200, height: 1600 } })).json().id as number;
     // Made by hand: creating it through the API would ask NASA.
     const col = db.insert(schema.collections).values({ name: 'APOD', type: 'apod', config: {}, createdAt: Date.now() }).returning().get();
@@ -89,9 +89,12 @@ describe('a collection whose newest picture is the one to see', () => {
     const assignment = getAssignments(db, frameId).find((x) => x.id === a.id)!;
     const shown = (imageId: number) => db.insert(schema.history).values({ frameId, imageId, shownAt: Date.now(), method: 'push' }).run();
 
+    // The last one added comes first, though its day is older (a random day of the archive).
+    expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(middle);
+    shown(middle);
     expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(newest);
     shown(newest);
-    expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(middle);
+    expect(chooseNextImage(db, getFrame(db, frameId), assignment)).toBe(older);
 
     // The list tells the app, so the schedule editor does not offer an order that would not apply.
     const list = (await app.inject({ url: '/api/collections' })).json() as { id: number; type: string; showsNewest: boolean }[];

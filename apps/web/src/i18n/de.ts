@@ -827,4 +827,11 @@ export const de: Catalogue = {
   'assign.newest_info': "Diese Sammlung füllt sich selbst mit neuen Bildern: Der Canvas zeigt immer das neueste, das er noch nicht gezeigt hat. Hat er alle gezeigt, wählt er eines zufällig.",
   'apod.random_on_video': "An Videotagen ein zufälliges aus dem Archiv",
   'apod.random_on_video_hint': "Ist das Bild des Tages ein Video, kommt das Bild eines zufälligen Tages aus dem Archiv hinzu, statt das letzte zu behalten.",
+  'sources.card_commons': "Das Bild des Tages, von der Community gewählt",
+  'collectionType.commons': "Bild des Tages von Wikimedia Commons",
+  'commons.default_name': "Commons-Bild des Tages",
+  'commons.collection_edit': "Einstellungen für das Bild des Tages",
+  'commons.mode_today_hint': "Jeden Tag wird das neueste Bild des Tages von Wikimedia Commons hinzugefügt.",
+  'commons.mode_random_hint': "Jeden Tag wird das Bild eines zufälligen Tages aus dem Archiv hinzugefügt, seit 2016.",
+  'commons.plate_hint': "Jedes Bild kommt mit seiner Beschreibung (in der Sprache des Hubs, wenn Commons sie hat), seinem Urheber und seiner Lizenz, deren Angabe die Lizenz verlangt. Um sie auf dem Canvas zu sehen, aktiviere „Titel und Text“, wenn du ein Bild an den Canvas sendest oder einen Zeitplan für diese Sammlung erstellst.",
 };

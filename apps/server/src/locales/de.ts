@@ -86,6 +86,7 @@ export const de: Catalogue = {
   weather_key_required: '{service} braucht einen API-Schlüssel (Einstellungen > Wetter)',
   apod_rate_limited: 'Der Testschlüssel der NASA ist aufgebraucht: Trage unter Einstellungen > Fotoquellen deinen eigenen kostenlosen Schlüssel ein',
   apod_config_invalid: 'Ungültige Einstellungen der Sammlung „Bild des Tages“',
+  commons_config_invalid: 'Ungültige Einstellungen der Sammlung „Bild des Tages“ von Wikimedia Commons',
   weather_no_forecast: 'Der Wetterdienst hat keine Vorhersage für diesen Zeitpunkt',
   weather_unavailable: 'Das Wetter konnte nicht abgerufen werden',
   owm_onecall_refused: 'OpenWeatherMap hat den Schlüssel abgelehnt: Er braucht das One-Call-API-Abo',

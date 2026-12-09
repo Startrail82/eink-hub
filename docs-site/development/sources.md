@@ -11,6 +11,7 @@ A **source** is a place pictures come from. Uploads, Immich and AI pictures are 
 | Immich | yes | yes (albums, people, favourites, smart search, memories) |
 | AI | no | yes |
 | NASA picture of the day | no | yes |
+| Wikimedia Commons picture of the day | no | yes |
 
 A **collection** is what a Canvas shows, in two kinds: **hand-picked** (`manual`), with single pictures from any source mixed freely, and **automatic**, with exactly one source and its settings (the collection's `type` says which). Anything that can turn into pictures fits as a source: a calendar, a photo from an RSS feed, values from Home Assistant.
 
@@ -37,6 +38,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 | Immich (`lib/sources/immich.ts`) | yes | yes |
 | AI (`lib/ai/source.ts`) | no | yes |
 | NASA picture of the day (`lib/apod/source.ts`) | no | yes |
+| Wikimedia Commons picture of the day (`lib/commons/source.ts`) | no | yes |
 
 `browse` is a `BrowseCapability`, two functions:
 
@@ -62,7 +64,7 @@ A source is a `Source`, defined in `apps/server/src/lib/sources/index.ts`. What 
 
 A Canvas change waits for `isDue` and `refresh` of a source that is not `generated` or `background` (a quick catch-up, such as Immich's). A source that makes pictures is never waited for: do the slow work in `pregenerate`, which runs in a job of its own.
 
-A collection's settings live in its `config` (JSON). A picture is saved with `saveLocalUpload` (which also takes its `title`, `description`, `credit` and date) and put in the collection with `addItems`, as `lib/ai/generate.ts` and `lib/apod/source.ts` do; `prune` (`lib/collections.ts`) drops the old ones. The pictures in an automatic collection are never listed by the Uploads source.
+A collection's settings live in its `config` (JSON). A picture is saved with `saveLocalUpload` (which also takes its `title`, `description`, `credit` and date) and put in the collection with `addItems`, as `lib/ai/generate.ts`, `lib/apod/source.ts` and `lib/commons/source.ts` do; `prune` (`lib/collections.ts`) drops the old ones. The pictures in an automatic collection are never listed by the Uploads source.
 
 ## The API
 
@@ -101,7 +103,7 @@ The layout follows from what is there:
 
 Both layouts use the Canvas's label colours (`imaging/pill.ts`), including the automatic ones.
 
-A source that knows about its pictures fills `title`, `description` and `credit` when it stores them. This is the case for the NASA picture of the day (`lib/apod/source.ts`), which comes with an explanation and an author. Leave them `NULL` when the source has nothing. Only pictures that have one of these get the plate, and pictures without one keep their render hash.
+A source that knows about its pictures fills `title`, `description` and `credit` when it stores them. This is the case for the pictures of the day of NASA (`lib/apod/source.ts`), which come with an explanation and an author, and of Wikimedia Commons (`lib/commons/source.ts`), whose credit also names the licence, as the licences ask. Leave them `NULL` when the source has nothing. Only pictures that have one of these get the plate, and pictures without one keep their render hash.
 
 ## Links and menu
 

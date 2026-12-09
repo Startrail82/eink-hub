@@ -86,6 +86,7 @@ export const ca: Catalogue = {
   weather_key_required: '{service} necessita una clau d’API (Configuració > Temps)',
   apod_rate_limited: 'La NASA ha esgotat el límit de la clau de prova: afegeix la teva clau gratuïta a Configuració > Fonts de fotos',
   apod_config_invalid: 'Configuració no vàlida de la col·lecció de la imatge del dia',
+  commons_config_invalid: 'Configuració no vàlida de la col·lecció de la imatge del dia de Wikimedia Commons',
   weather_no_forecast: 'El servei del temps no té previsió per a aquell moment',
   weather_unavailable: 'No s’ha pogut consultar el temps',
   owm_onecall_refused: 'OpenWeatherMap ha rebutjat la clau: necessita la subscripció a One Call API',

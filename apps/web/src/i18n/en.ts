@@ -827,4 +827,11 @@ export const en: Messages = {
   'assign.newest_info': "This collection fills itself with new pictures: the Canvas always shows the newest one it has not shown yet. Once it has shown them all, it picks one at random.",
   'apod.random_on_video': "On video days, a random one from the archive",
   'apod.random_on_video_hint': "When the picture of the day is a video, the picture of a random day of the archive is added instead of keeping the last one.",
+  'sources.card_commons': "The picture of the day chosen by its community",
+  'collectionType.commons': "Wikimedia Commons picture of the day",
+  'commons.default_name': "Commons picture of the day",
+  'commons.collection_edit': "Picture of the day settings",
+  'commons.mode_today_hint': "Every day the newest picture of the day of Wikimedia Commons is added.",
+  'commons.mode_random_hint': "Every day the picture of a random day of the archive is added, since 2016.",
+  'commons.plate_hint': "Each picture comes with its description (in the Hub’s language when Commons has it), its author and its licence, which the licence asks to show. To see them on the Canvas, turn on “Title and text” when you send a picture to the Canvas or create a schedule for this collection.",
 };

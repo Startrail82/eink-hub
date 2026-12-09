@@ -827,4 +827,11 @@ export const fr: Catalogue = {
   'assign.newest_info': "Cette collection se remplit seule de nouvelles images : le Canvas affiche toujours la plus récente qu’il n’a pas encore montrée. Quand il les a toutes montrées, il en choisit une au hasard.",
   'apod.random_on_video': "Les jours de vidéo, une au hasard des archives",
   'apod.random_on_video_hint': "Quand l’image du jour est une vidéo, l’image d’un jour pris au hasard dans les archives est ajoutée au lieu de garder la précédente.",
+  'sources.card_commons': "L’image du jour choisie par sa communauté",
+  'collectionType.commons': "Image du jour de Wikimedia Commons",
+  'commons.default_name': "Image du jour de Commons",
+  'commons.collection_edit': "Réglages de l’image du jour",
+  'commons.mode_today_hint': "Chaque jour, la plus récente image du jour de Wikimedia Commons est ajoutée.",
+  'commons.mode_random_hint': "Chaque jour, l’image d’un jour au hasard des archives est ajoutée, depuis 2016.",
+  'commons.plate_hint': "Chaque image arrive avec sa description (dans la langue du Hub quand Commons l’a), son auteur et sa licence, que la licence demande d’afficher. Pour les voir sur le Canvas, activez « Titre et texte » en envoyant une image au Canvas ou en créant une programmation pour cette collection.",
 };
