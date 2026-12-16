@@ -114,7 +114,7 @@ export interface LogEntry {
   data?: Record<string, unknown>;
 }
 
-export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons' | 'unsplash' | 'gphotos';
+export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons' | 'unsplash' | 'gphotos' | 'notifications';
 export type ServiceAction =
   | 'collection_sync'
   | 'ai_generation'
@@ -128,6 +128,8 @@ export type ServiceAction =
   | 'status'
   | 'immich_test'
   | 'unsplash_test'
+  | 'battery_alert'
+  | 'alert_test'
   | 'request';
 
 /** A failure of an outside service, repeats grouped (apps/server/src/lib/servicelog.ts). */
@@ -189,6 +191,8 @@ export interface Frame {
   orientation: 'portrait' | 'landscape';
   rotate: number;
   battery: number | null;
+  /** When the battery crossed the alert threshold (ms); null while it is fine. */
+  batteryLowSince: number | null;
   online: boolean;
   lastSeen: number | null;
   lastInfo: Record<string, unknown> | null;
@@ -324,6 +328,9 @@ export interface Settings {
   defaultFit: FitMode;
   /** Per-Canvas statistics tab on, and battery samples recorded. */
   statsEnabled: boolean;
+  /** Low-battery alerts on, and the level (%) they fire at. */
+  batteryAlerts: boolean;
+  batteryAlertThreshold: number;
   /** People may upload pictures (Settings > Photo sources > Uploads). */
   uploadsEnabled: boolean;
   /** An AI image service is set up (Settings > Photo sources), so AI collections can be made. */
