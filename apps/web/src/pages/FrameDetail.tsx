@@ -61,7 +61,7 @@ export function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.Rea
 function NextChange({ frame: f }: { frame: Frame }) {
   const { t } = useI18n();
   if (!f.assignments.length) return <>—</>;
-  if (isPaused(f)) return <TwoLines main={t('pause.pill')} sub={t('pause.until', { date: dateTime(f.pausedUntil) })} />;
+  if (isPaused(f)) return <TwoLines main={t('pause.pill')} sub={f.pausedUntil ? t('pause.until', { date: dateTime(f.pausedUntil) }) : undefined} />;
   const running = f.assignments.filter((x) => x.enabled);
   if (!running.length) return <>{t('scheduleView.paused')}</>;
   // With several schedules: the one that changes first (one waiting for the Canvas counts as first).

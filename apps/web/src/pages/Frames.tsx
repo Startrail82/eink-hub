@@ -122,7 +122,7 @@ function FrameCard({ frame, sort }: { frame: Frame; sort?: SortControls }) {
           </span>
         </div>
         {isPaused(frame) ? (
-          <p className="text-[13px] text-muted">{t('pause.banner', { date: dateTime(frame.pausedUntil) })}</p>
+          <p className="text-[13px] text-muted">{frame.pausedUntil ? t('pause.banner', { date: dateTime(frame.pausedUntil) }) : t('pause.banner_forever')}</p>
         ) : frame.mode === 'pull' && frame.nextWake ? (
           <p className="text-[13px] text-muted">{sentence(t('canvas.next_wake_short', { when: relativeTime(frame.nextWake) }))}</p>
         ) : null}

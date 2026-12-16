@@ -22,7 +22,7 @@ import { parsePlace } from '../lib/location.js';
 import { recordServiceError } from '../lib/servicelog.js';
 import { PAIR_WINDOW_MS } from '../upstream/virtual.js';
 import { remakeForResize } from '../lib/weather/report.js';
-import { framePausedUntil, parsePauseUntil, pausePlans, resumePlans } from '../lib/pause.js';
+import { framePause, parsePauseEnd, pausePlans, resumePlans } from '../lib/pause.js';
 
 /** Every Canvas, in the order chosen in Mis Canvas › Ordenar. */
 export const listFrames = (db: DB) => db.select().from(schema.frames).orderBy(asc(schema.frames.position), asc(schema.frames.id)).all();
@@ -99,8 +99,8 @@ export function publicFrame(ctx: Ctx, f: Frame) {
     // The schedule that changes next (for clients with one schedule per Canvas), and all of them.
     assignment: getAssignment(ctx.db, f.id) ?? null,
     assignments,
-    // Paused for a while: no schedule runs, and the first resumes by itself then (see lib/pause.ts).
-    pausedUntil: framePausedUntil(assignments),
+    // Paused: no schedule runs and some were paused with the Canvas; until when, or null (see lib/pause.ts).
+    ...framePause(assignments),
   };
 }
 
@@ -296,14 +296,15 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
     return listFrames(db).map((f) => publicFrame(ctx, f));
   });
 
-  // Pause a Canvas, or all of them, until a set time (#91): their running schedules are paused
-  // until then (and resume by themselves). Resuming brings back the schedules paused for a while;
-  // those kept aside with no end stay paused. `skipped`: collections left paused because they would clash.
+  // Pause a Canvas, or all of them (#91): their running schedules are paused with it, until a set
+  // time (then they resume by themselves) or with no end (`until` null). Resuming brings back the
+  // schedules paused with the Canvas; those paused on their own stay paused. `skipped`: collections
+  // left paused because they would clash.
   const skippedNames = (left: { collectionId: number }[]) =>
     left.map((a) => db.select({ name: schema.collections.name }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.name ?? '');
   app.put<{ Params: { id: string }; Body: { until?: unknown } }>('/api/frames/:id/pause', async (req) => {
     const frame = getFrame(db, +req.params.id);
-    pausePlans(db, parsePauseUntil(req.body?.until), [frame.id]);
+    pausePlans(db, parsePauseEnd(req.body?.until), { frameIds: [frame.id], withCanvas: true });
     return publicFrame(ctx, getFrame(db, frame.id));
   });
   app.delete<{ Params: { id: string } }>('/api/frames/:id/pause', async (req) => {
@@ -312,7 +313,7 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
     return { ...publicFrame(ctx, getFrame(db, frame.id)), skipped };
   });
   app.put<{ Body: { until?: unknown } }>('/api/frames/pause', async (req) => {
-    pausePlans(db, parsePauseUntil(req.body?.until));
+    pausePlans(db, parsePauseEnd(req.body?.until), { withCanvas: true });
     return listFrames(db).map((f) => publicFrame(ctx, f));
   });
   app.delete('/api/frames/pause', async () => {

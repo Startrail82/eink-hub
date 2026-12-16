@@ -6,6 +6,7 @@ let locale = 'en-GB';
 export function setFormatLocale(l: string) {
   locale = l;
 }
+export const formatLocale = () => locale;
 
 /**
  * Some browsers (e.g. Chromium/Electron builds with reduced ICU) have no Basque data and

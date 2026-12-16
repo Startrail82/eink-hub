@@ -10,7 +10,7 @@ import { addItems, dropItems, getCollection, manualCollection, refreshCount, syn
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
 import { checkSchedule, overview } from '../lib/plan.js';
-import { parsePauseUntil } from '../lib/pause.js';
+import { parsePauseEnd, pausePlans } from '../lib/pause.js';
 import { DEFAULT_SCHEDULE, MEMORIES_SCHEDULE, firstRun, isFrequent, parseSchedule, upcoming, type Schedule } from '../lib/schedule.js';
 import { deleteImage, frameAspect, getCrop, getImage, imageThumbnail, isCropRect, loadSource, readRender, renderFor, saveLocalUpload, setCrop } from '../lib/images.js';
 import { formatMime, thumbnail } from '../imaging/pipeline.js';
@@ -334,7 +334,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   app.patch<{ Params: { id: string }; Body: { enabled?: boolean; until?: unknown } }>('/api/assignments/:id', async (req) => {
     const prev = getAssignmentById(db, +req.params.id);
     const enabled = req.body?.enabled === true;
-    return setEnabled(prev, enabled, requestLang(req, db), enabled ? null : pauseEnd(req.body?.until));
+    return setEnabled(prev, enabled, requestLang(req, db), enabled ? null : parsePauseEnd(req.body?.until));
   });
   app.delete<{ Params: { id: string } }>('/api/assignments/:id', async (req) => {
     db.delete(schema.assignments).where(eq(schema.assignments.id, getAssignmentById(db, +req.params.id).id)).run();
@@ -346,9 +346,6 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const days = Math.min(31, Math.max(1, Math.floor(Number(req.query.days)) || 7));
     return overview(db, getFrame(db, +req.params.frameId).id, days);
   });
-
-  /** The end of a schedule's pause: none (until resumed by hand), or a valid time ahead. */
-  const pauseEnd = (until: unknown) => (until == null ? null : parsePauseUntil(until));
 
   /**
    * Pause or resume one schedule; paused until `until` (ms), or until resumed by hand when null.
@@ -363,7 +360,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     if (resumed) assertNoClash(prev.frameId, { id: prev.id, schedule: prev.schedule, ...window, nextChange }, lang);
     return db
       .update(schema.assignments)
-      .set({ enabled, pausedUntil: enabled ? null : until, ...(stale ? { nextChange } : {}) })
+      // Paused or resumed on its own: no longer tied to a pause of its Canvas.
+      .set({ enabled, pausedUntil: enabled ? null : until, pausedWithCanvas: false, ...(stale ? { nextChange } : {}) })
       .where(eq(schema.assignments.id, prev.id))
       .returning()
       .get();
@@ -373,8 +371,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   // With `until` (ms) they resume by themselves at that time. Those paused already are left as
   // they are: one kept aside by hand (an alternative) must not start by itself.
   app.post<{ Body: { until?: unknown } }>('/api/assignments/pause-all', async (req) => {
-    const until = pauseEnd(req.body?.until);
-    db.update(schema.assignments).set({ enabled: false, pausedUntil: until }).where(eq(schema.assignments.enabled, true)).run();
+    pausePlans(db, parsePauseEnd(req.body?.until), { withCanvas: false });
     return { ok: true };
   });
   /**

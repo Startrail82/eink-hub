@@ -4,17 +4,17 @@ import { api, type Assignment, type Frame } from '../lib/api';
 import { dateTime, relativeTime } from '../lib/format';
 import { useAction } from '../lib/hooks';
 import { useI18n, type MsgKey } from '../i18n';
-import { Button, Field, Modal, Pill, cx, inputClass } from './ui';
+import { DateTimeField } from './DateTimeField';
+import { Button, Field, Modal, Pill, cx } from './ui';
 
 /**
  * Pausing (#91) lives on the schedules: a schedule is paused until a set time (it resumes by
- * itself) or with no end (kept aside until resumed by hand). Pausing a Canvas pauses its running
- * schedules until a set time, so a schedule looks the same however it was paused. A Canvas
- * counts as paused while none of its schedules runs and one waits for a set time: the hub sends
- * that time as `pausedUntil`.
+ * itself) or with no end (until resumed by hand). Pausing a Canvas pauses its running schedules
+ * the same way, so a schedule looks the same however it was paused. The hub says whether a
+ * Canvas is paused (`paused`) and until when (`pausedUntil`, null with no end).
  */
 
-export const isPaused = (f: Pick<Frame, 'pausedUntil'>, now = Date.now()) => f.pausedUntil != null && f.pausedUntil > now;
+export const isPaused = (f: Pick<Frame, 'paused'>) => f.paused;
 
 const HOUR = 3600_000;
 const CHOICES: { value: string; label: MsgKey; ms?: number }[] = [
@@ -23,33 +23,30 @@ const CHOICES: { value: string; label: MsgKey; ms?: number }[] = [
   { value: 'd3', label: 'pause.d3', ms: 3 * 24 * HOUR },
   { value: 'w1', label: 'pause.w1', ms: 7 * 24 * HOUR },
   { value: 'custom', label: 'pause.custom' },
+  { value: 'forever', label: 'pause.forever' },
 ];
-const FOREVER: { value: string; label: MsgKey; ms?: number } = { value: 'forever', label: 'pause.forever' };
-
-const pad = (n: number) => String(n).padStart(2, '0');
-/** The value of a datetime-local input, in local time. */
-const localInput = (ms: number) => {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
+const MAX = 366 * 24 * HOUR;
 
 /** What a pause dialog pauses. */
 export type PauseTarget = { frame: Frame } | { allFrames: true } | { plan: Assignment; name: string } | { allPlans: true };
 
 /**
- * Asks how long to pause, then pauses. Schedules can also be paused with no end (`forever`):
- * kept aside until resumed by hand. A Canvas is always paused for a while.
+ * The one way to pause, for a Canvas, all of them, a schedule or all schedules: asks for how long
+ * (a set time, then it resumes by itself, or with no end, until resumed by hand), then pauses.
  */
 export function PauseDialog({ target, open, onClose }: { target: PauseTarget; open: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const plans = 'plan' in target || 'allPlans' in target;
-  const choices = plans ? [...CHOICES, FOREVER] : CHOICES;
   const [choice, setChoice] = useState('d1');
-  const [custom, setCustom] = useState(() => localInput(Date.now() + 24 * HOUR));
-  const picked = choices.find((c) => c.value === choice)!;
-  const forever = choice === 'forever';
-  const until = forever ? null : picked.ms ? Date.now() + picked.ms : new Date(custom).getTime();
-  const valid = until === null || (Number.isFinite(until) && until > Date.now() && until <= Date.now() + 366 * 24 * HOUR);
+  const [custom, setCustom] = useState(() => {
+    // Tomorrow at this hour, on the hour.
+    const d = new Date(Date.now() + 24 * HOUR);
+    d.setMinutes(0, 0, 0);
+    return d.getTime();
+  });
+  const picked = CHOICES.find((c) => c.value === choice)!;
+  const until = choice === 'forever' ? null : picked.ms ? Date.now() + picked.ms : custom;
+  const valid = until === null || (until > Date.now() && until <= Date.now() + MAX);
   const save = useAction(
     () =>
       'frame' in target
@@ -62,9 +59,13 @@ export function PauseDialog({ target, open, onClose }: { target: PauseTarget; op
     {
       success:
         'frame' in target
-          ? t('pause.done', { date: dateTime(until) })
+          ? until === null
+            ? t('pause.done_forever')
+            : t('pause.done', { date: dateTime(until) })
           : 'allFrames' in target
-            ? t('pause.done_all', { date: dateTime(until) })
+            ? until === null
+              ? t('pause.done_all_forever')
+              : t('pause.done_all', { date: dateTime(until) })
             : 'plan' in target
               ? t('plan.paused')
               : t('plan.paused_all'),
@@ -84,7 +85,7 @@ export function PauseDialog({ target, open, onClose }: { target: PauseTarget; op
         <p className="text-sm text-ink-2">{t(plans ? 'plan.pause_hint' : 'pause.hint')}</p>
         <Field label={t('pause.for')} group>
           <div className="flex w-full flex-wrap gap-1.5 rounded-[20px] border border-line/60 bg-surface-2 p-1">
-            {choices.map((c) => (
+            {CHOICES.map((c) => (
               <button
                 key={c.value}
                 type="button"
@@ -102,7 +103,7 @@ export function PauseDialog({ target, open, onClose }: { target: PauseTarget; op
         </Field>
         {choice === 'custom' && (
           <Field label={t('pause.until_label')}>
-            <input type="datetime-local" className={inputClass} value={custom} min={localInput(Date.now())} onChange={(e) => setCustom(e.target.value)} />
+            <DateTimeField value={custom} onChange={setCustom} min={Date.now()} max={Date.now() + MAX} />
           </Field>
         )}
         <p className="text-sm font-medium text-ink-2">
@@ -133,8 +134,10 @@ export function PausedBanner({ frame }: { frame: Frame }) {
       <div className="flex min-w-0 items-start gap-2.5">
         <Pause className="mt-0.5 size-4 shrink-0" />
         <div className="min-w-0">
-          <p className="text-sm font-semibold">{t('pause.banner', { date: dateTime(frame.pausedUntil) })}</p>
-          <p className="text-[13px] opacity-80">{t('pause.banner_hint', { when: relativeTime(frame.pausedUntil) })}</p>
+          <p className="text-sm font-semibold">{frame.pausedUntil ? t('pause.banner', { date: dateTime(frame.pausedUntil) }) : t('pause.banner_forever')}</p>
+          <p className="text-[13px] opacity-80">
+            {frame.pausedUntil ? t('pause.banner_hint', { when: relativeTime(frame.pausedUntil) }) : t('pause.banner_forever_hint')}
+          </p>
         </div>
       </div>
       <Button size="sm" icon={<Play className="size-4" />} loading={resume.isPending} onClick={() => resume.mutate(undefined)}>
@@ -145,7 +148,7 @@ export function PausedBanner({ frame }: { frame: Frame }) {
 }
 
 /** The chip on a paused Canvas's cards. */
-export function PausedPill({ frame }: { frame: Pick<Frame, 'pausedUntil'> }) {
+export function PausedPill({ frame }: { frame: Pick<Frame, 'paused'> }) {
   const { t } = useI18n();
   if (!isPaused(frame)) return null;
   return (

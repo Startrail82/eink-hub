@@ -45,12 +45,41 @@ const resume = (id: number) => app.inject({ method: 'DELETE', url: `/api/frames/
 describe('pausing a Canvas', () => {
   it('only takes an end in the future, at most a year away', async () => {
     const { id } = await pullCanvas('Limits');
-    for (const until of [Date.now() - 1000, Date.now() + 400 * 24 * HOUR, 'soon', null]) expect((await pause(id, until)).statusCode).toBe(400);
+    for (const until of [Date.now() - 1000, Date.now() + 400 * 24 * HOUR, 'soon']) expect((await pause(id, until)).statusCode).toBe(400);
     const until = Date.now() + 2 * HOUR;
     const res = await pause(id, until);
     expect(res.statusCode).toBe(200);
-    expect(res.json().pausedUntil).toBe(until);
-    expect((await resume(id)).json().pausedUntil).toBeNull();
+    expect(res.json()).toMatchObject({ paused: true, pausedUntil: until });
+    expect((await resume(id)).json()).toMatchObject({ paused: false, pausedUntil: null });
+  });
+
+  it('can be paused with no end, until resumed, leaving alone a schedule paused on its own', async () => {
+    const c = await pullCanvas('No end');
+    const collectionId = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'No end 2', type: 'manual' } })).json().id as number;
+    const aside = (await app.inject({ method: 'POST', url: `/api/frames/${c.id}/assignments`, payload: { collectionId, schedule: cron('0 19 * * *') } })).json().assignment;
+    await app.inject({ method: 'PATCH', url: `/api/assignments/${aside.id}`, payload: { enabled: false } });
+    const find = (id: number) => getAssignments(db, c.id).find((a) => a.id === id)!;
+    // Paused on its own only: the Canvas does not count as paused.
+    expect((await app.inject({ url: `/api/frames/${c.id}` })).json()).toMatchObject({ paused: false });
+    expect((await pause(c.id, null)).json()).toMatchObject({ paused: true, pausedUntil: null });
+    expect(find(c.assignmentId)).toMatchObject({ enabled: false, pausedUntil: null, pausedWithCanvas: true });
+    expect(find(aside.id).pausedWithCanvas).toBe(false);
+    await tick(ctx); // no end: nothing resumes by itself
+    expect(find(c.assignmentId).enabled).toBe(false);
+    expect((await resume(c.id)).json()).toMatchObject({ paused: false });
+    expect(find(c.assignmentId)).toMatchObject({ enabled: true, pausedWithCanvas: false });
+    expect(find(aside.id).enabled).toBe(false);
+  });
+
+  it('a schedule resumed on its own is no longer tied to the Canvas pause', async () => {
+    const c = await pullCanvas('Untie');
+    await pause(c.id, null);
+    await app.inject({ method: 'PATCH', url: `/api/assignments/${c.assignmentId}`, payload: { enabled: true } });
+    await app.inject({ method: 'PATCH', url: `/api/assignments/${c.assignmentId}`, payload: { enabled: false } });
+    expect(getAssignments(db, c.id)[0]).toMatchObject({ enabled: false, pausedWithCanvas: false });
+    expect((await app.inject({ url: `/api/frames/${c.id}` })).json()).toMatchObject({ paused: false });
+    await resume(c.id);
+    expect(getAssignments(db, c.id)[0].enabled).toBe(false);
   });
 
   it('is an everyday action, not an admin one', () => {

@@ -519,8 +519,8 @@ paths:
   /api/frames/pause:
     put:
       tags: [Frames]
-      summary: Pause every frame until a set time
-      description: Pauses every running schedule until then. See `PUT /api/frames/{id}/pause`.
+      summary: Pause every frame
+      description: Pauses every running schedule with its frame, until a set time or with no end. See `PUT /api/frames/{id}/pause`.
       security: [{ session: [] }]
       requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
       responses:
@@ -531,7 +531,7 @@ paths:
     delete:
       tags: [Frames]
       summary: Resume every paused frame
-      description: Resumes every schedule paused until a set time; those paused with no end stay paused.
+      description: Resumes every schedule paused with its frame; those paused on their own stay paused.
       security: [{ session: [] }]
       responses:
         '200':
@@ -548,11 +548,12 @@ paths:
       - { name: id, in: path, required: true, schema: { type: integer } }
     put:
       tags: [Frames]
-      summary: Pause a frame until a set time
+      summary: Pause a frame
       description: |
-        Pauses every running schedule of the frame until then (see `PATCH /api/assignments/{id}`): they make no changes
-        and a frame that pulls is not woken for them; photos sent by hand still show. Each resumes by itself when the time
-        comes, and a change that fell due meanwhile counts again from that moment.
+        Pauses every running schedule of the frame (see `PATCH /api/assignments/{id}`), marked `pausedWithCanvas`: they
+        make no changes and a frame that pulls is not woken for them; photos sent by hand still show. With `until` each
+        resumes by itself when the time comes, and a change that fell due meanwhile counts again from that moment;
+        without, they stay paused until the frame is resumed.
       security: [{ session: [] }]
       requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
       responses:
@@ -562,7 +563,7 @@ paths:
       tags: [Frames]
       summary: Resume a frame now
       description: |
-        Resumes its schedules paused until a set time (those paused with no end stay paused). A change that fell due
+        Resumes its schedules paused with the frame (those paused on their own stay paused). A change that fell due
         while paused counts again from now. `skipped`: collections of schedules left paused because they would clash.
       security: [{ session: [] }]
       responses:
@@ -1930,9 +1931,8 @@ components:
         application/json:
           schema:
             type: object
-            required: [until]
             properties:
-              until: { type: integer, description: End of the pause (ms). In the future, at most a year away }
+              until: { type: [integer, 'null'], description: 'End of the pause (ms), in the future and at most a year away. Null or left out: no end, paused until resumed' }
   responses:
     Ok:
       description: Done
@@ -2012,7 +2012,8 @@ components:
         lastSeen: { type: [integer, 'null'] }
         mode: { type: string, enum: [push, pull] }
         nextWake: { type: [integer, 'null'] }
-        pausedUntil: { type: [integer, 'null'], description: 'Paused for a while: no schedule runs and the first resumes by itself at this time (ms). Null = not paused' }
+        paused: { type: boolean, description: 'Paused: no schedule runs and some were paused with the Canvas' }
+        pausedUntil: { type: [integer, 'null'], description: 'While paused, when the first of them resumes by itself (ms); null with no end or when not paused' }
         upstreamToken: { type: string, description: The frame's token for device endpoints }
         wakeModel: { type: string, enum: [ble, cloud, scheduled-pull, notify] }
         capabilities:
@@ -2110,6 +2111,7 @@ components:
             nextChange: { type: [integer, 'null'], description: 'When it changes next (ms); null = as soon as possible' }
             lastChange: { type: [integer, 'null'] }
             pausedUntil: { type: [integer, 'null'], description: 'Paused (enabled false) until this time (ms), when it resumes by itself; null = until resumed by hand' }
+            pausedWithCanvas: { type: boolean, description: 'Paused by pausing its Canvas: resuming the Canvas resumes it' }
     CollectionType:
       type: string
       enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod, commons, unsplash, gphotos, weather]

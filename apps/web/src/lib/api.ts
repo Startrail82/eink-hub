@@ -73,6 +73,8 @@ export interface Assignment {
   enabled: boolean;
   /** Paused (`enabled` false) until this time, when it resumes by itself; null = until resumed by hand. */
   pausedUntil: number | null;
+  /** Paused by pausing its Canvas: resuming the Canvas resumes it. */
+  pausedWithCanvas: boolean;
   lastChange: number | null;
 }
 
@@ -213,7 +215,9 @@ export interface Frame {
   resolutionReported: boolean;
   /** How the frame around it looks in the mockups. */
   appearance: FrameAppearance;
-  /** Paused for a while: no schedule runs and the first resumes by itself at this time (ms). Null = not paused. */
+  /** Paused: no schedule runs and some were paused with the Canvas. */
+  paused: boolean;
+  /** While paused, when the first of them resumes by itself (ms); null with no end. */
   pausedUntil: number | null;
 }
 

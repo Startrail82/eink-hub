@@ -35,7 +35,7 @@ export function Timeline({ frames, showFrame = false, compact = false, assignmen
   const covers = new Map(collections.data?.map((c) => [c.id, c.coverImageId]));
   const overviews = useQueries({
     queries: frames.map((frame) => ({
-      queryKey: ['frames', frame.id, 'overview', frame.pausedUntil, frame.assignments.map((a) => `${a.id}:${a.enabled}:${a.pausedUntil}:${a.collectionId}:${a.nextChange}:${JSON.stringify(a.schedule)}`).join('|')],
+      queryKey: ['frames', frame.id, 'overview', frame.paused, frame.pausedUntil, frame.assignments.map((a) => `${a.id}:${a.enabled}:${a.pausedUntil}:${a.collectionId}:${a.nextChange}:${JSON.stringify(a.schedule)}`).join('|')],
       queryFn: () => api.get<OverviewDay[]>(`/api/frames/${frame.id}/overview?days=${DAYS}`),
       refetchInterval: 60_000,
     })),
