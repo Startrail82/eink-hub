@@ -308,6 +308,20 @@ export const migrations: string[] = [
   ALTER TABLE assignments ADD COLUMN paused_until INTEGER;
   ALTER TABLE assignments ADD COLUMN paused_with_canvas INTEGER NOT NULL DEFAULT 0;
   `,
+  // v22: low-battery alerts (#92). battery_low_since: when the battery first dropped under the
+  // threshold (NULL = not low, or already recovered), so one alert goes out per low spell.
+  // push_subscriptions: browser Web Push endpoints, one row per browser, removed with their user.
+  `
+  ALTER TABLE frames ADD COLUMN battery_low_since INTEGER;
+  CREATE TABLE push_subscriptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {
