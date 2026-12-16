@@ -63,13 +63,19 @@ function testMessage(db: DB): AlertMessage {
   };
 }
 
+/** Header values must be Latin-1 for fetch; anything else goes as RFC 2047 (ntfy decodes it), the full text stays in the body. */
+function headerValue(text: string): string {
+  // eslint-disable-next-line no-control-regex
+  return /^[\x00-\x7f]*$/.test(text) ? text : `=?UTF-8?B?${Buffer.from(text, 'utf8').toString('base64')}?=`;
+}
+
 /** POST the alert as JSON; the headers make ntfy-style services show it as a notification. */
 export async function sendWebhook(url: string, msg: AlertMessage, fetchImpl: typeof fetch = fetch): Promise<void> {
   let res: Response;
   try {
     res = await fetchImpl(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', Title: msg.title, Tags: 'battery', Click: msg.url },
+      headers: { 'content-type': 'application/json', Title: headerValue(msg.title), Tags: 'battery', Click: headerValue(msg.url) },
       body: JSON.stringify(msg),
       signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
     });

@@ -54,6 +54,17 @@ describe('notify', () => {
     expect(JSON.parse(init.body as string)).toEqual(msg);
   });
 
+  it('webhook title with non-Latin characters is RFC 2047 encoded in the header only', async () => {
+    const msg = { ...batteryMessage(db, frame, 18), title: 'バッテリー残量低下: 🖼 Cocina' };
+    const f = vi.fn(async () => new Response('ok', { status: 200 }));
+    await sendWebhook('https://ntfy.sh/x', msg, f as unknown as typeof fetch);
+    const init = (f.mock.calls[0] as unknown as [string, RequestInit])[1];
+    const h = init.headers as Record<string, string>;
+    expect(h.Title).toBe(`=?UTF-8?B?${Buffer.from(msg.title, 'utf8').toString('base64')}?=`);
+    expect(h.Title).toMatch(/^[\x00-\x7f]*$/);
+    expect(JSON.parse(init.body as string).title).toBe(msg.title);
+  });
+
   it('webhook failure is logged, not thrown', async () => {
     setSetting(db, 'batteryAlertWebhook', 'https://ntfy.sh/x');
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('down'))));
