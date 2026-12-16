@@ -1,3 +1,4 @@
+import { CheckCircle2, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
@@ -10,6 +11,11 @@ interface AlertSettings {
   enabled: boolean;
   threshold: number;
   webhook: string;
+}
+
+interface TestResult {
+  push: { sent: number; failed: number };
+  webhook: 'ok' | 'none' | 'error';
 }
 
 /** Per-device push (everyone) and the low-battery alert settings (admins). */
@@ -62,10 +68,10 @@ function AlertFields() {
     (patch: Partial<AlertSettings>) => api.put<AlertSettings>('/api/settings/alerts', patch),
     { success: t('common.saved'), invalidate: [['settings'], ['frames']] },
   );
-  const test = useAction(() => api.post<{ push: { sent: number; failed: number }; webhook: 'ok' | 'none' | 'error' }>('/api/settings/alerts/test'), {
-    success: (r) => t('settings.notify_test_result', { sent: r.push.sent, failed: r.push.failed, webhook: t(`settings.notify_webhook_${r.webhook}` as MsgKey) }),
-    invalidate: [],
-  });
+  // The result stays on the card, above the buttons, like the other "Test" buttons in Settings.
+  const [result, setResult] = useState<TestResult | null>(null);
+  const test = useAction(() => api.post<TestResult>('/api/settings/alerts/test'), { invalidate: [] });
+  const resultOk = !!result && result.push.failed === 0 && result.webhook !== 'error';
   return (
     <div className="mt-6 space-y-5 border-t border-line/60 pt-6">
       <Toggle
@@ -86,11 +92,19 @@ function AlertFields() {
           <input className={inputClass} type="url" placeholder="https://ntfy.sh/…" value={webhook} onChange={(e) => setWebhook(e.target.value)} />
         </Field>
       </div>
+      {result && (
+        <p className={`flex items-center gap-2 text-sm font-medium ${resultOk ? 'text-leaf' : 'text-red-600'}`}>
+          {resultOk ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {t('settings.notify_test_result', { sent: result.push.sent, failed: result.push.failed, webhook: t(`settings.notify_webhook_${result.webhook}` as MsgKey) })}
+          </span>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <Button loading={save.isPending} onClick={() => save.mutate({ threshold: Number(threshold), webhook: webhook.trim() })}>
+        <Button variant="primary" loading={save.isPending} onClick={() => save.mutate({ threshold: Number(threshold), webhook: webhook.trim() })}>
           {t('common.save')}
         </Button>
-        <Button variant="ghost" loading={test.isPending} onClick={() => test.mutate(undefined)}>
+        <Button loading={test.isPending} onClick={() => test.mutate(undefined, { onSuccess: setResult })}>
           {t('settings.notify_test')}
         </Button>
       </div>
