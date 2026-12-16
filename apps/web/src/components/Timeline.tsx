@@ -1,11 +1,11 @@
 import { useQueries } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Frame as FrameIcon, Images } from 'lucide-react';
+import { Frame as FrameIcon, Hourglass, Images } from 'lucide-react';
 import { api, thumbUrl, type Frame, type OverviewDay } from '../lib/api';
 import { useCollections } from '../lib/hooks';
 import { clock, dayTitle } from '../lib/format';
 import { useI18n } from '../i18n';
-import { Spinner, cx } from './ui';
+import { Pill, Spinner, cx } from './ui';
 
 const localKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -92,8 +92,9 @@ export function Timeline({ frames, showFrame = false, compact = false, assignmen
               )}
               {day.items.map((i) => (
                 <li key={`${i.assignmentId}-${i.at}`} className="flex items-center gap-3">
-                  <span className={cx(timeCol, 'shrink-0 text-right font-bold tabular-nums', compact ? 'text-xs' : 'text-sm', i.pending && 'text-warn')}>
-                    {i.pending ? t('detail.pending') : clock(i.at)}
+                  {/* A waiting change has no time: an hourglass here (the word would not fit), "Pending" in the row. */}
+                  <span className={cx(timeCol, 'flex shrink-0 justify-end font-bold tabular-nums', compact ? 'text-xs' : 'text-sm', i.pending && 'text-warn')}>
+                    {i.pending ? <Hourglass className="size-4" aria-label={t('detail.pending')} /> : clock(i.at)}
                   </span>
                   <span className={cx('relative z-10 ml-[2px] size-2 shrink-0 rounded-full ring-4 ring-surface', i.pending ? 'bg-warn' : 'bg-muted')} />
                   {/* Two targets per change: the schedule (cover and name) and, with every Canvas, the Canvas. */}
@@ -104,6 +105,11 @@ export function Timeline({ frames, showFrame = false, compact = false, assignmen
                     >
                       <Cover imageId={covers.get(i.collectionId)} compact={compact} />
                       <span className={cx('truncate font-semibold text-ink-2', compact ? 'text-xs' : 'text-sm')}>{i.collection}</span>
+                      {i.pending && (
+                        <Pill tone="warn" className="ml-auto shrink-0">
+                          {t('detail.pending')}
+                        </Pill>
+                      )}
                     </Link>
                     {showFrame && (
                       <Link
