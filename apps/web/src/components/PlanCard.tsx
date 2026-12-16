@@ -50,9 +50,11 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame:
   return (
     <Card
       className={cx(
-        // No shadow, like the other list rows (`!`: Card's own shadow-soft wins otherwise).
-        'group relative flex items-center gap-3 p-4 shadow-none! transition hover:bg-surface-2 sm:gap-5 sm:pr-5',
-        !a.enabled && 'border-dashed border-line',
+        // Like the rows of the timeline: a filled row with no border or shadow that darkens on hover.
+        // (`!`: Card's own background, border and shadow win otherwise.)
+        'group relative flex items-center gap-3 rounded-2xl! border-transparent! bg-surface-2! p-4 shadow-none! transition hover:bg-line! sm:gap-5 sm:pr-5',
+        // Paused: a dashed outline as well.
+        !a.enabled && 'border-dashed border-line!',
       )}
     >
       <Link
