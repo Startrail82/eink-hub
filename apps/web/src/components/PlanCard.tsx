@@ -50,9 +50,9 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame:
   return (
     <Card
       className={cx(
-        'group relative flex items-center gap-3 p-4 transition hover:bg-surface-2 sm:gap-5 sm:pr-5',
-        // Opaque: a see-through card would show the shadow of the card above it.
-        !a.enabled && 'border-dashed border-line shadow-none',
+        // No shadow, like the other list rows.
+        'group relative flex items-center gap-3 p-4 shadow-none transition hover:bg-surface-2 sm:gap-5 sm:pr-5',
+        !a.enabled && 'border-dashed border-line',
       )}
     >
       <Link
