@@ -83,14 +83,15 @@ export function Timeline({ frames, showFrame = false, compact = false, assignmen
               </h3>
             </div>
             <ol className={cx(compact ? 'mt-1.5 space-y-1.5' : 'mt-2 space-y-2')}>
-              {isToday && (
-                <li className="flex items-center gap-3">
+              {/* Today: changes still waiting for the Canvas were due already, so they come before "now"; then the coming ones. */}
+              {[...day.items.filter((i) => i.pending), ...(isToday ? (['now'] as const) : []), ...day.items.filter((i) => !i.pending)].map((i) =>
+                i === 'now' ? (
+                <li key="now" className="flex items-center gap-3">
                   <span className={cx(timeCol, 'shrink-0 text-right text-[11px] font-bold tracking-wider text-accent uppercase')}>{t('timeline.now')}</span>
                   <span className="relative z-10 ml-[3px] size-1.5 shrink-0 rounded-full bg-accent" />
                   <span className="h-px flex-1 bg-accent/40" />
                 </li>
-              )}
-              {day.items.map((i) => (
+                ) : (
                 <li key={`${i.assignmentId}-${i.at}`} className="flex items-center gap-3">
                   {/* A waiting change has no time: an hourglass here (the word would not fit), "Pending" in the row. */}
                   <span className={cx(timeCol, 'flex shrink-0 justify-end font-bold tabular-nums', compact ? 'text-xs' : 'text-sm', i.pending && 'text-warn')}>
