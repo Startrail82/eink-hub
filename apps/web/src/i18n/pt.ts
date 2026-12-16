@@ -961,4 +961,8 @@ export const pt: Catalogue = {
   "settings.push_unsupported": "Este navegador não suporta notificações push.",
   "logs.action_battery_alert": "Aviso de bateria fraca",
   "logs.action_alert_test": "Teste de avisos",
+  "settings.push_denied": "As notificações estão bloqueadas. Permita-as para este site nas definições do navegador.",
+  "settings.notify_webhook_ok": "enviado",
+  "settings.notify_webhook_none": "não configurado",
+  "settings.notify_webhook_error": "erro",
 };

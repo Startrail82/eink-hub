@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useAction } from '../lib/hooks';
-import { useI18n } from '../i18n';
-import { currentSubscription, pushSupport, subscribePush, unsubscribePush } from '../lib/push';
+import { useI18n, type MsgKey } from '../i18n';
+import { PushDeniedError, currentSubscription, pushSupport, subscribePush, unsubscribePush } from '../lib/push';
 import { useIsAdmin } from '../lib/me';
 import { Button, Card, Field, Toggle, fieldWidth, inputClass } from './ui';
 
@@ -20,7 +20,17 @@ function PushBlock() {
   useEffect(() => {
     if (support === 'ok') currentSubscription().then((s) => setOn(!!s), () => setOn(false));
   }, [support]);
-  const toggle = useAction(async (enable: boolean) => (enable ? subscribePush() : unsubscribePush()).then(() => setOn(enable)), { invalidate: [] });
+  const toggle = useAction(
+    async (enable: boolean) => {
+      try {
+        await (enable ? subscribePush() : unsubscribePush());
+        setOn(enable);
+      } catch (e) {
+        throw e instanceof PushDeniedError ? new Error(t('settings.push_denied')) : e;
+      }
+    },
+    { invalidate: [] },
+  );
   if (support !== 'ok') {
     const msg = { insecure: t('settings.push_insecure'), 'ios-install': t('settings.push_ios'), unsupported: t('settings.push_unsupported') }[support];
     return <p className="text-sm text-muted">{msg}</p>;
@@ -52,7 +62,7 @@ function AlertFields() {
     { success: t('common.saved'), invalidate: [['settings'], ['frames']] },
   );
   const test = useAction(() => api.post<{ push: { sent: number; failed: number }; webhook: 'ok' | 'none' | 'error' }>('/api/settings/alerts/test'), {
-    success: (r) => t('settings.notify_test_result', { sent: r.push.sent, failed: r.push.failed, webhook: r.webhook }),
+    success: (r) => t('settings.notify_test_result', { sent: r.push.sent, failed: r.push.failed, webhook: t(`settings.notify_webhook_${r.webhook}` as MsgKey) }),
     invalidate: [],
   });
   return (

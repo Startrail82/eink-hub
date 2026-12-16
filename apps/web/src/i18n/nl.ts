@@ -961,4 +961,8 @@ export const nl: Catalogue = {
   "settings.push_unsupported": "Deze browser ondersteunt geen pushmeldingen.",
   "logs.action_battery_alert": "Melding lage batterij",
   "logs.action_alert_test": "Test van meldingen",
+  "settings.push_denied": "Meldingen zijn geblokkeerd. Sta ze toe voor deze site in de browserinstellingen.",
+  "settings.notify_webhook_ok": "verzonden",
+  "settings.notify_webhook_none": "niet ingesteld",
+  "settings.notify_webhook_error": "fout",
 };

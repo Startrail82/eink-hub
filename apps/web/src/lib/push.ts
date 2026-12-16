@@ -1,5 +1,13 @@
 import { api } from './api';
 
+/** The user (or the browser) refused the notification permission. */
+export class PushDeniedError extends Error {
+  constructor() {
+    super('permission denied');
+    this.name = 'PushDeniedError';
+  }
+}
+
 export type PushSupport = 'ok' | 'insecure' | 'ios-install' | 'unsupported';
 
 export function pushSupport(): PushSupport {
@@ -28,7 +36,7 @@ function keyToBytes(key: string): Uint8Array<ArrayBuffer> {
 }
 
 export async function subscribePush(): Promise<void> {
-  if ((await Notification.requestPermission()) !== 'granted') throw new Error('permission denied');
+  if ((await Notification.requestPermission()) !== 'granted') throw new PushDeniedError();
   const { publicKey } = await api.get<{ publicKey: string }>('/api/push/key');
   const reg = await navigator.serviceWorker.ready;
   const sub =

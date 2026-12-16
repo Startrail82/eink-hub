@@ -961,4 +961,8 @@ export const gl: Catalogue = {
   "settings.push_unsupported": "Este navegador non admite notificacións push.",
   "logs.action_battery_alert": "Aviso de batería baixa",
   "logs.action_alert_test": "Proba de avisos",
+  "settings.push_denied": "As notificacións están bloqueadas. Permítaas para este sitio nos axustes do navegador.",
+  "settings.notify_webhook_ok": "enviado",
+  "settings.notify_webhook_none": "non configurado",
+  "settings.notify_webhook_error": "erro",
 };

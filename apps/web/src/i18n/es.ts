@@ -960,6 +960,10 @@ export const es = {
   "settings.push_unsupported": "Este navegador no admite notificaciones push.",
   "logs.action_battery_alert": "Aviso de batería baja",
   "logs.action_alert_test": "Prueba de avisos",
+  "settings.push_denied": "Las notificaciones están bloqueadas. Permítelas para este sitio en los ajustes del navegador.",
+  "settings.notify_webhook_ok": "enviado",
+  "settings.notify_webhook_none": "no configurado",
+  "settings.notify_webhook_error": "error",
 };
 
 export type Messages = Record<keyof typeof es, string>;

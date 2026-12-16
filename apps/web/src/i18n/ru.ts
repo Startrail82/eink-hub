@@ -985,4 +985,8 @@ export const ru: Catalogue = {
   "settings.push_unsupported": "Этот браузер не поддерживает push-уведомления.",
   "logs.action_battery_alert": "Предупреждение о низком заряде",
   "logs.action_alert_test": "Проверка уведомлений",
+  "settings.push_denied": "Уведомления заблокированы. Разрешите их для этого сайта в настройках браузера.",
+  "settings.notify_webhook_ok": "отправлено",
+  "settings.notify_webhook_none": "не настроен",
+  "settings.notify_webhook_error": "ошибка",
 };

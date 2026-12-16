@@ -985,4 +985,8 @@ export const cs: Catalogue = {
   "settings.push_unsupported": "Tento prohlížeč push oznámení nepodporuje.",
   "logs.action_battery_alert": "Upozornění na slabou baterii",
   "logs.action_alert_test": "Test upozornění",
+  "settings.push_denied": "Oznámení jsou blokována. Povolte je pro tento web v nastavení prohlížeče.",
+  "settings.notify_webhook_ok": "odesláno",
+  "settings.notify_webhook_none": "nenastaveno",
+  "settings.notify_webhook_error": "chyba",
 };

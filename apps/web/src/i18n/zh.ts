@@ -961,4 +961,8 @@ export const zh: Catalogue = {
   "settings.push_unsupported": "此浏览器不支持推送通知。",
   "logs.action_battery_alert": "电量低提醒",
   "logs.action_alert_test": "提醒测试",
+  "settings.push_denied": "通知已被屏蔽。请在浏览器设置中允许此网站发送通知。",
+  "settings.notify_webhook_ok": "已发送",
+  "settings.notify_webhook_none": "未设置",
+  "settings.notify_webhook_error": "错误",
 };

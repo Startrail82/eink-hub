@@ -961,4 +961,8 @@ export const ja: Catalogue = {
   "settings.push_unsupported": "このブラウザはプッシュ通知に対応していません。",
   "logs.action_battery_alert": "バッテリー残量低下の通知",
   "logs.action_alert_test": "通知テスト",
+  "settings.push_denied": "通知がブロックされています。ブラウザの設定で、このサイトの通知を許可してください。",
+  "settings.notify_webhook_ok": "送信済み",
+  "settings.notify_webhook_none": "未設定",
+  "settings.notify_webhook_error": "エラー",
 };

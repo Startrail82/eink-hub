@@ -961,4 +961,8 @@ export const de: Catalogue = {
   "settings.push_unsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
   "logs.action_battery_alert": "Warnung: Akku schwach",
   "logs.action_alert_test": "Warnungstest",
+  "settings.push_denied": "Benachrichtigungen sind blockiert. Erlaube sie für diese Website in den Browsereinstellungen.",
+  "settings.notify_webhook_ok": "gesendet",
+  "settings.notify_webhook_none": "nicht eingerichtet",
+  "settings.notify_webhook_error": "Fehler",
 };

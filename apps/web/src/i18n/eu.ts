@@ -961,4 +961,8 @@ export const eu: Messages = {
   "settings.push_unsupported": "Nabigatzaile honek ez ditu push jakinarazpenak onartzen.",
   "logs.action_battery_alert": "Bateria baxuaren abisua",
   "logs.action_alert_test": "Abisuen proba",
+  "settings.push_denied": "Jakinarazpenak blokeatuta daude. Baimendu itzazu webgune honetarako nabigatzailearen ezarpenetan.",
+  "settings.notify_webhook_ok": "bidalita",
+  "settings.notify_webhook_none": "konfiguratu gabe",
+  "settings.notify_webhook_error": "errorea",
 };

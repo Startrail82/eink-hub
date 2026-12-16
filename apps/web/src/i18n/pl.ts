@@ -985,4 +985,8 @@ export const pl: Catalogue = {
   "settings.push_unsupported": "Ta przeglądarka nie obsługuje powiadomień push.",
   "logs.action_battery_alert": "Powiadomienie o niskiej baterii",
   "logs.action_alert_test": "Test powiadomień",
+  "settings.push_denied": "Powiadomienia są zablokowane. Zezwól na nie dla tej witryny w ustawieniach przeglądarki.",
+  "settings.notify_webhook_ok": "wysłano",
+  "settings.notify_webhook_none": "nie skonfigurowano",
+  "settings.notify_webhook_error": "błąd",
 };

@@ -961,4 +961,8 @@ export const zhTW: Catalogue = {
   "settings.push_unsupported": "此瀏覽器不支援推播通知。",
   "logs.action_battery_alert": "電量低提醒",
   "logs.action_alert_test": "提醒測試",
+  "settings.push_denied": "通知已被封鎖。請在瀏覽器設定中允許此網站傳送通知。",
+  "settings.notify_webhook_ok": "已傳送",
+  "settings.notify_webhook_none": "未設定",
+  "settings.notify_webhook_error": "錯誤",
 };

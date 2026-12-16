@@ -961,4 +961,8 @@ export const ko: Catalogue = {
   "settings.push_unsupported": "이 브라우저는 푸시 알림을 지원하지 않습니다.",
   "logs.action_battery_alert": "배터리 부족 알림",
   "logs.action_alert_test": "알림 테스트",
+  "settings.push_denied": "알림이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.",
+  "settings.notify_webhook_ok": "전송됨",
+  "settings.notify_webhook_none": "설정 안 됨",
+  "settings.notify_webhook_error": "오류",
 };

@@ -961,4 +961,8 @@ export const en: Messages = {
   "settings.push_unsupported": "This browser does not support push notifications.",
   "logs.action_battery_alert": "Low battery alert",
   "logs.action_alert_test": "Alert test",
+  "settings.push_denied": "Notifications are blocked. Allow them for this site in your browser settings.",
+  "settings.notify_webhook_ok": "sent",
+  "settings.notify_webhook_none": "not set",
+  "settings.notify_webhook_error": "error",
 };
