@@ -7,9 +7,9 @@ export const REARM_MARGIN = 5;
 
 /** Alert settings, with defaults: on, 20 %, no webhook. The threshold is kept within 5-50. */
 export function alertSettings(db: DB): { enabled: boolean; threshold: number; webhook: string } {
-  const n = Number(getSetting(db, 'batteryThreshold'));
-  const threshold = getSetting(db, 'batteryThreshold') && Number.isFinite(n) ? Math.min(50, Math.max(5, Math.round(n))) : 20;
-  return { enabled: getSetting(db, 'batteryAlerts') !== '0', threshold, webhook: getSetting(db, 'batteryWebhook') ?? '' };
+  const n = Number(getSetting(db, 'batteryAlertThreshold'));
+  const threshold = getSetting(db, 'batteryAlertThreshold') && Number.isFinite(n) ? Math.min(50, Math.max(5, Math.round(n))) : 20;
+  return { enabled: getSetting(db, 'batteryAlerts') !== '0', threshold, webhook: getSetting(db, 'batteryAlertWebhook') ?? '' };
 }
 
 /**

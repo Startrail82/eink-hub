@@ -12,7 +12,7 @@ process.env.DATA_DIR = dataDir;
 
 const { ensureDirs, config } = await import('../src/config.js');
 const { openDb, schema, setSetting } = await import('../src/db/index.js');
-const { batteryTransition, checkBattery } = await import('../src/lib/battery-alert.js');
+const { alertSettings, batteryTransition, checkBattery } = await import('../src/lib/battery-alert.js');
 const { markOnline } = await import('../src/lib/display.js');
 const { servePull } = await import('../src/lib/pull.js');
 
@@ -51,7 +51,9 @@ const lowSince = (id: number) => db.select().from(schema.frames).where(eq(schema
 describe('low-battery crossings', () => {
   beforeEach(() => {
     notify.mockClear();
-    db.delete(schema.settings).where(eq(schema.settings.key, 'batteryAlerts')).run();
+    for (const key of ['batteryAlerts', 'batteryAlertThreshold', 'batteryAlertWebhook']) {
+      db.delete(schema.settings).where(eq(schema.settings.key, key)).run();
+    }
   });
 
   it('boundaries', () => {
@@ -60,6 +62,21 @@ describe('low-battery crossings', () => {
     expect(batteryTransition(1, 24, 20)).toBeNull();
     expect(batteryTransition(1, 25, 20)).toBe('rearm');
     expect(batteryTransition(1, 10, 20)).toBeNull();
+  });
+
+  it('reads the threshold setting and clamps it to 5-50', () => {
+    expect(alertSettings(db).threshold).toBe(20);
+    setSetting(db, 'batteryAlertThreshold', '30');
+    expect(alertSettings(db).threshold).toBe(30);
+    const f = newFrame();
+    checkBattery(db, f.id, 30, 1);
+    expect(notify).toHaveBeenCalledTimes(1);
+    setSetting(db, 'batteryAlertThreshold', '4');
+    expect(alertSettings(db).threshold).toBe(5);
+    setSetting(db, 'batteryAlertThreshold', '99');
+    expect(alertSettings(db).threshold).toBe(50);
+    setSetting(db, 'batteryAlertWebhook', 'https://x.example/h');
+    expect(alertSettings(db).webhook).toBe('https://x.example/h');
   });
 
   it('alerts once per crossing', () => {
