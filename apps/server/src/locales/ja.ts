@@ -6,6 +6,7 @@ export const ja: Catalogue = {
   ai_provider_unknown: '不明なAIサービス: {provider}',
   immich_not_configured: 'Immichが設定されていません',
   canvas_not_found: 'Canvas {id} が見つかりません',
+  pause_invalid: '一時停止の終了は未来の日時（最長1年後まで）を選んでください',
   playlist_empty: 'プレイリスト「{name}」に画像がありません',
   image_not_found: '画像 {id} が見つかりません',
   unsupported_image: '{name}: 対応していない画像形式です',

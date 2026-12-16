@@ -22,6 +22,7 @@ import { parsePlace } from '../lib/location.js';
 import { recordServiceError } from '../lib/servicelog.js';
 import { PAIR_WINDOW_MS } from '../upstream/virtual.js';
 import { remakeForResize } from '../lib/weather/report.js';
+import { parsePauseUntil, pauseFrame, resumeFrame } from '../lib/pause.js';
 
 /** Every Canvas, in the order chosen in Mis Canvas › Ordenar. */
 export const listFrames = (db: DB) => db.select().from(schema.frames).orderBy(asc(schema.frames.position), asc(schema.frames.id)).all();
@@ -289,6 +290,27 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
   // Mis Canvas › Ordenar: the whole list of ids, in the new order.
   app.put<{ Body: { ids?: unknown } }>('/api/frames/order', async (req) => {
     setFrameOrder(db, req.body?.ids);
+    return listFrames(db).map((f) => publicFrame(ctx, f));
+  });
+
+  // Pause a Canvas, or all of them, until a set time (#91): the schedules wait, photos sent by hand still show.
+  app.put<{ Params: { id: string }; Body: { until?: unknown } }>('/api/frames/:id/pause', async (req) => {
+    const frame = getFrame(db, +req.params.id);
+    pauseFrame(db, frame.id, parsePauseUntil(req.body?.until));
+    return publicFrame(ctx, getFrame(db, frame.id));
+  });
+  app.delete<{ Params: { id: string } }>('/api/frames/:id/pause', async (req) => {
+    const frame = getFrame(db, +req.params.id);
+    resumeFrame(db, frame.id);
+    return publicFrame(ctx, getFrame(db, frame.id));
+  });
+  app.put<{ Body: { until?: unknown } }>('/api/frames/pause', async (req) => {
+    const until = parsePauseUntil(req.body?.until);
+    for (const f of listFrames(db)) pauseFrame(db, f.id, until);
+    return listFrames(db).map((f) => publicFrame(ctx, f));
+  });
+  app.delete('/api/frames/pause', async () => {
+    for (const f of listFrames(db)) if (f.pausedUntil != null) resumeFrame(db, f.id);
     return listFrames(db).map((f) => publicFrame(ctx, f));
   });
 

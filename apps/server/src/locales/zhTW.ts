@@ -6,6 +6,7 @@ export const zhTW: Catalogue = {
   ai_provider_unknown: '未知的 AI 服務：{provider}',
   immich_not_configured: 'Immich 尚未設定',
   canvas_not_found: '找不到 Canvas {id}',
+  pause_invalid: '請選擇未來的暫停結束時間，最多一年後',
   playlist_empty: '播放清單「{name}」中沒有圖片',
   image_not_found: '找不到圖片 {id}',
   unsupported_image: '{name}：不支援的圖片格式',

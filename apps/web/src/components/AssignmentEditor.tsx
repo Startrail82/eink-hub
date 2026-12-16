@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, History, Pause, Play, Trash2 } from 'lucide-react';
+import { CalendarClock, History, Trash2 } from 'lucide-react';
 import { api, type FitMode, type Assignment, type Frame, type LocationMode, type OrderMode, type SavedAssignment, type Schedule, type WeatherLabel } from '../lib/api';
 import { useAction, useCollections } from '../lib/hooks';
 import { SchedulePicker } from './SchedulePicker';
@@ -82,7 +82,19 @@ const DEFAULT_SCHEDULE: Schedule = { kind: 'days', days: 1, at: '07:00' };
  * Edits one schedule of a Canvas: pass `assignment` to change it, or only `frame` to add one.
  * To add one from the Schedule page, pass `choices` instead of `frame`: the Canvas is picked first.
  */
-export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }: { frame?: Frame; assignment?: Assignment; choices?: Frame[]; onSaved?: () => void }) {
+export function AssignmentEditor({
+  frame: fixed,
+  assignment,
+  choices,
+  onSaved,
+  onRemoved,
+}: {
+  frame?: Frame;
+  assignment?: Assignment;
+  choices?: Frame[];
+  onSaved?: (saved: SavedAssignment) => void;
+  onRemoved?: () => void;
+}) {
   const { t } = useI18n();
   const confirm = useConfirm();
   const collections = useCollections();
@@ -104,7 +116,8 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
   const [weather, setWeather] = useState<WeatherLabel | null>(a?.showWeather ?? null);
   const [showText, setShowText] = useState(a?.showText ?? false);
   const [matchOrientation, setMatchOrientation] = useState(a?.matchOrientation ?? false);
-  const [enabled, setEnabled] = useState(a?.enabled ?? true);
+  // Paused or resumed from the schedule's page, not here; a new one starts running.
+  const enabled = a?.enabled ?? true;
 
   const collection = collections.data?.find((c) => c.id === collectionId);
   // "On this day" has a fixed timing: one random memory per day, changing at 00:00.
@@ -142,7 +155,6 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
         weather: weather && (weather.icon || weather.highLow || weather.rain) ? weather : null,
         showText,
         matchOrientation,
-        enabled,
       };
       return a
         ? api.put<SavedAssignment>(`/api/assignments/${a.id}`, body)
@@ -160,16 +172,6 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
       {/* Two columns when the editor itself has room (page vs. popup vs. phone), one otherwise. */}
       <div className="grid gap-5 @xl:grid-cols-2 @xl:gap-x-8">
         <div className="min-w-0 space-y-5">
-          {/* First: whether this schedule runs at all. */}
-          <div className="rounded-2xl bg-surface-2 p-4">
-            <Toggle
-              label={t(enabled ? 'assign.enabled' : 'assign.paused')}
-              hint={t(enabled ? 'assign.enabled_hint' : 'assign.paused_hint')}
-              icon={enabled ? <Play className="size-3.5 shrink-0" /> : <Pause className="size-3.5 shrink-0 text-warn" />}
-              checked={enabled}
-              onChange={setEnabled}
-            />
-          </div>
           {choices && (
             <Field label={t('nav.canvas')} group>
               <Select
@@ -304,7 +306,7 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
           variant="primary"
           loading={save.isPending}
           disabled={!ready || (!isMemories && !scheduleOk)}
-          onClick={() => save.mutate(undefined, { onSuccess: () => onSaved?.() })}
+          onClick={() => save.mutate(undefined, { onSuccess: (saved) => onSaved?.(saved) })}
         >
           {t('common.save')}
         </Button>
@@ -315,7 +317,7 @@ export function AssignmentEditor({ frame: fixed, assignment, choices, onSaved }:
             loading={remove.isPending}
             onClick={async () =>
               (await confirm({ title: t('assign.remove'), message: t('assign.confirm_remove', { name: frame!.name }) })) &&
-              remove.mutate(undefined, { onSuccess: onSaved })
+              remove.mutate(undefined, { onSuccess: () => onRemoved?.() })
             }
           >
             {t('assign.remove')}

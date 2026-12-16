@@ -6,6 +6,7 @@ export const ru: Catalogue = {
   ai_provider_unknown: 'Неизвестный сервис ИИ: {provider}',
   immich_not_configured: 'Immich не настроен',
   canvas_not_found: 'Canvas {id} не найден',
+  pause_invalid: 'Выберите окончание паузы в будущем, не позже чем через год',
   playlist_empty: 'В плейлисте «{name}» нет изображений',
   image_not_found: 'Изображение {id} не найдено',
   unsupported_image: '{name}: неподдерживаемый формат изображения',

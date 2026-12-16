@@ -360,6 +360,32 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .get();
   }
 
+  // Pause or resume every schedule at once (Programación › Pausar todas / Reanudar todas).
+  app.post('/api/assignments/pause-all', async () => {
+    db.update(schema.assignments).set({ enabled: false }).where(eq(schema.assignments.enabled, true)).run();
+    return { ok: true };
+  });
+  /**
+   * Oldest first. One that would change at the same minute as another schedule of its Canvas
+   * that is already running stays paused, and is named in `skipped`.
+   */
+  app.post('/api/assignments/resume-all', async (req) => {
+    const lang = requestLang(req, db);
+    const paused = db.select().from(schema.assignments).where(eq(schema.assignments.enabled, false)).orderBy(schema.assignments.id).all();
+    let resumed = 0;
+    const skipped: string[] = [];
+    for (const a of paused) {
+      try {
+        setEnabled(a, true, lang);
+        resumed++;
+      } catch (err) {
+        if (!(err instanceof HttpError)) throw err;
+        skipped.push(collectionName(a.collectionId));
+      }
+    }
+    return { resumed, skipped };
+  });
+
   // Pause / resume the oldest schedule (one-schedule clients).
   app.patch<{ Params: { frameId: string }; Body: { enabled?: boolean } }>('/api/frames/:frameId/assignment', async (req) => {
     const prev = firstAssignment(db, getFrame(db, +req.params.frameId).id);

@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, CalendarClock, Pause, Play } from 'lucide-react';
+import { api } from '../lib/api';
+import { dateTime, describeSchedule, relativeTime } from '../lib/format';
+import { useAction, useCollections, useFrames } from '../lib/hooks';
+import { useI18n } from '../i18n';
+import { AssignmentEditor } from '../components/AssignmentEditor';
+import { FrameMockup } from '../components/FrameMockup';
+import { PausedBanner, PausedPill, isPaused } from '../components/PauseControl';
+import { isPending, nextChangeOf } from '../components/PlanCard';
+import { Timeline } from '../components/Timeline';
+import { Button, Card, Empty, Pill, Segmented, Spinner } from '../components/ui';
+import { Info, TwoLines } from './FrameDetail';
+
+/**
+ * One schedule on a page of its own, laid out like a Canvas: its Canvas on the left; on the right
+ * what it shows and when, a Pause / Resume button, and two tabs: its coming changes and its settings.
+ */
+type Tab = 'timeline' | 'settings';
+
+export function ScheduleDetail() {
+  const { t, tn } = useI18n();
+  const id = Number(useParams().id);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get('tab') === 'settings' ? 'settings' : 'timeline');
+  const frames = useFrames();
+  const collections = useCollections();
+  const frame = frames.data?.find((f) => f.assignments.some((a) => a.id === id));
+  const a = frame?.assignments.find((x) => x.id === id);
+  const toggle = useAction((enabled: boolean) => api.patch(`/api/assignments/${id}`, { enabled }), {
+    success: (r) => t((r as { enabled?: boolean } | null)?.enabled ? 'plan.resumed' : 'plan.paused'),
+  });
+
+  const back = (
+    <Link to="/schedule" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
+      <ArrowLeft className="size-4" /> {t('nav.schedule')}
+    </Link>
+  );
+  if (frames.isLoading) return <Spinner />;
+  if (!frame || !a)
+    return (
+      <div>
+        {back}
+        <Empty icon={<CalendarClock className="size-6" />} title={t('plan.not_found')} />
+      </div>
+    );
+
+  const col = collections.data?.find((c) => c.id === a.collectionId);
+  const next = nextChangeOf(frame, a);
+  const nextValue = !a.enabled ? (
+    t('scheduleView.paused')
+  ) : isPaused(frame) ? (
+    <TwoLines main={t('pause.pill')} sub={t('pause.until', { date: dateTime(frame.pausedUntil) })} />
+  ) : isPending(frame, a) ? (
+    <TwoLines main={t('detail.pending')} sub={t(frame.mode === 'pull' ? 'detail.when_wakes' : 'detail.when_responds')} />
+  ) : (
+    <TwoLines main={relativeTime(next)} sub={dateTime(next)} />
+  );
+
+  return (
+    <div>
+      {back}
+      <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
+        <div className="space-y-3">
+          <Link to={`/frames/${frame.id}`} className="group block rounded-[32px] bg-surface-2/60 px-10 py-10 transition hover:bg-surface-2">
+            <FrameMockup frame={frame} className="mx-auto max-w-[240px] transition group-hover:-translate-y-1" />
+            <p className="mt-4 text-center text-sm font-semibold text-ink-2">{frame.name}</p>
+          </Link>
+        </div>
+
+        <div className="min-w-0 space-y-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{col?.name ?? '—'}</h1>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                {!a.enabled && (
+                  <Pill tone="warn">
+                    <Pause className="size-3" /> {t('scheduleView.paused')}
+                  </Pill>
+                )}
+                <PausedPill frame={frame} />
+                {col && (
+                  <span className="text-sm text-muted">
+                    {t(`collectionType.${col.type}`)} · {tn('common.photos', col.itemCount)}
+                  </span>
+                )}
+              </div>
+            </div>
+            {a.enabled ? (
+              <Button icon={<Pause className="size-4" />} loading={toggle.isPending} onClick={() => toggle.mutate(false)}>
+                {t('scheduleView.pause')}
+              </Button>
+            ) : (
+              <Button variant="primary" icon={<Play className="size-4" />} loading={toggle.isPending} onClick={() => toggle.mutate(true)}>
+                {t('scheduleView.resume')}
+              </Button>
+            )}
+          </div>
+
+          <PausedBanner frame={frame} />
+
+          <Card className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
+            <Info label={t('nav.canvas')} value={<Link to={`/frames/${frame.id}`} className="hover:underline">{frame.name}</Link>} />
+            <Info label={t('assign.collection')} value={col ? <Link to={`/collections?album=${col.id}`} className="hover:underline">{col.name}</Link> : undefined} />
+            <Info
+              label={t('plan.when')}
+              value={
+                <TwoLines
+                  main={<span className="first-letter:uppercase">{describeSchedule(a.schedule, t, tn)}</span>}
+                  sub={[t(`order.${a.orderMode}_lc`), a.activeFrom ? t('scheduleView.window', { from: a.activeFrom, to: a.activeTo ?? '' }) : null].filter(Boolean).join(' · ')}
+                />
+              }
+            />
+            <Info label={t('detail.next_change')} value={nextValue} />
+          </Card>
+
+          <Segmented
+            value={tab}
+            onChange={setTab}
+            className="max-w-full overflow-x-auto scrollbar-none"
+            options={[
+              { value: 'timeline', label: t('plan.upcoming') },
+              { value: 'settings', label: t('nav.settings') },
+            ]}
+          />
+          <Card className="p-6">
+            {tab === 'timeline' &&
+              (a.enabled ? <Timeline frames={[frame]} assignmentId={a.id} compact /> : <p className="text-sm text-muted">{t('plan.paused_hint')}</p>)}
+            {tab === 'settings' && <AssignmentEditor key={a.id} frame={frame} assignment={a} onRemoved={() => navigate('/schedule')} />}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

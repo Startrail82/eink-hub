@@ -1,6 +1,7 @@
 import { schema, type DB } from '../db/index.js';
 import type { Assignment } from '../db/schema.js';
-import { getAssignments } from './display.js';
+import { getFrame, getAssignments } from './display.js';
+import { isPaused } from './pause.js';
 import { GAP_SLACK, MIN_GAP_HOURS, firstRun, isDue, nextRun, type Schedule } from './schedule.js';
 
 const DAY = 24 * 3600_000;
@@ -110,8 +111,15 @@ export function overview(db: DB, frameId: number, days = 7, now = new Date()): O
   end.setDate(end.getDate() + days);
   const names = new Map(db.select({ id: schema.collections.id, name: schema.collections.name }).from(schema.collections).all().map((c) => [c.id, c.name]));
   const items: OverviewItem[] = [];
+  // Paused: nothing changes before the pause ends; then each schedule counts again from that moment.
+  const { pausedUntil } = getFrame(db, frameId);
+  const paused = isPaused({ pausedUntil }, now.getTime());
   for (const a of getAssignments(db, frameId)) {
     if (!a.enabled) continue;
+    if (paused) {
+      for (const t of projection(a, new Date(pausedUntil!), end)) items.push({ at: t.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: names.get(a.collectionId) ?? '' });
+      continue;
+    }
     // Due already (no time yet, or past): it happens as soon as the Canvas responds or wakes.
     // (A time still ahead is listed by the projection below.)
     if (a.nextChange == null ? isDue(null, now, a.schedule, a) : a.nextChange < now.getTime()) items.push({ at: now.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: names.get(a.collectionId) ?? '', pending: true });

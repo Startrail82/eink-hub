@@ -12,6 +12,7 @@ import { fillImmichSizes, getImage, renderFor } from '../lib/images.js';
 import { isDue, nextRun } from '../lib/schedule.js';
 import { pruneBatterySamples } from '../lib/stats.js';
 import { withWake } from '../lib/wake.js';
+import { isPaused, resumeExpired } from '../lib/pause.js';
 import { refreshFrame } from '../routes/frames.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
@@ -20,6 +21,8 @@ import { recordServiceError } from '../lib/servicelog.js';
  * (see upstream/routes.ts); we never poll them since they are asleep.
  */
 export async function tick(ctx: Ctx, now = new Date()) {
+  // Pauses that are over, of every Canvas: a pull frame's schedules count again from now too.
+  resumeExpired(ctx.db, now);
   const frames = ctx.db.select().from(schema.frames).where(eq(schema.frames.mode, 'push')).all();
   for (const frame of frames) {
     if (!describeKind(frame).capabilities.push) continue;
@@ -30,6 +33,8 @@ export async function tick(ctx: Ctx, now = new Date()) {
         await deliverQueued(ctx, frame, awake);
         continue;
       }
+      // Paused: photos sent by hand still go out (above), the schedules wait.
+      if (isPaused(frame, now.getTime())) continue;
       // Each schedule of the Canvas runs on its own; one that is due now changes the picture.
       const a = dueAssignment(ctx.db, frame.id, now);
       if (!a) continue;

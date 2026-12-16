@@ -301,6 +301,10 @@ export const migrations: string[] = [
   ALTER TABLE frames ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
   UPDATE frames SET position = id;
   `,
+  // v21: a Canvas can be paused until a set time (#91): no automatic changes meanwhile. NULL = not paused.
+  `
+  ALTER TABLE frames ADD COLUMN paused_until INTEGER;
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {

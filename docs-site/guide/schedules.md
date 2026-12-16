@@ -20,7 +20,17 @@ A frame can have one or more schedules. Each one has its own collection and timi
 - **Order**: random (avoiding recent repeats), sequential or newest first.
 - **Only pictures that suit the Canvas** (optional): on a portrait Canvas only upright pictures are chosen, on a landscape Canvas only wide ones. Square pictures suit both, and pictures of unknown size are kept. If none fit, all pictures are used, so the Canvas never stops changing. It works for every kind of collection and is set per schedule, so the same library can be filtered on one Canvas and not on another.
 
-To pause a schedule without losing it, open it and turn off **Rotation enabled** at the top of the form; you can still send photos by hand meanwhile. Deleting a schedule is also done from its form.
+Every schedule has a page of its own: click it in **Schedule** (or on its Canvas's page). It shows its Canvas and what it shows and when, with two tabs: **Coming changes**, a timeline of its next changes, and **Settings**, where it is changed or deleted.
+
+To keep a schedule without it changing the picture (an alternative for another season, say), press **Pause** on its page; **Resume** starts it again. **Pause all** and **Resume all** on the **Schedule** page do it for every schedule at once. Paused schedules are listed apart, with a **Paused** chip. Resume all leaves paused any schedule that would change at the same minute as one already running on its Canvas, and says which.
+
+### Pausing a Canvas
+
+To keep a Canvas on its picture for a while (a party, a holiday), press **Pause** on its page and pick how long: 2 hours, 1 day, 3 days, 1 week, or until a date and time (up to a year). **Pause all** on **My Canvases** does the same for every Canvas at once.
+
+- While paused, no schedule of that Canvas changes the picture, and a frame that wakes by itself is not woken for them. Photos sent by hand still show.
+- The schedules are left as they are. When the time is up they carry on by themselves; a change that fell due meanwhile counts again from that moment instead of happening at once.
+- The Canvas page shows **Paused until …** with a **Resume** button, and the week overview lists no changes before the pause ends.
 
 Changes less than 12 hours apart cost battery on battery-powered frames; the form warns you. Twice a day, 12 hours apart, is fine.
 
@@ -37,7 +47,7 @@ Add as many schedules as you like to a frame, for example one collection in the 
 
 ### Week overview
 
-The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page shows it below its schedules). It lists, per day, at what time the frame changes and to which collection, for the coming seven days. Each change links to its collection in **Collections**, and on the **Schedule** page the frame's name links to the frame.
+The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page shows it below its schedules). It is a timeline of the coming seven days, starting at now: per day, at what time the frame changes and to which collection. Each change links to its schedule's page, and on the **Schedule** page the frame's name links to the frame.
 
 ## Label on the photo
 

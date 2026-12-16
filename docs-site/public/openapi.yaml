@@ -516,6 +516,48 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Frame' } }
         '400': { description: The ids leave out or repeat a frame }
+  /api/frames/pause:
+    put:
+      tags: [Frames]
+      summary: Pause every frame until a set time
+      description: Sets `pausedUntil` on every frame. See `PUT /api/frames/{id}/pause`.
+      security: [{ session: [] }]
+      requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
+      responses:
+        '200':
+          description: The frames
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: The end is not in the future, or more than a year away }
+    delete:
+      tags: [Frames]
+      summary: Resume every paused frame
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: The frames
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Frame' } } } }
+  /api/frames/{id}/pause:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [Frames]
+      summary: Pause a frame until a set time
+      description: |
+        Until then its schedules make no changes and a frame that pulls is not woken for them; photos sent by hand still
+        show. The schedules are left as they are. When the time comes the pause ends by itself, and a change that fell
+        due meanwhile counts again from that moment.
+      security: [{ session: [] }]
+      requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
+      responses:
+        '200': { description: The frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: The end is not in the future, or more than a year away }
+    delete:
+      tags: [Frames]
+      summary: Resume a frame now
+      description: A change that fell due while paused counts again from now.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: The frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
   /api/frames/{id}/display:
     post:
       tags: [Frames]
@@ -1310,6 +1352,29 @@ paths:
       responses:
         '200': { description: Schedules, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Assignment' } } } } }
 
+  /api/assignments/pause-all:
+    post:
+      tags: [Schedules]
+      summary: Pause every schedule
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Done }
+  /api/assignments/resume-all:
+    post:
+      tags: [Schedules]
+      summary: Resume every paused schedule
+      description: Oldest first. One that would change at the same minute as a running schedule of its frame stays paused.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: How many were resumed, and the collections of those left paused
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumed: { type: integer }
+                  skipped: { type: array, items: { type: string } }
   /api/assignments/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer } }
@@ -1834,6 +1899,16 @@ components:
   parameters:
     FrameId: { name: id, in: path, required: true, schema: { type: integer } }
     ScheduleFrameId: { name: frameId, in: path, required: true, schema: { type: integer } }
+  requestBodies:
+    PauseUntil:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [until]
+            properties:
+              until: { type: integer, description: End of the pause (ms). In the future, at most a year away }
   responses:
     Ok:
       description: Done
@@ -1913,6 +1988,7 @@ components:
         lastSeen: { type: [integer, 'null'] }
         mode: { type: string, enum: [push, pull] }
         nextWake: { type: [integer, 'null'] }
+        pausedUntil: { type: [integer, 'null'], description: 'Paused until this time (ms); null or past = not paused' }
         upstreamToken: { type: string, description: The frame's token for device endpoints }
         wakeModel: { type: string, enum: [ble, cloud, scheduled-pull, notify] }
         capabilities:

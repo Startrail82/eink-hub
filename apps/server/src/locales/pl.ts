@@ -6,6 +6,7 @@ export const pl: Catalogue = {
   ai_provider_unknown: 'Nieznana usługa AI: {provider}',
   immich_not_configured: 'Immich nie jest skonfigurowany',
   canvas_not_found: 'Nie znaleziono Canvasa {id}',
+  pause_invalid: 'Wybierz koniec pauzy w przyszłości, najpóźniej za rok',
   playlist_empty: 'Lista „{name}” nie zawiera obrazów',
   image_not_found: 'Nie znaleziono obrazu {id}',
   unsupported_image: '{name}: nieobsługiwany format obrazu',

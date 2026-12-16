@@ -9,6 +9,7 @@ import { firstRun, isDue, nextRun } from './schedule.js';
 import { inWindow } from './selection.js';
 import { recordBattery } from './stats.js';
 import { recordServiceError } from './servicelog.js';
+import { isPaused, withPauseChecked } from './pause.js';
 
 export interface PullRequest {
   /** URL encoded in the welcome picture's QR code. */
@@ -42,18 +43,21 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     .where(eq(schema.frames.id, frame.id))
     .run();
   if (battery !== null) recordBattery(ctx.db, frame.id, battery);
-  frame = { ...frame, ...req.seen };
+  frame = withPauseChecked(ctx.db, { ...frame, ...req.seen }, now);
+  const paused = isPaused(frame, now.getTime());
 
   // Every enabled schedule of the Canvas runs on its own: the one that is due serves the picture,
-  // and the Canvas wakes again at the earliest change of any of them.
-  const plans = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
+  // and the Canvas wakes again at the earliest change of any of them. Paused: none of them runs.
+  const enabled = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
+  const plans = paused ? [] : enabled;
   const welcome = !frame.pendingImageId && !frame.welcomeShown;
   // A browser checks again right at the next change, so it changes on time. Ten minutes early (as
   // for a frame on a battery) would change before a picture made ahead of the change is ready.
   const early = frame.kind === 'virtual' ? VIRTUAL_EARLY_MS : undefined;
   // A wake before the scheduled change (button press, reboot) only delivers queued photos.
   const dueOne = welcome ? undefined : latestDue(plans, now, early);
-  const active = dueOne ?? nextAssignment(plans);
+  // (Paused too: a photo sent by hand without options of its own is shown as the schedule shows its own.)
+  const active = dueOne ?? nextAssignment(enabled);
   let imageId: number | null = null;
   let opts: DisplayOptions = assignmentOptions(ctx.db, active);
 
@@ -78,6 +82,8 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     if (t && (!next || t < next)) next = t;
   }
   if (!plans.length) next = nextRun(frame.pullSchedule, now);
+  // Back when the pause ends, so the schedules start again on time.
+  if (paused && (!next || next.getTime() > frame.pausedUntil!)) next = new Date(frame.pausedUntil!);
   next ??= new Date(now.getTime() + 24 * 3600_000);
   ctx.db.update(schema.frames).set({ nextWake: next.getTime() }).where(eq(schema.frames.id, frame.id)).run();
 
@@ -126,7 +132,7 @@ export const VIRTUAL_EARLY_MS = VIRTUAL_MIN_POLL_S * 1000;
 export function pollSeconds(ctx: Ctx, frame: Frame, next: Date, now = new Date()): number {
   const untilNext = Math.round((next.getTime() - now.getTime()) / 1000);
   // Quiet only when every schedule is outside its active hours.
-  const plans = getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
+  const plans = isPaused(frame, now.getTime()) ? [] : getAssignments(ctx.db, frame.id).filter((p) => p.enabled);
   const quiet = plans.length > 0 && plans.every((a) => a.activeFrom && a.activeTo && !inWindow(now, a.activeFrom, a.activeTo));
   const virtual = frame.kind === 'virtual';
   const max = frame.config?.maxPollMinutes ? frame.config.maxPollMinutes * 60 : virtual ? VIRTUAL_MAX_POLL_S : DEFAULT_MAX_POLL_MINUTES * 60;

@@ -1,12 +1,36 @@
 import { useState } from 'react';
-import { CalendarClock, Pause, Plus } from 'lucide-react';
-import type { Assignment, Frame } from '../lib/api';
+import { useNavigate } from 'react-router-dom';
+import { CalendarClock, Pause, Play, Plus } from 'lucide-react';
+import { api, type Assignment, type Frame } from '../lib/api';
 import { useI18n } from '../i18n';
-import { useFrames } from '../lib/hooks';
+import { useAction, useFrames } from '../lib/hooks';
 import { AssignmentEditor } from '../components/AssignmentEditor';
 import { PlanCard, isPending, nextChangeOf } from '../components/PlanCard';
-import { WeekOverview } from '../components/WeekOverview';
+import { Timeline } from '../components/Timeline';
 import { Button, Empty, Modal, Segmented, SectionTitle, Spinner } from '../components/ui';
+
+/** Pausar todas / Reanudar todas, as on the list of Canvases. */
+function PauseAllPlans({ plans }: { plans: Plan[] }) {
+  const { t } = useI18n();
+  const pause = useAction(() => api.post('/api/assignments/pause-all'), { success: t('plan.paused_all') });
+  const resume = useAction(() => api.post<{ resumed: number; skipped: string[] }>('/api/assignments/resume-all'), {
+    success: (r) => (r.skipped.length ? t('plan.resumed_skipped', { names: r.skipped.join(', ') }) : t('plan.resumed_all')),
+  });
+  return (
+    <>
+      {plans.some((p) => !p.a.enabled) && (
+        <Button icon={<Play className="size-4" />} loading={resume.isPending} onClick={() => resume.mutate(undefined)}>
+          {t('plan.resume_all')}
+        </Button>
+      )}
+      {plans.some((p) => p.a.enabled) && (
+        <Button icon={<Pause className="size-4" />} loading={pause.isPending} onClick={() => pause.mutate(undefined)}>
+          {t('plan.pause_all')}
+        </Button>
+      )}
+    </>
+  );
+}
 
 type Plan = { frame: Frame; a: Assignment };
 type View = 'plans' | 'week';
@@ -14,9 +38,10 @@ type View = 'plans' | 'week';
 export function Schedule() {
   const { t } = useI18n();
   const frames = useFrames();
+  const navigate = useNavigate();
   const [view, setView] = useState<View>('plans');
-  // A schedule to change, or 'new' to create one (the Canvas is picked in the editor).
-  const [editing, setEditing] = useState<Plan | 'new' | null>(null);
+  // Creating one (the Canvas is picked in the editor); each existing one has its own page.
+  const [creating, setCreating] = useState(false);
 
   if (frames.isLoading) return <Spinner />;
   // Every schedule of every Canvas gets a card, soonest change first (paused ones last).
@@ -28,15 +53,26 @@ export function Schedule() {
   const scheduledFrames = (frames.data ?? []).filter((f) => f.assignments.some((a) => a.enabled));
 
   const create = (
-    <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>
+    <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>
       {t('scheduleView.create')}
     </Button>
   );
-  const card = (p: Plan) => <PlanCard key={p.a.id} frame={p.frame} assignment={p.a} onEdit={() => setEditing(p)} />;
+  const card = (p: Plan) => <PlanCard key={p.a.id} frame={p.frame} assignment={p.a} />;
 
   return (
     <>
-      <SectionTitle title={t('nav.schedule')} subtitle={t('scheduleView.subtitle')} action={plans.length ? create : undefined} />
+      <SectionTitle
+        title={t('nav.schedule')}
+        subtitle={t('scheduleView.subtitle')}
+        action={
+          plans.length ? (
+            <div className="flex flex-wrap gap-2">
+              <PauseAllPlans plans={plans} />
+              {create}
+            </div>
+          ) : undefined
+        }
+      />
       {!frames.data?.length ? (
         <Empty icon={<CalendarClock className="size-6" />} title={t('scheduleView.empty')}>
           {t('scheduleView.empty_hint')}
@@ -71,22 +107,15 @@ export function Schedule() {
             </>
           ) : scheduledFrames.length ? (
             // Every Canvas in one week, each change naming its Canvas.
-            <WeekOverview frames={scheduledFrames} showFrame />
+            <Timeline frames={scheduledFrames} showFrame />
           ) : (
             <p className="text-sm text-muted">{t('week.none')}</p>
           )}
         </div>
       )}
-      <Modal
-        open={!!editing}
-        onClose={() => setEditing(null)}
-        title={editing === 'new' ? t('scheduleView.create') : editing ? `${t('nav.schedule')} · ${editing.frame.name}` : ''}
-      >
-        {editing === 'new' ? (
-          <AssignmentEditor choices={frames.data ?? []} onSaved={() => setEditing(null)} />
-        ) : (
-          editing && <AssignmentEditor key={editing.a.id} frame={editing.frame} assignment={editing.a} onSaved={() => setEditing(null)} />
-        )}
+      <Modal open={creating} onClose={() => setCreating(false)} title={t('scheduleView.create')}>
+        {/* Once saved, on to the new schedule's own page. */}
+        {creating && <AssignmentEditor choices={frames.data ?? []} onSaved={(s) => navigate(`/schedule/${s.assignment.id}`)} />}
       </Modal>
     </>
   );

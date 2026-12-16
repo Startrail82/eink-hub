@@ -211,6 +211,8 @@ export interface Frame {
   resolutionReported: boolean;
   /** How the frame around it looks in the mockups. */
   appearance: FrameAppearance;
+  /** Paused until this time (ms): its schedules make no changes meanwhile. Null (or past) = not paused. */
+  pausedUntil: number | null;
 }
 
 export type FrameColor = 'black' | 'white' | 'walnut' | 'oak' | 'natural';
