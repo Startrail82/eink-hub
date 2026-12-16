@@ -117,3 +117,13 @@ describe('low-battery crossings', () => {
     });
   });
 });
+
+describe('guard', () => {
+  it('checkBattery never throws, even when alerting breaks', () => {
+    const spy = vi.spyOn(db, 'select').mockImplementation(() => {
+      throw new Error('broken');
+    });
+    expect(() => checkBattery(db, 1, 10)).not.toThrow();
+    spy.mockRestore();
+  });
+});

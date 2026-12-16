@@ -18,7 +18,7 @@ afterAll(async () => {
 });
 
 it('with AUTH_DISABLED the implicit admin (id 0) subscribes with a NULL user', async () => {
-  const sub = { endpoint: 'https://push.example/noauth', keys: { p256dh: 'k', auth: 'a' } };
+  const sub = { endpoint: 'https://push.example/noauth', keys: { p256dh: Buffer.alloc(65, 1).toString('base64url'), auth: Buffer.alloc(16, 1).toString('base64url') } };
   expect((await app.inject({ method: 'POST', url: '/api/push/subscribe', payload: sub })).statusCode).toBe(200);
   expect((await app.inject({ method: 'POST', url: '/api/push/subscribe', payload: sub })).statusCode).toBe(200);
   const rows = db.select().from(schema.pushSubscriptions).all();

@@ -29,11 +29,17 @@ const cookieOf = (res: { cookies: { name: string; value: string }[] }) => {
   return `b8hub_session=${c.value}`;
 };
 
+const b64 = (n: number, fill: number) => Buffer.alloc(n, fill).toString('base64url');
+const K65 = b64(65, 1);
+const K65b = b64(65, 2);
+const K16 = b64(16, 1);
+const K16b = b64(16, 2);
+
 describe('alert routes', () => {
   let admin: string;
   let member: string;
   let memberId: number;
-  const sub = { endpoint: 'https://push.example/abc', keys: { p256dh: 'k1', auth: 'a1' } };
+  const sub = { endpoint: 'https://push.example/abc', keys: { p256dh: K65, auth: K16 } };
   const as = (cookie: string | undefined, method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) =>
     app.inject({ method, url, headers: cookie ? { cookie } : {}, payload });
 
@@ -87,10 +93,10 @@ describe('alert routes', () => {
 
   it('subscribes a member once per endpoint and removes it', async () => {
     expect((await as(member, 'POST', '/api/push/subscribe', sub)).json()).toEqual({ ok: true });
-    expect((await as(member, 'POST', '/api/push/subscribe', { ...sub, keys: { p256dh: 'k2', auth: 'a2' } })).json()).toEqual({ ok: true });
+    expect((await as(member, 'POST', '/api/push/subscribe', { ...sub, keys: { p256dh: K65b, auth: K16b } })).json()).toEqual({ ok: true });
     const rows = db.select().from(schema.pushSubscriptions).all();
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ userId: memberId, endpoint: sub.endpoint, p256dh: 'k2', auth: 'a2' });
+    expect(rows[0]).toMatchObject({ userId: memberId, endpoint: sub.endpoint, p256dh: K65b, auth: K16b });
 
     expect((await as(member, 'DELETE', '/api/push/subscribe', { endpoint: sub.endpoint })).json()).toEqual({ ok: true });
     expect(db.select().from(schema.pushSubscriptions).all()).toHaveLength(0);
@@ -99,6 +105,9 @@ describe('alert routes', () => {
   it('rejects incomplete subscriptions and signed-out calls', async () => {
     expect((await as(member, 'POST', '/api/push/subscribe', { endpoint: sub.endpoint })).statusCode).toBe(400);
     expect((await as(member, 'POST', '/api/push/subscribe', { endpoint: sub.endpoint, keys: { p256dh: 'k' } })).statusCode).toBe(400);
+    expect((await as(member, 'POST', '/api/push/subscribe', { ...sub, endpoint: 'http://push.example/x' })).statusCode).toBe(400);
+    expect((await as(member, 'POST', '/api/push/subscribe', { ...sub, keys: { p256dh: 'k', auth: K16 } })).statusCode).toBe(400);
+    expect((await as(member, 'POST', '/api/push/subscribe', { ...sub, keys: { p256dh: K65, auth: 'a' } })).statusCode).toBe(400);
     expect((await as(member, 'DELETE', '/api/push/subscribe', {})).statusCode).toBe(400);
     expect((await as(undefined, 'POST', '/api/push/subscribe', sub)).statusCode).toBe(401);
     expect(db.select().from(schema.pushSubscriptions).all()).toHaveLength(0);

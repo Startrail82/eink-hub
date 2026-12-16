@@ -99,6 +99,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/settings', async (req) => {
     const { url, apiKey } = immichConfig(db);
     const detected = detectLocalUrl(db, req);
+    const alerts = alertSettings(db);
     return {
       immichUrl: url,
       immichApiKeySet: !!apiKey,
@@ -115,8 +116,8 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       defaultFit: getSetting(db, 'defaultFit') ?? 'cover',
       statsEnabled: statsEnabled(db),
       // Everyone may read them: the push toggle in the account menu shows the level the alert fires at.
-      batteryAlerts: alertSettings(db).enabled,
-      batteryAlertThreshold: alertSettings(db).threshold,
+      batteryAlerts: alerts.enabled,
+      batteryAlertThreshold: alerts.threshold,
       // Everyone may read it, to offer uploading or not.
       uploadsEnabled: uploadsEnabled(db),
       // Whether an AI image service is set up: everyone may read it, to offer AI collections.

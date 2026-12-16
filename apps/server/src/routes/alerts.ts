@@ -39,6 +39,10 @@ export function alertRoutes(app: FastifyInstance, ctx: Ctx) {
     if (typeof endpoint !== 'string' || !endpoint || typeof keys?.p256dh !== 'string' || !keys.p256dh || typeof keys.auth !== 'string' || !keys.auth) {
       throw new HttpError(400, 'push_subscription_invalid');
     }
+    // A browser's real subscription: https endpoint, uncompressed P-256 key (65 bytes), auth secret (16 bytes).
+    if (!endpoint.startsWith('https://') || Buffer.from(keys.p256dh, 'base64url').length !== 65 || Buffer.from(keys.auth, 'base64url').length !== 16) {
+      throw new HttpError(400, 'push_subscription_invalid');
+    }
     // AUTH_DISABLED's implicit admin (id 0) has no users row to reference.
     const userId = req.user!.id || null;
     db.insert(schema.pushSubscriptions)

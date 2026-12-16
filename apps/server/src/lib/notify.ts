@@ -10,6 +10,7 @@ import { recordServiceError, type ServiceAction } from './servicelog.js';
 /** Web Push services ask for a contact; the project page stands in when the hub is not on https. */
 const DEFAULT_VAPID_SUBJECT = 'https://yayitazale.github.io/eink-hub/';
 const WEBHOOK_TIMEOUT_MS = 10_000;
+const PUSH_TIMEOUT_MS = 10_000;
 
 export interface AlertMessage {
   event: 'battery_low' | 'test';
@@ -63,7 +64,7 @@ function testMessage(db: DB): AlertMessage {
   };
 }
 
-/** Header values must be Latin-1 for fetch; anything else goes as RFC 2047 (ntfy decodes it), the full text stays in the body. */
+/** Header values must be ASCII here (fetch rejects non-Latin-1, and ASCII is all ntfy reads raw); anything else goes as RFC 2047 (ntfy decodes it), the full text stays in the body. */
 function headerValue(text: string): string {
   // eslint-disable-next-line no-control-regex
   return /^[\x00-\x7f]*$/.test(text) ? text : `=?UTF-8?B?${Buffer.from(text, 'utf8').toString('base64')}?=`;
@@ -85,25 +86,40 @@ export async function sendWebhook(url: string, msg: AlertMessage, fetchImpl: typ
   if (!res.ok) throw new ServiceError('notifications', `Webhook answered ${res.status}`, httpFailure('Webhook', res.status));
 }
 
-/** Send to every subscribed browser; a subscription the push service reports gone (404/410) is dropped. */
-export async function sendPush(db: DB, msg: AlertMessage): Promise<{ sent: number; failed: number }> {
+/**
+ * Send to every subscribed browser; a subscription the push service reports gone (404/410) is
+ * dropped. Any other failure is passed (the first one only, so a send makes one Logs row however
+ * many browsers are subscribed) to onError.
+ */
+export async function sendPush(db: DB, msg: AlertMessage, onError?: (err: unknown) => void): Promise<{ sent: number; failed: number }> {
   const subs = db.select().from(schema.pushSubscriptions).all();
   if (!subs.length) return { sent: 0, failed: 0 };
   const { publicKey, privateKey } = vapidKeys(db);
   const ext = externalUrlSetting(db);
-  webpush.setVapidDetails(ext.startsWith('https://') ? ext : DEFAULT_VAPID_SUBJECT, publicKey, privateKey);
+  const options = { timeout: PUSH_TIMEOUT_MS, vapidDetails: { subject: ext.startsWith('https://') ? ext : DEFAULT_VAPID_SUBJECT, publicKey, privateKey } };
   const payload = JSON.stringify({ title: msg.title, body: msg.message, url: msg.url, tag: msg.frame ? `battery-${msg.frame.id}` : 'test' });
   let sent = 0;
   let failed = 0;
+  let reported = false;
   await Promise.all(
     subs.map(async (s) => {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, options);
         sent++;
       } catch (err) {
         failed++;
         const status = (err as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) db.delete(schema.pushSubscriptions).where(eq(schema.pushSubscriptions.id, s.id)).run();
+        else if (!reported) {
+          reported = true;
+          onError?.(
+            new ServiceError(
+              'notifications',
+              `Push failed: ${(err as Error).message ?? status ?? 'unknown'}`,
+              typeof status === 'number' ? httpFailure('Push service', status) : networkFailure('Push service', err),
+            ),
+          );
+        }
       }
     }),
   );
@@ -116,21 +132,23 @@ export async function notifyBatteryLow(db: DB, frameId: number, level: number): 
   if (!frame) return;
   const msg = batteryMessage(db, frame, level);
   const { webhook } = alertSettings(db);
-  const results = await Promise.allSettled([sendPush(db, msg), webhook ? sendWebhook(webhook, msg) : Promise.resolve()]);
+  const results = await Promise.allSettled([sendPush(db, msg, (err) => logError(db, err, 'battery_alert', frameId)), webhook ? sendWebhook(webhook, msg) : Promise.resolve()]);
   logFailures(db, results, 'battery_alert', frameId);
 }
 
+function logError(db: DB, err: unknown, action: ServiceAction, frameId?: number) {
+  recordServiceError(db, err, { action, service: 'notifications', ...(frameId !== undefined ? { frameId } : {}) });
+}
+
 function logFailures(db: DB, results: PromiseSettledResult<unknown>[], action: ServiceAction, frameId?: number) {
-  for (const r of results) {
-    if (r.status === 'rejected') recordServiceError(db, r.reason, { action, service: 'notifications', ...(frameId !== undefined ? { frameId } : {}) });
-  }
+  for (const r of results) if (r.status === 'rejected') logError(db, r.reason, action, frameId);
 }
 
 /** The "send test" button: a message through both channels, with what each did. */
 export async function sendTest(db: DB): Promise<{ push: { sent: number; failed: number }; webhook: 'ok' | 'none' | 'error' }> {
   const msg = testMessage(db);
   const { webhook } = alertSettings(db);
-  const [push, hook] = await Promise.allSettled([sendPush(db, msg), webhook ? sendWebhook(webhook, msg) : Promise.resolve()]);
+  const [push, hook] = await Promise.allSettled([sendPush(db, msg, (err) => logError(db, err, 'alert_test')), webhook ? sendWebhook(webhook, msg) : Promise.resolve()]);
   logFailures(db, [push, hook], 'alert_test');
   return {
     push: push.status === 'fulfilled' ? push.value : { sent: 0, failed: 0 },

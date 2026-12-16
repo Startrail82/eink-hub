@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const wp = vi.hoisted(() => ({
   generateVAPIDKeys: vi.fn(() => ({ publicKey: 'pub', privateKey: 'priv' })),
-  setVapidDetails: vi.fn(),
   sendNotification: vi.fn(async (..._a: unknown[]): Promise<unknown> => ({})),
 }));
 vi.mock('web-push', () => wp);
@@ -16,7 +15,7 @@ process.env.DATA_DIR = dataDir;
 
 const { ensureDirs, config } = await import('../src/config.js');
 const { openDb, schema, setSetting } = await import('../src/db/index.js');
-const { batteryMessage, notifyBatteryLow, sendPush, sendWebhook, vapidKeys } = await import('../src/lib/notify.js');
+const { batteryMessage, notifyBatteryLow, sendPush, sendTest, sendWebhook, vapidKeys } = await import('../src/lib/notify.js');
 
 ensureDirs();
 const db = openDb(config.dbPath);
@@ -51,6 +50,7 @@ describe('notify', () => {
     expect(h['content-type']).toBe('application/json');
     expect(h.Title).toBe(msg.title);
     expect(h.Tags).toBe('battery');
+    expect(h.Click).toBe(msg.url);
     expect(JSON.parse(init.body as string)).toEqual(msg);
   });
 
@@ -76,6 +76,47 @@ describe('notify', () => {
     expect(rows[0].action).toBe('battery_alert');
   });
 
+  it('webhook non-2xx throws a ServiceError and is logged by notifyBatteryLow', async () => {
+    const msg = batteryMessage(db, frame, 18);
+    const f = vi.fn(async () => new Response('no', { status: 500 }));
+    await expect(sendWebhook('https://ntfy.sh/x', msg, f as unknown as typeof fetch)).rejects.toMatchObject({ message: 'Webhook answered 500' });
+    setSetting(db, 'batteryAlertWebhook', 'https://ntfy.sh/x');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 502 })));
+    await expect(notifyBatteryLow(db, frame.id, 15)).resolves.toBeUndefined();
+    vi.unstubAllGlobals();
+    const rows = db.select().from(schema.serviceErrors).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ service: 'notifications', action: 'battery_alert' });
+  });
+
+  it('push failure other than gone is logged under battery_alert; gone is not', async () => {
+    addSub(1);
+    wp.sendNotification.mockRejectedValueOnce({ statusCode: 500, message: 'boom' });
+    await notifyBatteryLow(db, frame.id, 15);
+    let rows = db.select().from(schema.serviceErrors).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ service: 'notifications', action: 'battery_alert' });
+    expect(db.select().from(schema.pushSubscriptions).all()).toHaveLength(1);
+    db.delete(schema.serviceErrors).run();
+    wp.sendNotification.mockRejectedValueOnce({ statusCode: 410 });
+    await notifyBatteryLow(db, frame.id, 15);
+    rows = db.select().from(schema.serviceErrors).all();
+    expect(rows).toHaveLength(0);
+    expect(db.select().from(schema.pushSubscriptions).all()).toHaveLength(0);
+  });
+
+  it('sendTest reports what each channel did', async () => {
+    expect(await sendTest(db)).toEqual({ push: { sent: 0, failed: 0 }, webhook: 'none' });
+    addSub(1);
+    setSetting(db, 'batteryAlertWebhook', 'https://ntfy.sh/x');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('ok', { status: 200 })));
+    expect(await sendTest(db)).toEqual({ push: { sent: 1, failed: 0 }, webhook: 'ok' });
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('down'))));
+    expect(await sendTest(db)).toEqual({ push: { sent: 1, failed: 0 }, webhook: 'error' });
+    vi.unstubAllGlobals();
+    expect(db.select().from(schema.serviceErrors).all().map((r) => r.action)).toEqual(['alert_test']);
+  });
+
   it('drops gone subscriptions', async () => {
     addSub(1);
     addSub(2);
@@ -99,9 +140,11 @@ describe('notify', () => {
     addSub(1);
     setSetting(db, 'externalUrl', 'http://hub.local:8080');
     await sendPush(db, batteryMessage(db, frame, 10));
-    expect(wp.setVapidDetails).toHaveBeenLastCalledWith('https://yayitazale.github.io/eink-hub/', expect.any(String), expect.any(String));
+    const opts = () => (wp.sendNotification.mock.lastCall as unknown as [unknown, unknown, { timeout: number; vapidDetails: { subject: string } }])[2];
+    expect(opts().vapidDetails.subject).toBe('https://yayitazale.github.io/eink-hub/');
+    expect(opts().timeout).toBe(10_000);
     setSetting(db, 'externalUrl', 'https://hub.example');
     await sendPush(db, batteryMessage(db, frame, 10));
-    expect(wp.setVapidDetails).toHaveBeenLastCalledWith('https://hub.example', expect.any(String), expect.any(String));
+    expect(opts().vapidDetails.subject).toBe('https://hub.example');
   });
 });
