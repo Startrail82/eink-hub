@@ -698,6 +698,8 @@ paths:
                   homeCountry: { type: string, description: The country of `location`, or the one chosen before locations existed }
                   defaultFit: { $ref: '#/components/schemas/Fit' }
                   statsEnabled: { type: boolean }
+                  batteryAlerts: { type: boolean, description: Low-battery alerts are on (see `/api/settings/alerts`) }
+                  batteryAlertThreshold: { type: integer, minimum: 5, maximum: 50, description: Battery level (%) at or below which a frame counts as low }
                   apodApiKeySet: { type: boolean, description: A NASA API key of its own is saved for the picture of the day (else `DEMO_KEY`) }
                   unsplashAccessKeySet: { type: boolean, description: An Unsplash Access Key is saved (Unsplash collections need one) }
     put:
@@ -812,6 +814,99 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: { ok: { type: boolean }, user: { type: string }, error: { type: string } } }
+
+  /api/settings/alerts:
+    get:
+      tags: [Settings]
+      summary: Low-battery alert settings
+      description: Admins only. The webhook URL is only returned here, not in `/api/settings`.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Alert settings, content: { application/json: { schema: { $ref: '#/components/schemas/AlertSettings' } } } }
+    put:
+      tags: [Settings]
+      summary: Change low-battery alert settings
+      description: |
+        Admins only. Every field is optional; only the ones sent change, and nothing is saved when one is invalid.
+        A frame alerts once when its battery drops to `threshold` or below, and can alert again only after climbing
+        back to `threshold` + 5. Changing the threshold fires nothing by itself: the next battery report decides.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean }
+                threshold: { type: integer, minimum: 5, maximum: 50 }
+                webhook: { type: string, description: 'http(s) URL, or empty for none' }
+      responses:
+        '200': { description: The saved settings, content: { application/json: { schema: { $ref: '#/components/schemas/AlertSettings' } } } }
+        '400': { description: Threshold outside 5–50 or a webhook that is not http(s) }
+
+  /api/settings/alerts/test:
+    post:
+      tags: [Settings]
+      summary: Send a test notification
+      description: |
+        Admins only. Sends a test through Web Push (to every subscribed device) and the webhook. The webhook gets a POST
+        with JSON `{ event, title, message, frame, level, threshold, url }` (`event: test`, `frame` and `level` null) and
+        the headers `Title` (RFC 2047 encoded when not ASCII), `Tags: battery` and `Click`. Failures go to the service log.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: What each channel did
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  push: { type: object, properties: { sent: { type: integer }, failed: { type: integer } } }
+                  webhook: { type: string, enum: [ok, none, error] }
+
+  /api/push/key:
+    get:
+      tags: [Settings]
+      summary: Web Push public key
+      description: The hub's VAPID public key (base64url), for `PushManager.subscribe`. Any signed-in user.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Key, content: { application/json: { schema: { type: object, properties: { publicKey: { type: string } } } } } }
+
+  /api/push/subscribe:
+    post:
+      tags: [Settings]
+      summary: Receive low-battery alerts on this device
+      description: Any signed-in user. The body is `PushSubscription.toJSON()`. Subscribing again from the same browser updates it.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint, keys]
+              properties:
+                endpoint: { type: string, description: 'https URL of the browser push service' }
+                keys:
+                  type: object
+                  required: [p256dh, auth]
+                  properties:
+                    p256dh: { type: string, description: base64url, 65 bytes }
+                    auth: { type: string, description: base64url, 16 bytes }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { description: Missing fields, an endpoint that is not https, or keys of the wrong length }
+    delete:
+      tags: [Settings]
+      summary: Stop alerts on this device
+      description: Any signed-in user.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [endpoint], properties: { endpoint: { type: string } } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
 
   /api/places:
     get:
@@ -1960,6 +2055,12 @@ components:
     Role:
       type: string
       enum: [admin, member]
+    AlertSettings:
+      type: object
+      properties:
+        enabled: { type: boolean, description: On by default }
+        threshold: { type: integer, minimum: 5, maximum: 50, description: 'Percent; default 20' }
+        webhook: { type: string, description: 'http(s) URL, or empty' }
     InviteLink:
       type: object
       properties:
@@ -2008,6 +2109,9 @@ components:
         diagonalInferred: { type: boolean }
         appearance: { $ref: '#/components/schemas/FrameAppearance' }
         battery: { type: [integer, 'null'] }
+        batteryLowSince:
+          type: [integer, 'null']
+          description: When the battery last crossed the low-battery threshold (ms). Null while above it, after it climbed back to threshold + 5, or when alerts are off.
         online: { type: boolean }
         lastSeen: { type: [integer, 'null'] }
         mode: { type: string, enum: [push, pull] }
