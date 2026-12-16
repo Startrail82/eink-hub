@@ -1,6 +1,6 @@
 // Minimal service worker: makes the hub installable and lets the shell open offline.
 // API calls and photos always go to the network — the hub is the source of truth.
-const CACHE = 'eink-hub-v2';
+const CACHE = 'eink-hub-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -55,4 +55,39 @@ self.addEventListener('fetch', (e) => {
       ),
     );
   }
+});
+
+// Low-battery alerts: the hub pushes { title, body, url, tag }.
+self.addEventListener('push', (e) => {
+  let data = {};
+  try {
+    data = e.data ? e.data.json() : {};
+  } catch {
+    // Not JSON: still show something rather than drop the alert.
+    data = { title: 'Eink Hub', body: e.data ? e.data.text() : '' };
+  }
+  const { title = 'Eink Hub', body = '', url = '/', tag } = data;
+  e.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const target = new URL(e.notification.data?.url || '/', self.location.origin);
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      // An absolute URL on another origin can't be navigated from a same-origin client: open a window.
+      if (target.origin !== self.location.origin) return self.clients.openWindow(target.href);
+      const client = list.find((c) => new URL(c.url).origin === self.location.origin);
+      if (client) return client.focus().then((c) => (c || client).navigate(target.href));
+      return self.clients.openWindow(target.href);
+    }),
+  );
 });
