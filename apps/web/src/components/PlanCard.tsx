@@ -59,9 +59,11 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame:
             cx('rounded-2xl! border-transparent! bg-surface-2! shadow-none! hover:bg-line!', !a.enabled && 'border-dashed border-line!'),
       )}
     >
+      {/* Over everything in the card (z-10): the mockup, faded text and chips make their own layers
+          and would otherwise catch the click. Nothing inside the card is clickable on its own. */}
       <Link
         to={`/schedule/${a.id}`}
-        className="absolute inset-0 cursor-pointer rounded-[inherit] transition active:bg-ink/5"
+        className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] transition active:bg-ink/5"
         aria-label={`${t('common.edit')} · ${showFrame ? f.name : (col?.name ?? '')}`}
       />
       {showFrame && (
