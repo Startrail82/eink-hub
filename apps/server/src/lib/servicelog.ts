@@ -18,6 +18,8 @@ export type ServiceAction =
   | 'status'
   | 'immich_test'
   | 'unsplash_test'
+  | 'battery_alert'
+  | 'alert_test'
   | 'request';
 
 export interface ServiceErrorWhere {
