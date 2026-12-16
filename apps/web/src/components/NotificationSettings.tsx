@@ -37,14 +37,8 @@ function PushBlock() {
   }
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {/* The label is long in most languages: let it wrap, or on a phone it widens the whole Settings column. */}
-      <Button
-        variant={on ? 'ghost' : 'primary'}
-        className="h-auto! min-h-10 py-2 text-center whitespace-normal!"
-        loading={toggle.isPending}
-        disabled={on === null}
-        onClick={() => toggle.mutate(!on)}
-      >
+      {/* Off is bordered: a ghost button would vanish against the card. */}
+      <Button variant={on ? 'secondary' : 'primary'} loading={toggle.isPending} disabled={on === null} onClick={() => toggle.mutate(!on)}>
         {on ? t('settings.push_disable') : t('settings.push_enable')}
       </Button>
       {on && <span className="text-xs text-muted">{t('settings.push_on')}</span>}
@@ -110,6 +104,7 @@ export function NotificationSettings() {
   return (
     <Card className="p-6">
       <h2 className="text-lg font-bold">{t('settings.notifications')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('settings.push_hint')}</p>
       <div className="mt-5">
         <PushBlock />
       </div>
