@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNotNull, lte, type SQL } from 'drizzle-orm';
 import { schema, type DB } from '../db/index.js';
 import type { Assignment } from '../db/schema.js';
 import { HttpError } from './context.js';
@@ -10,8 +10,9 @@ import { firstRun } from './schedule.js';
  * and a frame that pulls is not woken for it; photos sent by hand still show.
  *
  * - `pausedUntil`: it resumes by itself at that time. Null: it stays paused until resumed.
- * - `pausedWithCanvas`: it was paused by pausing its Canvas, so resuming the Canvas resumes it.
- *   One paused on its own (an alternative kept aside, say) is left alone by the Canvas.
+ * - `pausedWithCanvas`: it was paused by pausing its Canvas (or its own pause for a while joined it),
+ *   so resuming the Canvas resumes it. One paused on its own with no end (an alternative kept
+ *   aside, say) is left alone by the Canvas.
  *
  * A schedule therefore looks the same however it was paused, and a Canvas counts as paused while
  * none of its schedules runs and some were paused with it (see `framePause`).
@@ -31,14 +32,28 @@ export function parsePauseUntil(until: unknown, now = Date.now()): number {
 export const parsePauseEnd = (until: unknown, now = Date.now()) => (until == null ? null : parsePauseUntil(until, now));
 
 /**
- * Pauses the running schedules of some Canvases (all of them without `frameIds`) until `until`,
- * or with no end. `withCanvas`: paused by pausing their Canvas.
+ * Pauses the schedules of some Canvases (all of them without `frameIds`) until `until`, or with no
+ * end. The running ones are paused. `withCanvas` (pausing the Canvas itself): those already paused
+ * for a while join the Canvas pause too, so none of them resumes by itself before it ends (their
+ * own end is kept when it comes later). Only those paused on their own with no end, kept aside
+ * until resumed, are left alone.
  */
-export function pausePlans(db: DB, until: number | null, { frameIds, withCanvas }: { frameIds?: number[]; withCanvas: boolean }) {
-  const running = eq(schema.assignments.enabled, true);
+export function pausePlans(db: DB, until: number | null, { frameIds, withCanvas }: { frameIds?: number[]; withCanvas: boolean }, now = Date.now()) {
+  const of = (cond: SQL | undefined) => (frameIds ? and(cond, inArray(schema.assignments.frameId, frameIds)) : cond);
+  if (withCanvas) {
+    const timed = db
+      .select()
+      .from(schema.assignments)
+      .where(of(and(eq(schema.assignments.enabled, false), isNotNull(schema.assignments.pausedUntil), gt(schema.assignments.pausedUntil, now))))
+      .all();
+    for (const a of timed) {
+      const end = until === null ? null : Math.max(until, a.pausedUntil!);
+      db.update(schema.assignments).set({ pausedUntil: end, pausedWithCanvas: true }).where(eq(schema.assignments.id, a.id)).run();
+    }
+  }
   db.update(schema.assignments)
     .set({ enabled: false, pausedUntil: until, pausedWithCanvas: withCanvas })
-    .where(frameIds ? and(running, inArray(schema.assignments.frameId, frameIds)) : running)
+    .where(of(eq(schema.assignments.enabled, true)))
     .run();
 }
 

@@ -82,25 +82,27 @@ export function ScheduleDetail() {
                 )}
               </div>
             </div>
-            {a.enabled ? (
+            {/* Paused: Resume is in the notice below, as on a Canvas. */}
+            {a.enabled && (
               <Button icon={<Pause className="size-4" />} onClick={() => setPausing(true)}>
                 {t('scheduleView.pause')}
-              </Button>
-            ) : (
-              <Button variant="primary" icon={<Play className="size-4" />} loading={resume.isPending} onClick={() => resume.mutate(undefined)}>
-                {t('scheduleView.resume')}
               </Button>
             )}
           </div>
 
           {pausing && <PauseDialog target={{ plan: a, name: col?.name ?? frame.name }} open onClose={() => setPausing(false)} />}
           {!a.enabled && (
-            <div className="flex items-start gap-2.5 rounded-2xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
-              <Pause className="mt-0.5 size-4 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">{planPauseText(t, a)}</p>
-                <p className="text-[13px] opacity-80">{timed ? t('plan.paused_until_hint', { when: relativeTime(a.pausedUntil) }) : t('plan.paused_hint')}</p>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+              <div className="flex min-w-0 items-start gap-2.5">
+                <Pause className="mt-0.5 size-4 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">{planPauseText(t, a)}</p>
+                  <p className="text-[13px] opacity-80">{timed ? t('plan.paused_until_hint', { when: relativeTime(a.pausedUntil) }) : t('plan.paused_hint')}</p>
+                </div>
               </div>
+              <Button size="sm" icon={<Play className="size-4" />} loading={resume.isPending} onClick={() => resume.mutate(undefined)}>
+                {t('scheduleView.resume')}
+              </Button>
             </div>
           )}
 
