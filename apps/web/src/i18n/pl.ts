@@ -972,7 +972,7 @@ export const pl: Catalogue = {
   "settings.notifications": "Powiadomienia",
   "settings.notify_toggle": "Powiadamiaj o niskim poziomie baterii",
   "settings.notify_threshold": "Powiadom poniżej (%)",
-  "settings.notify_threshold_hint": "Od 5 do 50. Kolejne powiadomienie przyjdzie, gdy bateria wzrośnie o 5 punktów powyżej progu.",
+  "settings.notify_threshold_hint": "Od 5 do 50. Po powiadomieniu następne przyjdzie dopiero, gdy bateria wzrośnie o 5 punktów powyżej progu i znów spadnie.",
   "settings.notify_webhook": "Webhook (opcjonalnie)",
   "settings.notify_webhook_hint": "Adres http(s), który dostaje POST z powiadomieniem; działa z ntfy, Home Assistant i innymi.",
   "settings.notify_test": "Wyślij test",

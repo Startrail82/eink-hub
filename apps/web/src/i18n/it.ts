@@ -948,7 +948,7 @@ export const it: Catalogue = {
   "settings.notifications": "Notifiche",
   "settings.notify_toggle": "Avvisa quando la batteria è scarica",
   "settings.notify_threshold": "Avvisa sotto (%)",
-  "settings.notify_threshold_hint": "Tra 5 e 50. Si avvisa di nuovo quando la batteria risale di 5 punti oltre la soglia.",
+  "settings.notify_threshold_hint": "Tra 5 e 50. Dopo un avviso, il successivo arriva solo quando la batteria è risalita di 5 punti oltre la soglia e poi è scesa di nuovo.",
   "settings.notify_webhook": "Webhook (facoltativo)",
   "settings.notify_webhook_hint": "URL http(s) che riceve un POST con l'avviso; va bene per ntfy, Home Assistant e altri.",
   "settings.notify_test": "Invia prova",

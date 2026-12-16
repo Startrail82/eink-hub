@@ -948,7 +948,7 @@ export const ja: Catalogue = {
   "settings.notifications": "通知",
   "settings.notify_toggle": "バッテリー残量が少ないときに通知する",
   "settings.notify_threshold": "通知するしきい値（%）",
-  "settings.notify_threshold_hint": "5〜50 の範囲。残量がしきい値より 5 ポイント上がると、再び通知します。",
+  "settings.notify_threshold_hint": "5〜50 の範囲。通知の後、残量がしきい値より 5 ポイント上がってから再び下がると、次の通知が届きます。",
   "settings.notify_webhook": "Webhook（任意）",
   "settings.notify_webhook_hint": "通知を POST で受け取る http(s) の URL。ntfy や Home Assistant などで使えます。",
   "settings.notify_test": "テストを送信",

@@ -947,7 +947,7 @@ export const es = {
   "settings.notifications": "Notificaciones",
   "settings.notify_toggle": "Avisar cuando la batería esté baja",
   "settings.notify_threshold": "Avisar al bajar de (%)",
-  "settings.notify_threshold_hint": "Entre 5 y 50. Se vuelve a avisar cuando la batería sube 5 puntos por encima.",
+  "settings.notify_threshold_hint": "Entre 5 y 50. Tras un aviso, el siguiente solo salta cuando la batería haya subido 5 puntos por encima y vuelto a bajar.",
   "settings.notify_webhook": "Webhook (opcional)",
   "settings.notify_webhook_hint": "URL http(s) que recibe un POST con el aviso; sirve para ntfy, Home Assistant u otros.",
   "settings.notify_test": "Enviar prueba",

@@ -972,7 +972,7 @@ export const ru: Catalogue = {
   "settings.notifications": "Уведомления",
   "settings.notify_toggle": "Предупреждать о низком заряде",
   "settings.notify_threshold": "Предупреждать ниже (%)",
-  "settings.notify_threshold_hint": "От 5 до 50. Повторное предупреждение придёт, когда заряд поднимется на 5 пунктов выше порога.",
+  "settings.notify_threshold_hint": "От 5 до 50. После предупреждения следующее придёт только когда заряд поднимется на 5 пунктов выше порога и снова упадёт.",
   "settings.notify_webhook": "Вебхук (необязательно)",
   "settings.notify_webhook_hint": "URL http(s), который получает POST с уведомлением; подходит для ntfy, Home Assistant и других.",
   "settings.notify_test": "Отправить тест",

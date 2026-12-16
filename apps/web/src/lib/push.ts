@@ -35,13 +35,23 @@ function keyToBytes(key: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
 export async function subscribePush(): Promise<void> {
   if ((await Notification.requestPermission()) !== 'granted') throw new PushDeniedError();
   const { publicKey } = await api.get<{ publicKey: string }>('/api/push/key');
   const reg = await navigator.serviceWorker.ready;
-  const sub =
-    (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
+  const key = keyToBytes(publicKey);
+  let sub = await reg.pushManager.getSubscription();
+  // A subscription made for another VAPID key (the hub's keys changed) can never receive: start over.
+  const old = sub?.options.applicationServerKey;
+  if (sub && old && !sameBytes(new Uint8Array(old), key)) {
+    await sub.unsubscribe();
+    sub = null;
+  }
+  sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   await api.post('/api/push/subscribe', sub.toJSON());
 }
 

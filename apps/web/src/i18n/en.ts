@@ -948,7 +948,7 @@ export const en: Messages = {
   "settings.notifications": "Notifications",
   "settings.notify_toggle": "Alert when the battery is low",
   "settings.notify_threshold": "Alert below (%)",
-  "settings.notify_threshold_hint": "Between 5 and 50. You are alerted again once the battery climbs 5 points above it.",
+  "settings.notify_threshold_hint": "Between 5 and 50. After an alert, the next one can only fire once the battery has climbed 5 points above the threshold and dropped again.",
   "settings.notify_webhook": "Webhook (optional)",
   "settings.notify_webhook_hint": "An http(s) URL that receives a POST with the alert; works with ntfy, Home Assistant and others.",
   "settings.notify_test": "Send test",

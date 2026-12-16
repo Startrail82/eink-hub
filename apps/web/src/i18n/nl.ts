@@ -948,7 +948,7 @@ export const nl: Catalogue = {
   "settings.notifications": "Meldingen",
   "settings.notify_toggle": "Waarschuwen bij een lage batterij",
   "settings.notify_threshold": "Waarschuwen onder (%)",
-  "settings.notify_threshold_hint": "Tussen 5 en 50. Je wordt opnieuw gewaarschuwd zodra de batterij 5 punten erboven komt.",
+  "settings.notify_threshold_hint": "Tussen 5 en 50. Na een waarschuwing volgt de volgende pas als de batterij 5 punten erboven is gekomen en weer is gedaald.",
   "settings.notify_webhook": "Webhook (optioneel)",
   "settings.notify_webhook_hint": "Een http(s)-URL die een POST met de melding ontvangt; werkt met ntfy, Home Assistant en andere.",
   "settings.notify_test": "Test versturen",

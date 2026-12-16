@@ -948,7 +948,7 @@ export const ko: Catalogue = {
   "settings.notifications": "알림",
   "settings.notify_toggle": "배터리가 부족하면 알림",
   "settings.notify_threshold": "알림 기준 (%)",
-  "settings.notify_threshold_hint": "5에서 50 사이. 배터리가 기준보다 5포인트 올라가면 다시 알려 줍니다.",
+  "settings.notify_threshold_hint": "5에서 50 사이. 알림 후에는 배터리가 기준보다 5포인트 올라갔다가 다시 떨어져야 다음 알림이 갑니다.",
   "settings.notify_webhook": "웹훅 (선택)",
   "settings.notify_webhook_hint": "알림을 POST로 받는 http(s) URL입니다. ntfy, Home Assistant 등에서 쓸 수 있습니다.",
   "settings.notify_test": "테스트 보내기",

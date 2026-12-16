@@ -972,7 +972,7 @@ export const cs: Catalogue = {
   "settings.notifications": "Oznámení",
   "settings.notify_toggle": "Upozornit při slabé baterii",
   "settings.notify_threshold": "Upozornit pod (%)",
-  "settings.notify_threshold_hint": "Mezi 5 a 50. Znovu upozorní, jakmile baterie stoupne o 5 bodů nad hranici.",
+  "settings.notify_threshold_hint": "Mezi 5 a 50. Po upozornění přijde další, až baterie stoupne o 5 bodů nad hranici a znovu klesne.",
   "settings.notify_webhook": "Webhook (volitelné)",
   "settings.notify_webhook_hint": "Adresa http(s), která dostane POST s upozorněním; hodí se pro ntfy, Home Assistant a další.",
   "settings.notify_test": "Odeslat test",

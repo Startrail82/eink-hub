@@ -1126,7 +1126,7 @@ export function FrameDetail() {
                 <KindPill kind={f.kind} />
                 <FrameStatus frame={f} />
                 <Battery value={f.battery} threshold={settings.data?.batteryAlertThreshold} />
-                {f.batteryLowSince != null && f.battery != null && <span className="text-xs font-semibold text-accent">{t('battery.low', { level: f.battery })}</span>}
+                {settings.data?.batteryAlerts && f.battery != null && f.battery <= (settings.data.batteryAlertThreshold ?? 20) && f.batteryLowSince != null && <span className="text-xs font-semibold text-accent">{t('battery.low', { level: f.battery })}</span>}
               </div>
             </div>
             <div className="flex flex-wrap gap-1">

@@ -17,7 +17,7 @@ It works for every kind of Canvas that reports a level: BLOOMIN8 (push and sched
 
 ## In the app
 
-- Below the threshold, the battery indicator turns **red** in the overview and in the Canvas detail, which also reads **Battery low (N %)**. This shows even if alerts are turned off.
+- Below the threshold, the battery indicator turns **red** in the overview and in the Canvas detail. This shows even if alerts are turned off. The "Battery low (N %)" text in the Canvas detail and the pop-up on entering the hub need alerts turned on.
 - When you open the hub, a **popup** lists the Canvases that are low. Dismissing it hides it until a Canvas crosses the threshold again.
 
 ## Push notifications

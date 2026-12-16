@@ -22,7 +22,7 @@ export function BatteryPopup() {
   const frames = useFrames();
   const [seen, setSeen] = useState(readSeen);
   if (!settings.data?.batteryAlerts) return null;
-  const low = (frames.data ?? []).filter((f) => f.batteryLowSince != null && seen[f.id] !== f.batteryLowSince);
+  const low = (frames.data ?? []).filter((f) => f.batteryLowSince != null && f.battery != null && f.battery <= settings.data.batteryAlertThreshold && seen[f.id] !== f.batteryLowSince);
   const close = () => {
     const next = { ...seen };
     for (const f of low) next[f.id] = f.batteryLowSince!;

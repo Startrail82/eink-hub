@@ -948,7 +948,7 @@ export const zh: Catalogue = {
   "settings.notifications": "通知",
   "settings.notify_toggle": "电量低时提醒",
   "settings.notify_threshold": "低于此电量时提醒（%）",
-  "settings.notify_threshold_hint": "范围 5 到 50。电量回升到高出 5 个百分点后，才会再次提醒。",
+  "settings.notify_threshold_hint": "范围 5 到 50。提醒后，电量需先回升到高出 5 个百分点，再次下降时才会发出下一次提醒。",
   "settings.notify_webhook": "Webhook（可选）",
   "settings.notify_webhook_hint": "接收提醒 POST 请求的 http(s) 地址，适用于 ntfy、Home Assistant 等。",
   "settings.notify_test": "发送测试",

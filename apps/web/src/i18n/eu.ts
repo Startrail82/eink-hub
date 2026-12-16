@@ -948,7 +948,7 @@ export const eu: Messages = {
   "settings.notifications": "Jakinarazpenak",
   "settings.notify_toggle": "Abisatu bateria baxua denean",
   "settings.notify_threshold": "Abisatu hemendik behera (%)",
-  "settings.notify_threshold_hint": "5 eta 50 artean. Bateria 5 puntu gehiago igotzen denean berriz abisatuko da.",
+  "settings.notify_threshold_hint": "5 eta 50 artean. Abisu baten ondoren, hurrengoa bateria 5 puntu gehiago igo eta berriro jaisten denean bakarrik helduko da.",
   "settings.notify_webhook": "Webhooka (aukerakoa)",
   "settings.notify_webhook_hint": "Abisuarekin POST bat jasotzen duen http(r) URLa; ntfy, Home Assistant eta antzekoetarako.",
   "settings.notify_test": "Bidali proba",

@@ -948,7 +948,7 @@ export const gl: Catalogue = {
   "settings.notifications": "Notificacións",
   "settings.notify_toggle": "Avisar cando a batería estea baixa",
   "settings.notify_threshold": "Avisar ao baixar de (%)",
-  "settings.notify_threshold_hint": "Entre 5 e 50. Volve avisar cando a batería sobe 5 puntos por riba.",
+  "settings.notify_threshold_hint": "Entre 5 e 50. Despois dun aviso, o seguinte só salta cando a batería subise 5 puntos por riba e volva baixar.",
   "settings.notify_webhook": "Webhook (opcional)",
   "settings.notify_webhook_hint": "URL http(s) que recibe un POST co aviso; serve para ntfy, Home Assistant ou outros.",
   "settings.notify_test": "Enviar proba",

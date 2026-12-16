@@ -948,7 +948,7 @@ export const de: Catalogue = {
   "settings.notifications": "Benachrichtigungen",
   "settings.notify_toggle": "Warnen, wenn der Akku schwach ist",
   "settings.notify_threshold": "Warnen unter (%)",
-  "settings.notify_threshold_hint": "Zwischen 5 und 50. Erneut gewarnt wird, sobald der Akku 5 Punkte darüber liegt.",
+  "settings.notify_threshold_hint": "Zwischen 5 und 50. Nach einer Warnung kommt die nächste erst, wenn der Akku 5 Punkte darüber lag und wieder gefallen ist.",
   "settings.notify_webhook": "Webhook (optional)",
   "settings.notify_webhook_hint": "Eine http(s)-URL, die die Warnung per POST erhält; passt zu ntfy, Home Assistant und anderen.",
   "settings.notify_test": "Test senden",
