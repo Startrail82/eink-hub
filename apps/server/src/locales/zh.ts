@@ -6,6 +6,7 @@ export const zh: Catalogue = {
   ai_provider_unknown: '未知的 AI 服务：{provider}',
   immich_not_configured: 'Immich 尚未配置',
   canvas_not_found: '未找到 Canvas {id}',
+  pause_invalid: '请选择未来的暂停结束时间，最多一年后',
   playlist_empty: '播放列表“{name}”中没有图片',
   image_not_found: '未找到图片 {id}',
   unsupported_image: '{name}：不支持的图片格式',

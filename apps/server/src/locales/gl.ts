@@ -6,6 +6,7 @@ export const gl: Catalogue = {
   ai_provider_unknown: 'Servizo de IA descoñecido: {provider}',
   immich_not_configured: 'Immich non está configurado',
   canvas_not_found: 'Canvas {id} non atopado',
+  pause_invalid: 'Escolle un final da pausa no futuro, como moito dentro dun ano',
   playlist_empty: 'A lista «{name}» non ten imaxes',
   image_not_found: 'Imaxe {id} non atopada',
   unsupported_image: '{name}: formato de imaxe non soportado',

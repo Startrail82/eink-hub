@@ -6,6 +6,7 @@ export const nl: Catalogue = {
   ai_provider_unknown: 'Onbekende AI-dienst: {provider}',
   immich_not_configured: 'Immich is niet geconfigureerd',
   canvas_not_found: 'Canvas {id} niet gevonden',
+  pause_invalid: 'Kies een einde van de pauze in de toekomst, hoogstens over een jaar',
   playlist_empty: 'De afspeellijst “{name}” bevat geen afbeeldingen',
   image_not_found: 'Afbeelding {id} niet gevonden',
   unsupported_image: '{name}: niet-ondersteund afbeeldingsformaat',

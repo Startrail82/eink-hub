@@ -111,6 +111,11 @@ export function overview(db: DB, frameId: number, days = 7, now = new Date()): O
   const names = new Map(db.select({ id: schema.collections.id, name: schema.collections.name }).from(schema.collections).all().map((c) => [c.id, c.name]));
   const items: OverviewItem[] = [];
   for (const a of getAssignments(db, frameId)) {
+    // Paused until a set time: nothing before; then it counts again from that moment.
+    if (!a.enabled && a.pausedUntil != null && a.pausedUntil > now.getTime()) {
+      for (const t of projection(a, new Date(a.pausedUntil), end)) items.push({ at: t.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: names.get(a.collectionId) ?? '' });
+      continue;
+    }
     if (!a.enabled) continue;
     // Due already (no time yet, or past): it happens as soon as the Canvas responds or wakes.
     // (A time still ahead is listed by the projection below.)

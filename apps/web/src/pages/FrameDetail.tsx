@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Bluetooth, Check, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
+import { ArrowLeft, Bluetooth, Check, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Pause, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { FRAME_COLORS, FRAME_STYLES, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
@@ -17,13 +17,14 @@ import { OrientationField } from '../components/OrientationField';
 import { FrameMockup } from '../components/FrameMockup';
 import { AssignmentEditor } from '../components/AssignmentEditor';
 import { PlanCard } from '../components/PlanCard';
-import { WeekOverview } from '../components/WeekOverview';
+import { Timeline } from '../components/Timeline';
 import { StatsTab } from '../components/StatsTab';
 import { SchedulePicker } from '../components/SchedulePicker';
 import { Button, Card, Field, Modal, Pill, Segmented, Spinner, Toggle, cx, inputClass, useConfirm } from '../components/ui';
 import { Battery, DOCS_URL, FrameStatus, KindPill } from './Frames';
 import { Select } from '../components/Select';
 import { useIsAdmin } from '../lib/me';
+import { PauseDialog, PausedBanner, isPaused } from '../components/PauseControl';
 
 /**
  * A Canvas action as a tile: icon over a small label. A long label wraps, and a single long word
@@ -33,10 +34,10 @@ import { useIsAdmin } from '../lib/me';
  */
 const actionTile = 'h-auto! min-w-0 flex-col justify-start! gap-1! rounded-2xl! px-1! py-2 text-[11px]! leading-tight whitespace-normal! text-center hyphens-auto [overflow-wrap:anywhere]';
 
-type Tab = 'schedule' | 'mode' | 'connection' | 'history' | 'stats' | 'device' | 'settings';
-const TABS: Tab[] = ['schedule', 'mode', 'connection', 'history', 'stats', 'device', 'settings'];
+type Tab = 'timeline' | 'schedule' | 'mode' | 'connection' | 'history' | 'stats' | 'device' | 'settings';
+const TABS: Tab[] = ['timeline', 'schedule', 'mode', 'connection', 'history', 'stats', 'device', 'settings'];
 
-function Info({ label, value }: { label: string; value: React.ReactNode }) {
+export function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
       <div className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</div>
@@ -47,7 +48,7 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 /** A value with a smaller, muted line under it. */
-function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode }) {
+export function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <>
       {main}
@@ -60,6 +61,7 @@ function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode 
 function NextChange({ frame: f }: { frame: Frame }) {
   const { t } = useI18n();
   if (!f.assignments.length) return <>—</>;
+  if (isPaused(f)) return <TwoLines main={t('pause.pill')} sub={f.pausedUntil ? t('pause.until', { date: dateTime(f.pausedUntil) }) : undefined} />;
   const running = f.assignments.filter((x) => x.enabled);
   if (!running.length) return <>{t('scheduleView.paused')}</>;
   // With several schedules: the one that changes first (one waiting for the Canvas counts as first).
@@ -71,33 +73,29 @@ function NextChange({ frame: f }: { frame: Frame }) {
   return <TwoLines main={relativeTime(next)} sub={dateTime(next)} />;
 }
 
-/** The schedules of this Canvas, with the coming week below. */
+/** The schedules of this Canvas (the coming week is a tab of its own). */
 function PlansTab({ frame: f }: { frame: Frame }) {
   const { t } = useI18n();
-  const [editing, setEditing] = useState<Assignment | 'new' | null>(null);
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
   return (
     <div className="space-y-6">
       {f.assignments.length === 0 ? (
         // The first one: straight into the form, as before.
         <AssignmentEditor frame={f} />
       ) : (
-        <>
-          <div className="space-y-3">
-            {f.assignments.map((a) => (
-              <PlanCard key={a.id} frame={f} assignment={a} showFrame={false} onEdit={() => setEditing(a)} />
-            ))}
-            <Button icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>
-              {t('plan.add')}
-            </Button>
-          </div>
-          <div className="space-y-3">
-            <h2 className="text-[13px] font-semibold text-muted">{t('scheduleView.tab_week')}</h2>
-            <WeekOverview frames={[f]} compact />
-          </div>
-        </>
+        <div className="space-y-3">
+          {f.assignments.map((a) => (
+            <PlanCard key={a.id} frame={f} assignment={a} showFrame={false} />
+          ))}
+          <Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
+            {t('plan.add')}
+          </Button>
+        </div>
       )}
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={`${t('nav.schedule')} · ${f.name}`}>
-        {editing && <AssignmentEditor key={editing === 'new' ? 'new' : editing.id} frame={f} assignment={editing === 'new' ? undefined : editing} onSaved={() => setEditing(null)} />}
+      <Modal open={adding} onClose={() => setAdding(false)} title={`${t('plan.add')} · ${f.name}`}>
+        {/* Once saved, on to the new schedule's own page. */}
+        {adding && <AssignmentEditor frame={f} onSaved={(s) => navigate(`/schedule/${s.assignment.id}`)} />}
       </Modal>
     </div>
   );
@@ -1018,7 +1016,8 @@ export function FrameDetail() {
   const frame = useFrame(id);
   const admin = useIsAdmin();
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(TABS.includes(params.get('tab') as Tab) ? (params.get('tab') as Tab) : 'schedule');
+  // First the coming changes; a Canvas with no schedule yet opens on Programación, to make one.
+  const [tab, setTab] = useState<Tab | null>(TABS.includes(params.get('tab') as Tab) ? (params.get('tab') as Tab) : null);
   const action = useAction(
     (a: string) => api.post<{ ok: boolean; queued?: boolean; playlist?: string }>(`/api/frames/${id}/actions/${a}`).then((r) => ({ ...r, a })),
     {
@@ -1036,9 +1035,11 @@ export function FrameDetail() {
   const settings = useSettings();
   const wake = useAction(() => api.post(`/api/frames/${id}/actions/wake`), { success: t('detail.woken') });
   const [phoneWakeOpen, setPhoneWakeOpen] = useState(false);
+  const [pausing, setPausing] = useState(false);
 
   if (!frame.data) return <Spinner />;
   const f = frame.data;
+  const current: Tab = tab ?? (f.assignments.length ? 'timeline' : 'schedule');
   const info = f.lastInfo ?? {};
   const ssid = (info.sta_ssid as string | undefined) || undefined;
   const ip = f.kind === 'bloomin8' ? f.host : (info.sta_ip as string | undefined);
@@ -1127,7 +1128,12 @@ export function FrameDetail() {
                 <Battery value={f.battery} />
               </div>
             </div>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
+              {f.assignments.some((a) => a.enabled) && !isPaused(f) && (
+                <Button size="sm" variant="ghost" icon={<Pause className="size-4" />} title={t('pause.action_hint')} onClick={() => setPausing(true)}>
+                  {t('pause.action')}
+                </Button>
+              )}
               <Button size="sm" variant="ghost" icon={<Download className="size-4" />} title={t('detail.download_log_hint')} onClick={() => (window.location.href = `/api/frames/${id}/log`)}>
                 {t('detail.download_log')}
               </Button>
@@ -1136,6 +1142,9 @@ export function FrameDetail() {
               </Button>
             </div>
           </div>
+
+          <PausedBanner frame={f} />
+          {pausing && <PauseDialog target={{ frame: f }} open onClose={() => setPausing(false)} />}
 
           {/* The same eight fields for every kind of frame (two rows); what a frame doesn't report shows "—". */}
           <Card className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
@@ -1158,10 +1167,11 @@ export function FrameDetail() {
           </Card>
 
           <Segmented
-            value={tab}
+            value={current}
             onChange={setTab}
             className="max-w-full overflow-x-auto scrollbar-none"
             options={[
+              { value: 'timeline', label: t('plan.upcoming') },
               { value: 'schedule', label: t('nav.schedule') },
               ...(admin && caps.pullToggle ? [{ value: 'mode' as const, label: t('detail.tab_mode') }] : []),
               ...(admin && f.kind !== 'bloomin8' ? [{ value: 'connection' as const, label: t('detail.tab_connection') }] : []),
@@ -1172,13 +1182,14 @@ export function FrameDetail() {
             ]}
           />
           <Card className="p-6">
-            {tab === 'schedule' && <PlansTab frame={f} />}
-            {tab === 'mode' && admin && caps.pullToggle && <ModeTab frame={f} />}
-            {tab === 'connection' && admin && <ConnectionTab frame={f} />}
-            {tab === 'history' && <HistoryTab frame={f} />}
-            {tab === 'stats' && settings.data?.statsEnabled && <StatsTab frame={f} />}
-            {tab === 'device' && caps.galleries && <DeviceTab frame={f} />}
-            {tab === 'settings' && admin && <SettingsTab frame={f} />}
+            {current === 'timeline' && <Timeline frames={[f]} compact />}
+            {current === 'schedule' && <PlansTab frame={f} />}
+            {current === 'mode' && admin && caps.pullToggle && <ModeTab frame={f} />}
+            {current === 'connection' && admin && <ConnectionTab frame={f} />}
+            {current === 'history' && <HistoryTab frame={f} />}
+            {current === 'stats' && settings.data?.statsEnabled && <StatsTab frame={f} />}
+            {current === 'device' && caps.galleries && <DeviceTab frame={f} />}
+            {current === 'settings' && admin && <SettingsTab frame={f} />}
           </Card>
         </div>
       </div>

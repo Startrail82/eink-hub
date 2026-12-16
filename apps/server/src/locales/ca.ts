@@ -6,6 +6,7 @@ export const ca: Catalogue = {
   ai_provider_unknown: 'Servei d\'IA desconegut: {provider}',
   immich_not_configured: 'Immich no està configurat',
   canvas_not_found: 'No s’ha trobat el Canvas {id}',
+  pause_invalid: 'Tria un final de la pausa en el futur, com a molt d’aquí a un any',
   playlist_empty: 'La llista «{name}» no té cap imatge',
   image_not_found: 'No s’ha trobat la imatge {id}',
   unsupported_image: '{name}: format d’imatge no admès',

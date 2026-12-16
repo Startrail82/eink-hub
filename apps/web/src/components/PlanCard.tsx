@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { CalendarClock, ChevronRight, CloudDownload, Pause, Send } from 'lucide-react';
 import type { Assignment, Frame } from '../lib/api';
 import { dateTime, describeSchedule, relativeTime } from '../lib/format';
@@ -5,6 +6,7 @@ import { useI18n } from '../i18n';
 import { useCollections } from '../lib/hooks';
 import { FrameMockup } from './FrameMockup';
 import { Card, Pill, cx } from './ui';
+import { planPauseText } from './PauseControl';
 
 /** How the photo reaches the Canvas: the hub pushes it, or the Canvas pulls it when it wakes. */
 export function ModePill({ mode }: { mode: Frame['mode'] }) {
@@ -34,11 +36,11 @@ export const isPending = (f: Frame, a: Assignment) => {
 /**
  * One schedule of a Canvas as a list row. The picture runs down the left (only when `showFrame`);
  * beside it the name, playlist, timing and next change; chips pinned to the card's top-right corner. The whole
- * card opens the editor (a list row with a chevron), which is where it is paused or deleted. Same
+ * card opens the schedule's own page (a list row with a chevron), which is where it is paused, changed or deleted. Same
  * hover as the Canvas cards. Paused: dashed border, greyed picture and faded text, while the
  * Paused chip stays at full strength.
  */
-export function PlanCard({ frame: f, assignment: a, showFrame = true, onEdit }: { frame: Frame; assignment: Assignment; showFrame?: boolean; onEdit: () => void }) {
+export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame: Frame; assignment: Assignment; showFrame?: boolean }) {
   const { t, tn } = useI18n();
   const collections = useCollections();
   const col = collections.data?.find((c) => c.id === a.collectionId);
@@ -48,15 +50,21 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true, onEdit }: 
   return (
     <Card
       className={cx(
-        'group relative flex items-center gap-3 p-4 transition hover:bg-surface-2 sm:gap-5 sm:pr-5',
-        !a.enabled && 'border-dashed border-line bg-surface/60 shadow-none',
+        'group relative flex items-center gap-3 p-4 transition sm:gap-5 sm:pr-5',
+        showFrame
+          ? // The Schedule page: cards of their own on the page, as the Canvases are. Paused: dashed, no shadow.
+            cx('hover:bg-surface-2', !a.enabled && 'border-dashed border-line shadow-none!')
+          : // Inside a Canvas (already in a box): like the rows of the timeline, a filled row with no border
+            // or shadow that darkens on hover; paused, a dashed outline. (`!`: Card's own styles win otherwise.)
+            cx('rounded-2xl! border-transparent! bg-surface-2! shadow-none! hover:bg-line!', !a.enabled && 'border-dashed border-line!'),
       )}
     >
-      <button
-        type="button"
-        className="absolute inset-0 cursor-pointer rounded-[inherit] transition active:bg-ink/5"
+      {/* Over everything in the card (z-10): the mockup, faded text and chips make their own layers
+          and would otherwise catch the click. Nothing inside the card is clickable on its own. */}
+      <Link
+        to={`/schedule/${a.id}`}
+        className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] transition active:bg-ink/5"
         aria-label={`${t('common.edit')} · ${showFrame ? f.name : (col?.name ?? '')}`}
-        onClick={onEdit}
       />
       {showFrame && (
         <div className={cx('w-20 shrink-0 transition', !a.enabled && 'opacity-50 grayscale')}>
@@ -91,7 +99,13 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true, onEdit }: 
             {a.activeFrom && ` · ${t('scheduleView.window', { from: a.activeFrom, to: a.activeTo ?? '' })}`}
           </p>
         </div>
-        {a.enabled && (
+        {!a.enabled ? (
+          // Paused: until when (by itself or through its Canvas, it reads the same), or until resumed by hand.
+          <p className="mt-1 flex items-start gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+            <Pause className="mt-px size-3.5 shrink-0" />
+            <span>{planPauseText(t, a)}</span>
+          </p>
+        ) : (
           <p className="mt-1 flex items-start gap-1.5 text-xs font-medium text-ink-2">
             <CalendarClock className="mt-px size-3.5 shrink-0" />
             <span className="first-letter:uppercase">

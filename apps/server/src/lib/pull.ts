@@ -9,6 +9,7 @@ import { firstRun, isDue, nextRun } from './schedule.js';
 import { inWindow } from './selection.js';
 import { recordBattery } from './stats.js';
 import { recordServiceError } from './servicelog.js';
+import { resumeExpiredPlans } from './pause.js';
 
 export interface PullRequest {
   /** URL encoded in the welcome picture's QR code. */
@@ -43,6 +44,8 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     .run();
   if (battery !== null) recordBattery(ctx.db, frame.id, battery);
   frame = { ...frame, ...req.seen };
+  // Schedules paused until now start again before the decision below.
+  resumeExpiredPlans(ctx.db, now);
 
   // Every enabled schedule of the Canvas runs on its own: the one that is due serves the picture,
   // and the Canvas wakes again at the earliest change of any of them.
@@ -78,6 +81,12 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     if (t && (!next || t < next)) next = t;
   }
   if (!plans.length) next = nextRun(frame.pullSchedule, now);
+  // A schedule paused until a set time (the Canvas paused for a while): back for its first change after that.
+  for (const p of getAssignments(ctx.db, frame.id)) {
+    if (p.enabled || p.pausedUntil == null || p.pausedUntil <= now.getTime()) continue;
+    const t = firstRun(p.schedule, new Date(p.pausedUntil), p);
+    if (t && (!next || t < next)) next = t;
+  }
   next ??= new Date(now.getTime() + 24 * 3600_000);
   ctx.db.update(schema.frames).set({ nextWake: next.getTime() }).where(eq(schema.frames.id, frame.id)).run();
 

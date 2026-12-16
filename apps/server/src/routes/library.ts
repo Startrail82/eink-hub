@@ -10,6 +10,7 @@ import { addItems, dropItems, getCollection, manualCollection, refreshCount, syn
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
 import { checkSchedule, overview } from '../lib/plan.js';
+import { parsePauseEnd, pausePlans } from '../lib/pause.js';
 import { DEFAULT_SCHEDULE, MEMORIES_SCHEDULE, firstRun, isFrequent, parseSchedule, upcoming, type Schedule } from '../lib/schedule.js';
 import { deleteImage, frameAspect, getCrop, getImage, imageThumbnail, isCropRect, loadSource, readRender, renderFor, saveLocalUpload, setCrop } from '../lib/images.js';
 import { formatMime, thumbnail } from '../imaging/pipeline.js';
@@ -329,9 +330,11 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const prev = getAssignmentById(db, +req.params.id);
     return saveAssignment(prev.frameId, prev, req.body, requestLang(req, db));
   });
-  app.patch<{ Params: { id: string }; Body: { enabled?: boolean } }>('/api/assignments/:id', async (req) => {
+  // Pausing takes an optional `until` (ms): the schedule then resumes by itself at that time.
+  app.patch<{ Params: { id: string }; Body: { enabled?: boolean; until?: unknown } }>('/api/assignments/:id', async (req) => {
     const prev = getAssignmentById(db, +req.params.id);
-    return setEnabled(prev, req.body?.enabled === true, requestLang(req, db));
+    const enabled = req.body?.enabled === true;
+    return setEnabled(prev, enabled, requestLang(req, db), enabled ? null : parsePauseEnd(req.body?.until));
   });
   app.delete<{ Params: { id: string } }>('/api/assignments/:id', async (req) => {
     db.delete(schema.assignments).where(eq(schema.assignments.id, getAssignmentById(db, +req.params.id).id)).run();
@@ -344,8 +347,11 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     return overview(db, getFrame(db, +req.params.frameId).id, days);
   });
 
-  /** Pause or resume one schedule. A change that fell due while paused starts counting again from now. */
-  function setEnabled(prev: Assignment, enabled: boolean, lang: Lang) {
+  /**
+   * Pause or resume one schedule; paused until `until` (ms), or until resumed by hand when null.
+   * A change that fell due while paused starts counting again from now.
+   */
+  function setEnabled(prev: Assignment, enabled: boolean, lang: Lang, until: number | null = null) {
     const window = { activeFrom: prev.activeFrom, activeTo: prev.activeTo };
     const resumed = enabled && !prev.enabled;
     const stale = resumed && prev.nextChange !== null && prev.nextChange <= Date.now();
@@ -354,11 +360,40 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     if (resumed) assertNoClash(prev.frameId, { id: prev.id, schedule: prev.schedule, ...window, nextChange }, lang);
     return db
       .update(schema.assignments)
-      .set({ enabled, ...(stale ? { nextChange } : {}) })
+      // Paused or resumed on its own: no longer tied to a pause of its Canvas.
+      .set({ enabled, pausedUntil: enabled ? null : until, pausedWithCanvas: false, ...(stale ? { nextChange } : {}) })
       .where(eq(schema.assignments.id, prev.id))
       .returning()
       .get();
   }
+
+  // Pause or resume every schedule at once (Programación › Pausar todas / Reanudar todas).
+  // With `until` (ms) they resume by themselves at that time. Those paused already are left as
+  // they are: one kept aside by hand (an alternative) must not start by itself.
+  app.post<{ Body: { until?: unknown } }>('/api/assignments/pause-all', async (req) => {
+    pausePlans(db, parsePauseEnd(req.body?.until), { withCanvas: false });
+    return { ok: true };
+  });
+  /**
+   * Oldest first. One that would change at the same minute as another schedule of its Canvas
+   * that is already running stays paused, and is named in `skipped`.
+   */
+  app.post('/api/assignments/resume-all', async (req) => {
+    const lang = requestLang(req, db);
+    const paused = db.select().from(schema.assignments).where(eq(schema.assignments.enabled, false)).orderBy(schema.assignments.id).all();
+    let resumed = 0;
+    const skipped: string[] = [];
+    for (const a of paused) {
+      try {
+        setEnabled(a, true, lang);
+        resumed++;
+      } catch (err) {
+        if (!(err instanceof HttpError)) throw err;
+        skipped.push(collectionName(a.collectionId));
+      }
+    }
+    return { resumed, skipped };
+  });
 
   // Pause / resume the oldest schedule (one-schedule clients).
   app.patch<{ Params: { frameId: string }; Body: { enabled?: boolean } }>('/api/frames/:frameId/assignment', async (req) => {

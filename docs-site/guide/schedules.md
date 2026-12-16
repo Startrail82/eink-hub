@@ -20,7 +20,28 @@ A frame can have one or more schedules. Each one has its own collection and timi
 - **Order**: random (avoiding recent repeats), sequential or newest first.
 - **Only pictures that suit the Canvas** (optional): on a portrait Canvas only upright pictures are chosen, on a landscape Canvas only wide ones. Square pictures suit both, and pictures of unknown size are kept. If none fit, all pictures are used, so the Canvas never stops changing. It works for every kind of collection and is set per schedule, so the same library can be filtered on one Canvas and not on another.
 
-To pause a schedule without losing it, open it and turn off **Rotation enabled** at the top of the form; you can still send photos by hand meanwhile. Deleting a schedule is also done from its form.
+Every schedule has a page of its own: click it in **Schedule** (or on its Canvas's page). It shows its Canvas and what it shows and when, with two tabs: **Coming changes**, a timeline of its next changes, and **Settings**, where it is changed or deleted.
+
+### Pausing
+
+A paused schedule doesn't change the picture, and a frame that wakes by itself is not woken for it. Photos sent by hand still show.
+
+Press **Pause** on a schedule's page and pick how long: 2 hours, 1 day, 3 days, 1 week, until a date and time (up to a year), or **No end**.
+
+- **For a while** (with an end): it resumes by itself when the time is up. A change that fell due meanwhile counts again from that moment instead of happening at once.
+- **No end**: it is kept aside (an alternative for another season, say) until you press **Resume**.
+
+Paused schedules are listed apart with a **Paused** chip and say until when. **Pause all** and **Resume all** on the **Schedule** page do it for every schedule at once. Pause all leaves alone the schedules that are already paused.
+
+A schedule that would change at the same minute as one already running on its Canvas can't be resumed: Resume all leaves it paused and says which, and one that reaches the end of its pause stays paused, with no end, until you resume it.
+
+### Pausing a Canvas
+
+To keep a Canvas on its picture for a while (a party, a holiday), press **Pause** on its page and pick how long, with the same choices as for a schedule: a set time, or **No end** to keep it paused until you resume it. This pauses every running schedule of the Canvas the same way, so each of them looks the same as a schedule paused on its own. **Pause all** on **My Canvases** does the same for every Canvas at once.
+
+- While none of its schedules runs, the Canvas page and card show **Paused until …** (or **Paused until you resume it**), with a **Resume** button. A schedule you had paused for a while joins the Canvas pause, so nothing resumes before the Canvas does. Resume brings back the schedules paused with the Canvas; those you paused on their own with no end stay paused.
+- **Until…** opens a calendar and a clock to pick the end. On a phone it uses the phone's own date and time picker.
+- The week overview lists no change of a paused schedule before its pause ends.
 
 Changes less than 12 hours apart cost battery on battery-powered frames; the form warns you. Twice a day, 12 hours apart, is fine.
 
@@ -37,7 +58,7 @@ Add as many schedules as you like to a frame, for example one collection in the 
 
 ### Week overview
 
-The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page shows it below its schedules). It lists, per day, at what time the frame changes and to which collection, for the coming seven days. Each change links to its collection in **Collections**, and on the **Schedule** page the frame's name links to the frame.
+The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page has it as its first tab, **Coming changes**, before **Schedule**). It is a timeline of the coming seven days, starting at now: per day, at what time the frame changes and to which collection. Each change links to its schedule's page, and on the **Schedule** page the frame's name links to the frame.
 
 ## Label on the photo
 

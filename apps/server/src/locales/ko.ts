@@ -6,6 +6,7 @@ export const ko: Catalogue = {
   ai_provider_unknown: '알 수 없는 AI 서비스: {provider}',
   immich_not_configured: 'Immich가 설정되지 않았습니다',
   canvas_not_found: 'Canvas {id}을(를) 찾을 수 없습니다',
+  pause_invalid: '일시 정지 종료 시점을 미래로(최대 1년 후까지) 선택하세요',
   playlist_empty: '재생목록 “{name}”에 이미지가 없습니다',
   image_not_found: '이미지 {id}을(를) 찾을 수 없습니다',
   unsupported_image: '{name}: 지원하지 않는 이미지 형식입니다',

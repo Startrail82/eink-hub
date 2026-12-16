@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpDown, BatteryFull, BatteryLow, BatteryMedium, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Cloud, CloudDownload, Cpu, Frame as FrameIcon, GripVertical, MonitorSmartphone, Plus, Radar, Search, Tablet, Wifi, WifiOff } from 'lucide-react';
 import { api, type DiscoveredFrame, type Frame, type FrameKind, type SwitchBotDevice } from '../lib/api';
-import { relativeTime } from '../lib/format';
+import { dateTime, relativeTime } from '../lib/format';
 import { useAction, useCollections, useFrames } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { FrameMockup } from '../components/FrameMockup';
@@ -13,6 +13,7 @@ import { Select } from '../components/Select';
 import { PanelSizeFields, usePanelSize } from '../components/PanelSizeFields';
 import { useIsAdmin } from '../lib/me';
 import { moved, useSortable } from '../lib/useSortable';
+import { PauseAllButtons, PausedPill, isPaused } from '../components/PauseControl';
 
 export function Battery({ value }: { value: number | null }) {
   if (value == null) return null;
@@ -108,6 +109,7 @@ function FrameCard({ frame, sort }: { frame: Frame; sort?: SortControls }) {
         <div className="flex items-center justify-between gap-3">
           <h3 className="min-w-0 truncate text-[17px] font-bold">{frame.name}</h3>
           <span className="flex shrink-0 gap-1">
+            <PausedPill frame={frame} />
             <KindPill kind={frame.kind} />
             <FrameStatus frame={frame} />
           </span>
@@ -119,7 +121,9 @@ function FrameCard({ frame, sort }: { frame: Frame; sort?: SortControls }) {
             <Battery value={frame.battery} />
           </span>
         </div>
-        {frame.mode === 'pull' && frame.nextWake ? (
+        {isPaused(frame) ? (
+          <p className="text-[13px] text-muted">{frame.pausedUntil ? t('pause.banner', { date: dateTime(frame.pausedUntil) }) : t('pause.banner_forever')}</p>
+        ) : frame.mode === 'pull' && frame.nextWake ? (
           <p className="text-[13px] text-muted">{sentence(t('canvas.next_wake_short', { when: relativeTime(frame.nextWake) }))}</p>
         ) : null}
       </div>
@@ -502,13 +506,19 @@ export function Frames() {
         title={t('canvas.mine')}
         subtitle={frames.data ? tn('canvas.count', frames.data.length) : undefined}
         action={
-          admin &&
-          (sorting ? (
+          !admin ? (
+            !!frames.data?.length && (
+              <div className="flex flex-wrap gap-2">
+                <PauseAllButtons frames={frames.data} />
+              </div>
+            )
+          ) : sorting ? (
             <Button variant="primary" icon={<Check className="size-4" />} onClick={() => setSorting(false)}>
               {t('canvas.reorder_done')}
             </Button>
           ) : (
             <div className="flex flex-wrap gap-2">
+              <PauseAllButtons frames={frames.data ?? []} />
               {canSort && (
                 <Button icon={<ArrowUpDown className="size-4" />} onClick={() => setSorting(true)}>
                   {t('canvas.reorder')}
@@ -518,7 +528,7 @@ export function Frames() {
                 {t('canvas.add')}
               </Button>
             </div>
-          ))
+          )
         }
       />
       {sorting && <p className="-mt-2 mb-5 text-sm text-muted">{t('canvas.reorder_hint')}</p>}

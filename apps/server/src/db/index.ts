@@ -301,6 +301,13 @@ export const migrations: string[] = [
   ALTER TABLE frames ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
   UPDATE frames SET position = id;
   `,
+  // v21: a paused schedule can resume by itself at a set time (#91); NULL = paused until resumed by
+  // hand (or running). paused_with_canvas: paused by pausing its Canvas, so resuming the Canvas brings
+  // it back (and not one kept aside by hand).
+  `
+  ALTER TABLE assignments ADD COLUMN paused_until INTEGER;
+  ALTER TABLE assignments ADD COLUMN paused_with_canvas INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {

@@ -6,6 +6,7 @@ export const de: Catalogue = {
   ai_provider_unknown: 'Unbekannter KI-Dienst: {provider}',
   immich_not_configured: 'Immich ist nicht konfiguriert',
   canvas_not_found: 'Canvas {id} nicht gefunden',
+  pause_invalid: 'Wähle ein Ende der Pause in der Zukunft, höchstens in einem Jahr',
   playlist_empty: 'Die Wiedergabeliste „{name}“ enthält keine Bilder',
   image_not_found: 'Bild {id} nicht gefunden',
   unsupported_image: '{name}: nicht unterstütztes Bildformat',

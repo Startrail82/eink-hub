@@ -6,6 +6,7 @@ export const cs: Catalogue = {
   ai_provider_unknown: 'Neznámá služba AI: {provider}',
   immich_not_configured: 'Immich není nakonfigurován',
   canvas_not_found: 'Canvas {id} nebyl nalezen',
+  pause_invalid: 'Zvolte konec pauzy v budoucnosti, nejpozději za rok',
   playlist_empty: 'Playlist „{name}“ neobsahuje žádné obrázky',
   image_not_found: 'Obrázek {id} nebyl nalezen',
   unsupported_image: '{name}: nepodporovaný formát obrázku',

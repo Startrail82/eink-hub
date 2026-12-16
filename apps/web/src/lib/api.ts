@@ -71,6 +71,10 @@ export interface Assignment {
   /** Only pick pictures that suit the way the Canvas hangs. */
   matchOrientation: boolean;
   enabled: boolean;
+  /** Paused (`enabled` false) until this time, when it resumes by itself; null = until resumed by hand. */
+  pausedUntil: number | null;
+  /** Paused by pausing its Canvas: resuming the Canvas resumes it. */
+  pausedWithCanvas: boolean;
   lastChange: number | null;
 }
 
@@ -211,6 +215,10 @@ export interface Frame {
   resolutionReported: boolean;
   /** How the frame around it looks in the mockups. */
   appearance: FrameAppearance;
+  /** Paused: no schedule runs and some were paused with the Canvas. */
+  paused: boolean;
+  /** While paused, when the first of them resumes by itself (ms); null with no end. */
+  pausedUntil: number | null;
 }
 
 export type FrameColor = 'black' | 'white' | 'walnut' | 'oak' | 'natural';

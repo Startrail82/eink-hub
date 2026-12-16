@@ -213,6 +213,10 @@ export const assignments = sqliteTable('assignments', {
   /** Only pick pictures that suit the Canvas: upright ones for a portrait Canvas, wide ones for a landscape one. */
   matchOrientation: integer('match_orientation', { mode: 'boolean' }).notNull().default(false),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  /** Paused (`enabled` false) until this time (ms), when it resumes by itself. Null = until resumed by hand. */
+  pausedUntil: integer('paused_until'),
+  /** Paused by pausing its Canvas: resuming the Canvas resumes it. */
+  pausedWithCanvas: integer('paused_with_canvas', { mode: 'boolean' }).notNull().default(false),
   lastChange: integer('last_change'),
 });
 
