@@ -7,10 +7,10 @@ import { useAction, useCollections, useFrames } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { AssignmentEditor } from '../components/AssignmentEditor';
 import { FrameMockup } from '../components/FrameMockup';
-import { PausedBanner, PausedPill, isPaused } from '../components/PauseControl';
+import { PauseDialog, PlanPausedPill, planPauseText } from '../components/PauseControl';
 import { isPending, nextChangeOf } from '../components/PlanCard';
 import { Timeline } from '../components/Timeline';
-import { Button, Card, Empty, Pill, Segmented, Spinner } from '../components/ui';
+import { Button, Card, Empty, Segmented, Spinner } from '../components/ui';
 import { Info, TwoLines } from './FrameDetail';
 
 /**
@@ -25,13 +25,12 @@ export function ScheduleDetail() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(params.get('tab') === 'settings' ? 'settings' : 'timeline');
+  const [pausing, setPausing] = useState(false);
   const frames = useFrames();
   const collections = useCollections();
   const frame = frames.data?.find((f) => f.assignments.some((a) => a.id === id));
   const a = frame?.assignments.find((x) => x.id === id);
-  const toggle = useAction((enabled: boolean) => api.patch(`/api/assignments/${id}`, { enabled }), {
-    success: (r) => t((r as { enabled?: boolean } | null)?.enabled ? 'plan.resumed' : 'plan.paused'),
-  });
+  const resume = useAction(() => api.patch(`/api/assignments/${id}`, { enabled: true }), { success: t('plan.resumed') });
 
   const back = (
     <Link to="/schedule" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
@@ -49,10 +48,10 @@ export function ScheduleDetail() {
 
   const col = collections.data?.find((c) => c.id === a.collectionId);
   const next = nextChangeOf(frame, a);
+  // Paused until a set time (by itself or through its Canvas, it reads the same) or until resumed by hand.
+  const timed = !a.enabled && a.pausedUntil != null && a.pausedUntil > Date.now();
   const nextValue = !a.enabled ? (
-    t('scheduleView.paused')
-  ) : isPaused(frame) ? (
-    <TwoLines main={t('pause.pill')} sub={t('pause.until', { date: dateTime(frame.pausedUntil) })} />
+    <TwoLines main={t('scheduleView.paused')} sub={timed ? t('pause.until', { date: dateTime(a.pausedUntil) }) : undefined} />
   ) : isPending(frame, a) ? (
     <TwoLines main={t('detail.pending')} sub={t(frame.mode === 'pull' ? 'detail.when_wakes' : 'detail.when_responds')} />
   ) : (
@@ -75,12 +74,7 @@ export function ScheduleDetail() {
             <div className="min-w-0">
               <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{col?.name ?? '—'}</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                {!a.enabled && (
-                  <Pill tone="warn">
-                    <Pause className="size-3" /> {t('scheduleView.paused')}
-                  </Pill>
-                )}
-                <PausedPill frame={frame} />
+                <PlanPausedPill plan={a} />
                 {col && (
                   <span className="text-sm text-muted">
                     {t(`collectionType.${col.type}`)} · {tn('common.photos', col.itemCount)}
@@ -89,17 +83,26 @@ export function ScheduleDetail() {
               </div>
             </div>
             {a.enabled ? (
-              <Button icon={<Pause className="size-4" />} loading={toggle.isPending} onClick={() => toggle.mutate(false)}>
+              <Button icon={<Pause className="size-4" />} onClick={() => setPausing(true)}>
                 {t('scheduleView.pause')}
               </Button>
             ) : (
-              <Button variant="primary" icon={<Play className="size-4" />} loading={toggle.isPending} onClick={() => toggle.mutate(true)}>
+              <Button variant="primary" icon={<Play className="size-4" />} loading={resume.isPending} onClick={() => resume.mutate(undefined)}>
                 {t('scheduleView.resume')}
               </Button>
             )}
           </div>
 
-          <PausedBanner frame={frame} />
+          {pausing && <PauseDialog target={{ plan: a, name: col?.name ?? frame.name }} open onClose={() => setPausing(false)} />}
+          {!a.enabled && (
+            <div className="flex items-start gap-2.5 rounded-2xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+              <Pause className="mt-0.5 size-4 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{planPauseText(t, a)}</p>
+                <p className="text-[13px] opacity-80">{timed ? t('plan.paused_until_hint', { when: relativeTime(a.pausedUntil) }) : t('plan.paused_hint')}</p>
+              </div>
+            </div>
+          )}
 
           <Card className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
             <Info label={t('nav.canvas')} value={<Link to={`/frames/${frame.id}`} className="hover:underline">{frame.name}</Link>} />
@@ -127,7 +130,8 @@ export function ScheduleDetail() {
           />
           <Card className="p-6">
             {tab === 'timeline' &&
-              (a.enabled ? <Timeline frames={[frame]} assignmentId={a.id} compact /> : <p className="text-sm text-muted">{t('plan.paused_hint')}</p>)}
+              // Paused until a set time: the changes after it. Paused with no end: none to list.
+              (a.enabled || timed ? <Timeline frames={[frame]} assignmentId={a.id} compact /> : <p className="text-sm text-muted">{t('plan.paused_hint')}</p>)}
             {tab === 'settings' && <AssignmentEditor key={a.id} frame={frame} assignment={a} onRemoved={() => navigate('/schedule')} />}
           </Card>
         </div>

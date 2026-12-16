@@ -6,7 +6,7 @@ import { useI18n } from '../i18n';
 import { useCollections } from '../lib/hooks';
 import { FrameMockup } from './FrameMockup';
 import { Card, Pill, cx } from './ui';
-import { isPaused } from './PauseControl';
+import { planPauseText } from './PauseControl';
 
 /** How the photo reaches the Canvas: the hub pushes it, or the Canvas pulls it when it wakes. */
 export function ModePill({ mode }: { mode: Frame['mode'] }) {
@@ -92,13 +92,13 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame:
             {a.activeFrom && ` · ${t('scheduleView.window', { from: a.activeFrom, to: a.activeTo ?? '' })}`}
           </p>
         </div>
-        {a.enabled && isPaused(f) ? (
-          // The whole Canvas is paused: this schedule waits until then.
+        {!a.enabled ? (
+          // Paused: until when (by itself or through its Canvas, it reads the same), or until resumed by hand.
           <p className="mt-1 flex items-start gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
             <Pause className="mt-px size-3.5 shrink-0" />
-            <span>{t('pause.banner', { date: dateTime(f.pausedUntil) })}</span>
+            <span>{planPauseText(t, a)}</span>
           </p>
-        ) : a.enabled && (
+        ) : (
           <p className="mt-1 flex items-start gap-1.5 text-xs font-medium text-ink-2">
             <CalendarClock className="mt-px size-3.5 shrink-0" />
             <span className="first-letter:uppercase">

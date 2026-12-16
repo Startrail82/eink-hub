@@ -520,7 +520,7 @@ paths:
     put:
       tags: [Frames]
       summary: Pause every frame until a set time
-      description: Sets `pausedUntil` on every frame. See `PUT /api/frames/{id}/pause`.
+      description: Pauses every running schedule until then. See `PUT /api/frames/{id}/pause`.
       security: [{ session: [] }]
       requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
       responses:
@@ -531,11 +531,18 @@ paths:
     delete:
       tags: [Frames]
       summary: Resume every paused frame
+      description: Resumes every schedule paused until a set time; those paused with no end stay paused.
       security: [{ session: [] }]
       responses:
         '200':
-          description: The frames
-          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Frame' } } } }
+          description: The frames, and the collections of schedules left paused because they would clash
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  frames: { type: array, items: { $ref: '#/components/schemas/Frame' } }
+                  skipped: { type: array, items: { type: string } }
   /api/frames/{id}/pause:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer } }
@@ -543,9 +550,9 @@ paths:
       tags: [Frames]
       summary: Pause a frame until a set time
       description: |
-        Until then its schedules make no changes and a frame that pulls is not woken for them; photos sent by hand still
-        show. The schedules are left as they are. When the time comes the pause ends by itself, and a change that fell
-        due meanwhile counts again from that moment.
+        Pauses every running schedule of the frame until then (see `PATCH /api/assignments/{id}`): they make no changes
+        and a frame that pulls is not woken for them; photos sent by hand still show. Each resumes by itself when the time
+        comes, and a change that fell due meanwhile counts again from that moment.
       security: [{ session: [] }]
       requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
       responses:
@@ -554,10 +561,19 @@ paths:
     delete:
       tags: [Frames]
       summary: Resume a frame now
-      description: A change that fell due while paused counts again from now.
+      description: |
+        Resumes its schedules paused until a set time (those paused with no end stay paused). A change that fell due
+        while paused counts again from now. `skipped`: collections of schedules left paused because they would clash.
       security: [{ session: [] }]
       responses:
-        '200': { description: The frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '200':
+          description: The frame, with `skipped`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/Frame' }
+                  - { type: object, properties: { skipped: { type: array, items: { type: string } } } }
   /api/frames/{id}/display:
     post:
       tags: [Frames]
@@ -1355,8 +1371,13 @@ paths:
   /api/assignments/pause-all:
     post:
       tags: [Schedules]
-      summary: Pause every schedule
+      summary: Pause every running schedule
+      description: With `until` (ms) they resume by themselves then; without, they stay paused until resumed. Schedules already paused are left as they are.
       security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { until: { type: [integer, 'null'] } } }
       responses:
         '200': { description: Done }
   /api/assignments/resume-all:
@@ -1394,12 +1415,15 @@ paths:
     patch:
       tags: [Schedules]
       summary: Pause or resume a schedule
-      description: A change that fell due while paused starts counting again from now. Resuming one that would clash is refused.
+      description: |
+        Pausing takes an optional `until` (ms, in the future, at most a year away): it then resumes by itself at that time
+        (or stays paused, with no end, if it would clash then). A change that fell due while paused starts counting again
+        from now. Resuming one that would clash is refused.
       security: [{ session: [] }]
       requestBody:
         content:
           application/json:
-            schema: { type: object, properties: { enabled: { type: boolean } } }
+            schema: { type: object, properties: { enabled: { type: boolean }, until: { type: [integer, 'null'] } } }
       responses:
         '200': { description: The schedule, content: { application/json: { schema: { $ref: '#/components/schemas/Assignment' } } } }
         '409': { description: It would change at the same minute as another schedule }
@@ -1988,7 +2012,7 @@ components:
         lastSeen: { type: [integer, 'null'] }
         mode: { type: string, enum: [push, pull] }
         nextWake: { type: [integer, 'null'] }
-        pausedUntil: { type: [integer, 'null'], description: 'Paused until this time (ms); null or past = not paused' }
+        pausedUntil: { type: [integer, 'null'], description: 'Paused for a while: no schedule runs and the first resumes by itself at this time (ms). Null = not paused' }
         upstreamToken: { type: string, description: The frame's token for device endpoints }
         wakeModel: { type: string, enum: [ble, cloud, scheduled-pull, notify] }
         capabilities:
@@ -2085,6 +2109,7 @@ components:
             frameId: { type: integer }
             nextChange: { type: [integer, 'null'], description: 'When it changes next (ms); null = as soon as possible' }
             lastChange: { type: [integer, 'null'] }
+            pausedUntil: { type: [integer, 'null'], description: 'Paused (enabled false) until this time (ms), when it resumes by itself; null = until resumed by hand' }
     CollectionType:
       type: string
       enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod, commons, unsplash, gphotos, weather]

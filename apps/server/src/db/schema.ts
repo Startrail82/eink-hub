@@ -120,8 +120,6 @@ export const frames = sqliteTable('frames', {
   appearance: text('appearance', { mode: 'json' }).$type<FrameAppearance>().notNull().default({}),
   /** Where it goes in every list of Canvases, lowest first (set by hand; new ones go last). */
   position: integer('position').notNull().default(0),
-  /** Paused until this time (ms): the schedules make no changes meanwhile; photos sent by hand still show. Null = not paused. */
-  pausedUntil: integer('paused_until'),
 });
 
 export const images = sqliteTable('images', {
@@ -215,6 +213,8 @@ export const assignments = sqliteTable('assignments', {
   /** Only pick pictures that suit the Canvas: upright ones for a portrait Canvas, wide ones for a landscape one. */
   matchOrientation: integer('match_orientation', { mode: 'boolean' }).notNull().default(false),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  /** Paused (`enabled` false) until this time (ms), when it resumes by itself. Null = until resumed by hand. */
+  pausedUntil: integer('paused_until'),
   lastChange: integer('last_change'),
 });
 

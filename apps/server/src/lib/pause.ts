@@ -1,20 +1,24 @@
-import { and, eq, isNotNull, lte } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, lte } from 'drizzle-orm';
 import { schema, type DB } from '../db/index.js';
-import type { Frame } from '../db/schema.js';
+import type { Assignment } from '../db/schema.js';
 import { HttpError } from './context.js';
-import { getAssignments } from './display.js';
+import { checkSchedule } from './plan.js';
 import { firstRun } from './schedule.js';
 
 /**
- * Pausing a Canvas (#91): until `pausedUntil` its schedules make no automatic changes and
- * a frame that pulls is not woken for them. Photos sent by hand still show. The schedules
- * themselves are left as they are, so nothing has to be put back afterwards.
+ * Pausing (#91) lives on the schedules: a paused schedule (`enabled` false) makes no changes
+ * and a frame that pulls is not woken for it; photos sent by hand still show.
+ *
+ * - Paused until a set time (`pausedUntil`): a pause for a while. It ends by itself.
+ * - Paused with no end: kept aside by hand (an alternative for another season, say) until resumed.
+ *
+ * Pausing a Canvas pauses its running schedules until a set time, so each schedule shows the
+ * same "Paused until …" however it was paused. A Canvas counts as paused while none of its
+ * schedules runs and some of them wait for a set time (see `framePausedUntil`).
  */
 
 /** The longest pause: a year (holidays, a house left empty). */
 export const MAX_PAUSE_MS = 366 * 24 * 3600_000;
-
-export const isPaused = (frame: Pick<Frame, 'pausedUntil'>, now = Date.now()) => frame.pausedUntil != null && frame.pausedUntil > now;
 
 /** A valid end of a pause: a time ahead of now, at most a year away. */
 export function parsePauseUntil(until: unknown, now = Date.now()): number {
@@ -23,40 +27,75 @@ export function parsePauseUntil(until: unknown, now = Date.now()): number {
   return Math.round(t);
 }
 
-export function pauseFrame(db: DB, frameId: number, until: number) {
-  db.update(schema.frames).set({ pausedUntil: until }).where(eq(schema.frames.id, frameId)).run();
+/** Pauses the running schedules of some Canvases (all of them without `frameIds`) until `until`. */
+export function pausePlans(db: DB, until: number | null, frameIds?: number[]) {
+  const running = eq(schema.assignments.enabled, true);
+  db.update(schema.assignments)
+    .set({ enabled: false, pausedUntil: until })
+    .where(frameIds ? and(running, inArray(schema.assignments.frameId, frameIds)) : running)
+    .run();
 }
 
 /**
- * Ends the pause of a Canvas. A change that fell due meanwhile is not made at once: like a
- * schedule that is resumed, it counts again from now.
+ * Resumes one schedule. A change that fell due while paused counts again from now. One that
+ * would change at the same minute as a running schedule of its Canvas stays paused: false.
  */
-export function resumeFrame(db: DB, frameId: number, now = new Date()) {
-  db.transaction((tx) => {
-    tx.update(schema.frames).set({ pausedUntil: null }).where(eq(schema.frames.id, frameId)).run();
-    for (const a of getAssignments(db, frameId)) {
-      if (!a.enabled || a.nextChange == null || a.nextChange > now.getTime()) continue;
-      const next = firstRun(a.schedule, now, a)?.getTime() ?? null;
-      tx.update(schema.assignments).set({ nextChange: next }).where(eq(schema.assignments.id, a.id)).run();
+export function resumePlan(db: DB, a: Assignment, now = new Date()): boolean {
+  const window = { activeFrom: a.activeFrom, activeTo: a.activeTo };
+  const stale = a.nextChange !== null && a.nextChange <= now.getTime();
+  const nextChange = stale ? (firstRun(a.schedule, now, window)?.getTime() ?? null) : a.nextChange;
+  if (checkSchedule(db, a.frameId, { id: a.id, schedule: a.schedule, ...window, nextChange }, now).clash) return false;
+  db.update(schema.assignments).set({ enabled: true, pausedUntil: null, nextChange }).where(eq(schema.assignments.id, a.id)).run();
+  return true;
+}
+
+/**
+ * Ends the pause of some Canvases (all without `frameIds`) now: their schedules paused until a
+ * set time resume, oldest first. Those kept aside with no end stay as they are. Returns the
+ * schedules left paused because they would clash.
+ */
+export function resumePlans(db: DB, frameIds?: number[], now = new Date()): Assignment[] {
+  const timed = and(eq(schema.assignments.enabled, false), isNotNull(schema.assignments.pausedUntil));
+  const paused = db
+    .select()
+    .from(schema.assignments)
+    .where(frameIds ? and(timed, inArray(schema.assignments.frameId, frameIds)) : timed)
+    .orderBy(asc(schema.assignments.id))
+    .all();
+  return paused.filter((a) => !resumePlan(db, a, now));
+}
+
+/**
+ * Schedules paused until a set time whose time has come: each resumes (oldest first). One that
+ * would now clash with a schedule started meanwhile stays paused, with no end: it waits to be
+ * resumed by hand. Returns the ids resumed and those left paused.
+ */
+export function resumeExpiredPlans(db: DB, now = new Date()): { resumed: number[]; kept: number[] } {
+  const due = db
+    .select()
+    .from(schema.assignments)
+    .where(and(eq(schema.assignments.enabled, false), isNotNull(schema.assignments.pausedUntil), lte(schema.assignments.pausedUntil, now.getTime())))
+    .orderBy(asc(schema.assignments.id))
+    .all();
+  const resumed: number[] = [];
+  const kept: number[] = [];
+  for (const a of due) {
+    if (resumePlan(db, a, now)) resumed.push(a.id);
+    else {
+      db.update(schema.assignments).set({ pausedUntil: null }).where(eq(schema.assignments.id, a.id)).run();
+      kept.push(a.id);
     }
-  });
+  }
+  return { resumed, kept };
 }
 
-/** Ends every pause whose time has come. Returns the ids of the Canvases resumed. */
-export function resumeExpired(db: DB, now = new Date()): number[] {
-  const ended = db
-    .select({ id: schema.frames.id })
-    .from(schema.frames)
-    .where(and(isNotNull(schema.frames.pausedUntil), lte(schema.frames.pausedUntil, now.getTime())))
-    .all()
-    .map((f) => f.id);
-  for (const id of ended) resumeFrame(db, id, now);
-  return ended;
+/**
+ * Until when a Canvas is paused: while none of its schedules runs, the first time one of them
+ * resumes by itself. Null when one runs, or none is waiting for a set time.
+ */
+export function framePausedUntil(plans: Pick<Assignment, 'enabled' | 'pausedUntil'>[], now = Date.now()): number | null {
+  if (!plans.length || plans.some((a) => a.enabled)) return null;
+  const ends = plans.map((a) => a.pausedUntil).filter((t): t is number => t != null && t > now);
+  return ends.length ? Math.min(...ends) : null;
 }
 
-/** The frame as it is now: with its pause ended if its time has come. */
-export function withPauseChecked(db: DB, frame: Frame, now = new Date()): Frame {
-  if (frame.pausedUntil == null || frame.pausedUntil > now.getTime()) return frame;
-  resumeFrame(db, frame.id, now);
-  return { ...frame, pausedUntil: null };
-}

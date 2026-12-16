@@ -7,12 +7,13 @@ import { useAction, useFrames } from '../lib/hooks';
 import { AssignmentEditor } from '../components/AssignmentEditor';
 import { PlanCard, isPending, nextChangeOf } from '../components/PlanCard';
 import { Timeline } from '../components/Timeline';
+import { PauseDialog } from '../components/PauseControl';
 import { Button, Empty, Modal, Segmented, SectionTitle, Spinner } from '../components/ui';
 
 /** Pausar todas / Reanudar todas, as on the list of Canvases. */
 function PauseAllPlans({ plans }: { plans: Plan[] }) {
   const { t } = useI18n();
-  const pause = useAction(() => api.post('/api/assignments/pause-all'), { success: t('plan.paused_all') });
+  const [pausing, setPausing] = useState(false);
   const resume = useAction(() => api.post<{ resumed: number; skipped: string[] }>('/api/assignments/resume-all'), {
     success: (r) => (r.skipped.length ? t('plan.resumed_skipped', { names: r.skipped.join(', ') }) : t('plan.resumed_all')),
   });
@@ -24,10 +25,11 @@ function PauseAllPlans({ plans }: { plans: Plan[] }) {
         </Button>
       )}
       {plans.some((p) => p.a.enabled) && (
-        <Button icon={<Pause className="size-4" />} loading={pause.isPending} onClick={() => pause.mutate(undefined)}>
+        <Button icon={<Pause className="size-4" />} onClick={() => setPausing(true)}>
           {t('plan.pause_all')}
         </Button>
       )}
+      {pausing && <PauseDialog target={{ allPlans: true }} open onClose={() => setPausing(false)} />}
     </>
   );
 }

@@ -65,8 +65,9 @@ describe('pausing a Canvas', () => {
     setNext(c.assignmentId, Date.now() - 1000); // the schedule is due
     expect((await c.poll()).action).toBe('none');
     expect(getAssignments(db, c.id)[0].lastChange).toBeNull();
-    // It comes back no later than the end of the pause.
-    expect(getFrame(db, c.id).nextWake).toBeLessThanOrEqual(until);
+    // Its schedule shows the pause, and the Canvas comes back for the first change after it.
+    expect(getAssignments(db, c.id)[0]).toMatchObject({ enabled: false, pausedUntil: until });
+    expect(getFrame(db, c.id).nextWake).toBeLessThanOrEqual(projectionAfter(until));
   });
 
   it('still shows a photo sent by hand', async () => {
@@ -95,16 +96,35 @@ describe('pausing a Canvas', () => {
     // An hour later the scheduler sees the pause is over.
     const later = new Date(Date.now() + HOUR + 60_000);
     await tick(ctx, later);
-    expect(getFrame(db, c.id).pausedUntil).toBeNull();
+    expect(getAssignments(db, c.id)[0]).toMatchObject({ enabled: true, pausedUntil: null });
     expect(getAssignments(db, c.id)[0].nextChange).toBeGreaterThan(later.getTime());
   });
 
   it('also ends on the first visit of a pull Canvas after its time', async () => {
     const c = await pullCanvas('Visit');
     await pause(c.id, Date.now() + HOUR);
-    db.update(schema.frames).set({ pausedUntil: Date.now() - 1000 }).where(eq(schema.frames.id, c.id)).run();
+    db.update(schema.assignments).set({ pausedUntil: Date.now() - 1000 }).where(eq(schema.assignments.id, c.assignmentId)).run();
     await c.poll();
-    expect(getFrame(db, c.id).pausedUntil).toBeNull();
+    expect(getAssignments(db, c.id)[0]).toMatchObject({ enabled: true, pausedUntil: null });
+  });
+
+  it('leaves alone a schedule kept aside by hand, when pausing and when resuming', async () => {
+    const c = await pullCanvas('Aside');
+    const collectionId = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Aside 2', type: 'manual' } })).json().id as number;
+    const aside = (await app.inject({ method: 'POST', url: `/api/frames/${c.id}/assignments`, payload: { collectionId, schedule: cron('0 19 * * *') } })).json().assignment;
+    await app.inject({ method: 'PATCH', url: `/api/assignments/${aside.id}`, payload: { enabled: false } });
+    const until = Date.now() + HOUR;
+    expect((await pause(c.id, until)).json().pausedUntil).toBe(until); // nothing runs any more
+    const find = (id: number) => getAssignments(db, c.id).find((a) => a.id === id)!;
+    expect(find(aside.id).pausedUntil).toBeNull();
+    await resume(c.id);
+    expect(find(c.assignmentId).enabled).toBe(true);
+    expect(find(aside.id).enabled).toBe(false);
+  });
+
+  it('is not paused while one of its schedules runs', async () => {
+    const c = await pullCanvas('Running');
+    expect((await app.inject({ url: `/api/frames/${c.id}` })).json().pausedUntil).toBeNull();
   });
 
   it('lists no change in the week overview before the pause ends', async () => {
@@ -121,14 +141,13 @@ describe('pausing a Canvas', () => {
 
 describe('pausing every Canvas', () => {
   it('pauses and resumes them all at once', async () => {
-    await pullCanvas('All 1');
-    await pullCanvas('All 2');
+    const ids = [(await pullCanvas('All 1')).id, (await pullCanvas('All 2')).id];
     const until = Date.now() + 24 * HOUR;
-    const paused = (await app.inject({ method: 'PUT', url: '/api/frames/pause', payload: { until } })).json<{ pausedUntil: number | null }[]>();
-    expect(paused.length).toBeGreaterThan(1);
-    expect(paused.every((f) => f.pausedUntil === until)).toBe(true);
-    const resumed = (await app.inject({ method: 'DELETE', url: '/api/frames/pause' })).json<{ pausedUntil: number | null }[]>();
-    expect(resumed.every((f) => f.pausedUntil === null)).toBe(true);
+    const paused = (await app.inject({ method: 'PUT', url: '/api/frames/pause', payload: { until } })).json<{ id: number; pausedUntil: number | null }[]>();
+    // (Canvases paused earlier keep their own end: only running schedules are paused.)
+    expect(paused.filter((f) => ids.includes(f.id)).map((f) => f.pausedUntil)).toEqual([until, until]);
+    const resumed = (await app.inject({ method: 'DELETE', url: '/api/frames/pause' })).json<{ frames: { pausedUntil: number | null }[] }>();
+    expect(resumed.frames.every((f) => f.pausedUntil === null)).toBe(true);
   });
 });
 
@@ -149,3 +168,63 @@ describe('pausing every schedule', () => {
     expect(res.resumed).toBeGreaterThan(0);
   });
 });
+
+describe('pausing a schedule for a while', () => {
+  const patch = (id: number, body: object) => app.inject({ method: 'PATCH', url: `/api/assignments/${id}`, payload: body });
+
+  it('takes an end, or none, and clears it when resumed by hand', async () => {
+    const c = await pullCanvas('Plan timed');
+    expect((await patch(c.assignmentId, { enabled: false, until: Date.now() - 1000 })).statusCode).toBe(400);
+    const until = Date.now() + 2 * HOUR;
+    expect((await patch(c.assignmentId, { enabled: false, until })).json()).toMatchObject({ enabled: false, pausedUntil: until });
+    expect((await patch(c.assignmentId, { enabled: true })).json()).toMatchObject({ enabled: true, pausedUntil: null });
+    expect((await patch(c.assignmentId, { enabled: false })).json()).toMatchObject({ enabled: false, pausedUntil: null });
+  });
+
+  it('resumes by itself when its time has come, counting from then', async () => {
+    const c = await pullCanvas('Plan expires');
+    await patch(c.assignmentId, { enabled: false, until: Date.now() + HOUR });
+    setNext(c.assignmentId, Date.now() - 1000);
+    const later = new Date(Date.now() + HOUR + 60_000);
+    await tick(ctx, later);
+    const a = getAssignments(db, c.id)[0];
+    expect(a).toMatchObject({ enabled: true, pausedUntil: null });
+    expect(a.nextChange).toBeGreaterThan(later.getTime());
+  });
+
+  it('stays paused when it would clash with a schedule started meanwhile', async () => {
+    const c = await pullCanvas('Plan kept');
+    await patch(c.assignmentId, { enabled: false, until: Date.now() + HOUR });
+    const collectionId = (await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Plan kept 2', type: 'manual' } })).json().id as number;
+    await app.inject({ method: 'POST', url: `/api/frames/${c.id}/assignments`, payload: { collectionId, schedule: cron('0 7 * * *') } });
+    await tick(ctx, new Date(Date.now() + HOUR + 60_000));
+    expect(getAssignments(db, c.id)[0]).toMatchObject({ enabled: false, pausedUntil: null });
+  });
+
+  it('wakes a pull Canvas for its first change after the pause, and lists it in the overview', async () => {
+    const c = await pullCanvas('Plan wake');
+    const until = Date.now() + 2 * 24 * HOUR;
+    await patch(c.assignmentId, { enabled: false, until });
+    await c.poll();
+    const first = projectionAfter(until);
+    expect(getFrame(db, c.id).nextWake).toBeLessThanOrEqual(first);
+    const items = overview(db, c.id, 7).flatMap((d) => d.items);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items[0].at).toBeGreaterThanOrEqual(until);
+  });
+
+  it('pause all leaves alone a schedule already paused by hand', async () => {
+    const c = await pullCanvas('Plan aside');
+    await patch(c.assignmentId, { enabled: false });
+    await app.inject({ method: 'POST', url: '/api/assignments/pause-all', payload: { until: Date.now() + HOUR } });
+    expect(getAssignments(db, c.id)[0].pausedUntil).toBeNull();
+  });
+});
+
+/** The next 07:00 after a time (the schedules of `pullCanvas` change daily at 07:00). */
+function projectionAfter(t: number) {
+  const d = new Date(t);
+  d.setHours(7, 0, 0, 0);
+  if (d.getTime() <= t) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}

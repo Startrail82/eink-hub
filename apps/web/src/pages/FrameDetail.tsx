@@ -1148,7 +1148,7 @@ export function FrameDetail() {
           </div>
 
           <PausedBanner frame={f} />
-          {pausing && <PauseDialog frame={f} open onClose={() => setPausing(false)} />}
+          {pausing && <PauseDialog target={{ frame: f }} open onClose={() => setPausing(false)} />}
 
           {/* The same eight fields for every kind of frame (two rows); what a frame doesn't report shows "—". */}
           <Card className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">

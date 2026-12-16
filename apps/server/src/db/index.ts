@@ -301,9 +301,10 @@ export const migrations: string[] = [
   ALTER TABLE frames ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
   UPDATE frames SET position = id;
   `,
-  // v21: a Canvas can be paused until a set time (#91): no automatic changes meanwhile. NULL = not paused.
+  // v21: a schedule can be paused until a set time (#91), when it resumes by itself. NULL = running,
+  // or paused until resumed by hand. Pausing a Canvas pauses its running schedules this way.
   `
-  ALTER TABLE frames ADD COLUMN paused_until INTEGER;
+  ALTER TABLE assignments ADD COLUMN paused_until INTEGER;
   `,
 ];
 

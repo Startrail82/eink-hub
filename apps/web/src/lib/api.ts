@@ -71,6 +71,8 @@ export interface Assignment {
   /** Only pick pictures that suit the way the Canvas hangs. */
   matchOrientation: boolean;
   enabled: boolean;
+  /** Paused (`enabled` false) until this time, when it resumes by itself; null = until resumed by hand. */
+  pausedUntil: number | null;
   lastChange: number | null;
 }
 
@@ -211,7 +213,7 @@ export interface Frame {
   resolutionReported: boolean;
   /** How the frame around it looks in the mockups. */
   appearance: FrameAppearance;
-  /** Paused until this time (ms): its schedules make no changes meanwhile. Null (or past) = not paused. */
+  /** Paused for a while: no schedule runs and the first resumes by itself at this time (ms). Null = not paused. */
   pausedUntil: number | null;
 }
 
