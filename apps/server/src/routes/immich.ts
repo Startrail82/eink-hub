@@ -15,6 +15,7 @@ import { nearestPlace, searchPlaces } from '../lib/geo.js';
 import { hubLocation, parsePlace, setHubLocation } from '../lib/location.js';
 import { aiConfig, aiConfigured } from '../lib/ai/settings.js';
 import { errorBody } from '../lib/errors.js';
+import { alertSettings } from '../lib/battery-alert.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
 async function pipeImage(reply: FastifyReply, res: Response) {
@@ -113,6 +114,9 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       homeCountry: getSetting(db, 'homeCountry') ?? '',
       defaultFit: getSetting(db, 'defaultFit') ?? 'cover',
       statsEnabled: statsEnabled(db),
+      // Everyone may read them: the push toggle in the account menu shows the level the alert fires at.
+      batteryAlerts: alertSettings(db).enabled,
+      batteryAlertThreshold: alertSettings(db).threshold,
       // Everyone may read it, to offer uploading or not.
       uploadsEnabled: uploadsEnabled(db),
       // Whether an AI image service is set up: everyone may read it, to offer AI collections.

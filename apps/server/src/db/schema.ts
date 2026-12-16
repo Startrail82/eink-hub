@@ -312,9 +312,8 @@ export const passkeys = sqliteTable('passkeys', {
 /** A browser's Web Push subscription, for low-battery alerts. */
 export const pushSubscriptions = sqliteTable('push_subscriptions', {
   id: integer('id').primaryKey({ autoIncrement: true }),
-  userId: integer('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
+  // NULL with AUTH_DISABLED: the implicit admin (id 0) has no users row.
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
   endpoint: text('endpoint').notNull().unique(),
   p256dh: text('p256dh').notNull(),
   auth: text('auth').notNull(),

@@ -9,7 +9,7 @@ const wp = vi.hoisted(() => ({
   setVapidDetails: vi.fn(),
   sendNotification: vi.fn(async (..._a: unknown[]): Promise<unknown> => ({})),
 }));
-vi.mock('web-push', () => ({ default: wp }));
+vi.mock('web-push', () => wp);
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'b8hub-notify-'));
 process.env.DATA_DIR = dataDir;

@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { getSetting, schema, setSetting, type DB } from '../db/index.js';
 import { hubLang, tr } from '../i18n.js';
 import { alertSettings } from './battery-alert.js';

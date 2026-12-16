@@ -310,12 +310,13 @@ export const migrations: string[] = [
   `,
   // v22: low-battery alerts (#92). battery_low_since: when the battery first dropped under the
   // threshold (NULL = not low, or already recovered), so one alert goes out per low spell.
-  // push_subscriptions: browser Web Push endpoints, one row per browser, removed with their user.
+  // push_subscriptions: browser Web Push endpoints, one row per browser, removed with their user
+  // (user_id is NULL with AUTH_DISABLED, where the implicit admin has no users row).
   `
   ALTER TABLE frames ADD COLUMN battery_low_since INTEGER;
   CREATE TABLE push_subscriptions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     endpoint TEXT NOT NULL UNIQUE,
     p256dh TEXT NOT NULL,
     auth TEXT NOT NULL,
