@@ -28,6 +28,7 @@ Push reaches a device even when the hub is not open. It is per device: each brow
 - **Android and desktop** (Chrome, Edge, Firefox): open the hub over HTTPS, press **Enable notifications on this device** and accept the browser prompt.
 - **iPhone and iPad** need iOS or iPadOS **16.4 or later**, and the hub added to the Home Screen first (Safari → Share → **Add to Home Screen**). Open it from that icon, then enable notifications there. Safari tabs cannot receive push.
 - Push goes through the browser maker's service (Google, Apple or Mozilla), so the hub needs outbound internet access. The content is encrypted end to end.
+- Tapping a notification opens that Canvas in the hub. **Firefox on Android** opens it in a normal Firefox tab, not in the installed app, when the app is not already open: a Firefox limitation ([bug 1825910](https://bugzilla.mozilla.org/show_bug.cgi?id=1825910)). Chrome opens the installed app.
 - To turn it off, press **Disable notifications on this device** there. A device that stops answering (for example, the app was uninstalled) is dropped automatically.
 
 ## Webhook
