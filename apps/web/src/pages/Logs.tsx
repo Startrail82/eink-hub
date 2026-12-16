@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Album, Camera, CheckCircle2, Cloud, CloudSun, Flower, Frame as FrameIcon, Landmark, Sparkles, Telescope, type LucideIcon } from 'lucide-react';
+import { Album, Bell, Camera, CheckCircle2, Cloud, CloudSun, Flower, Frame as FrameIcon, Landmark, Sparkles, Telescope, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, type ServiceErrorEntry, type ServiceName } from '../lib/api';
 import { useAction } from '../lib/hooks';
@@ -12,9 +12,9 @@ import { CanvasFilter, ServerLogs } from '../components/ServerLogs';
 import { LogToolbar } from '../components/LogToolbar';
 
 type View = 'hub' | 'services';
-const SERVICES: ServiceName[] = ['immich', 'canvas', 'switchbot', 'ai', 'weather', 'apod', 'commons', 'unsplash', 'gphotos'];
+const SERVICES: ServiceName[] = ['immich', 'canvas', 'switchbot', 'ai', 'weather', 'apod', 'commons', 'unsplash', 'gphotos', 'notifications'];
 /** The same icons the menu and Settings use for these, where there is one. */
-const SERVICE_ICON: Record<ServiceName, LucideIcon> = { immich: Flower, canvas: FrameIcon, switchbot: Cloud, ai: Sparkles, weather: CloudSun, apod: Telescope, commons: Landmark, unsplash: Camera, gphotos: Album };
+const SERVICE_ICON: Record<ServiceName, LucideIcon> = { immich: Flower, canvas: FrameIcon, switchbot: Cloud, ai: Sparkles, weather: CloudSun, apod: Telescope, commons: Landmark, unsplash: Camera, gphotos: Album, notifications: Bell };
 
 /** Admins only: failures of outside services (kept in the database) and the Hub's own log. */
 export function LogsPage() {
@@ -40,7 +40,7 @@ export function LogsPage() {
 function useServiceName() {
   const { t } = useI18n();
   return (s: ServiceName) =>
-    ({ immich: 'Immich', canvas: t('logs.canvas'), switchbot: 'SwitchBot', ai: t('settings.tab_ai'), weather: t('weather.title'), apod: 'NASA APOD', commons: 'Wikimedia Commons', unsplash: 'Unsplash', gphotos: 'Google Photos' })[s];
+    ({ immich: 'Immich', canvas: t('logs.canvas'), switchbot: 'SwitchBot', ai: t('settings.tab_ai'), weather: t('weather.title'), apod: 'NASA APOD', commons: 'Wikimedia Commons', unsplash: 'Unsplash', gphotos: 'Google Photos', notifications: t('settings.notifications') })[s];
 }
 
 function ServiceErrors() {

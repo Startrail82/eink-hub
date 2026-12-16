@@ -7,6 +7,7 @@ import { assignmentOptions, chooseNextImage, getAssignments, latestDue, nextAssi
 import { getImage, renderFor, type Rendered } from './images.js';
 import { firstRun, isDue, nextRun } from './schedule.js';
 import { inWindow } from './selection.js';
+import { checkBattery } from './battery-alert.js';
 import { recordBattery } from './stats.js';
 import { recordServiceError } from './servicelog.js';
 import { resumeExpiredPlans } from './pause.js';
@@ -42,7 +43,10 @@ export async function servePull(ctx: Ctx, frame: Frame, req: PullRequest): Promi
     .set({ online: true, lastSeen: now.getTime(), ...(battery !== null ? { battery } : {}), ...req.seen })
     .where(eq(schema.frames.id, frame.id))
     .run();
-  if (battery !== null) recordBattery(ctx.db, frame.id, battery);
+  if (battery !== null) {
+    recordBattery(ctx.db, frame.id, battery);
+    checkBattery(ctx.db, frame.id, battery);
+  }
   frame = { ...frame, ...req.seen };
   // Schedules paused until now start again before the decision below.
   resumeExpiredPlans(ctx.db, now);

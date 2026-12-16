@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpDown, BatteryFull, BatteryLow, BatteryMedium, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Cloud, CloudDownload, Cpu, Frame as FrameIcon, GripVertical, MonitorSmartphone, Plus, Radar, Search, Tablet, Wifi, WifiOff } from 'lucide-react';
 import { api, type DiscoveredFrame, type Frame, type FrameKind, type SwitchBotDevice } from '../lib/api';
 import { dateTime, relativeTime } from '../lib/format';
-import { useAction, useCollections, useFrames } from '../lib/hooks';
+import { useAction, useCollections, useFrames, useSettings } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { FrameMockup } from '../components/FrameMockup';
 import { OrientationField, type Orientation } from '../components/OrientationField';
@@ -15,11 +15,11 @@ import { useIsAdmin } from '../lib/me';
 import { moved, useSortable } from '../lib/useSortable';
 import { PauseAllButtons, PausedPill, isPaused } from '../components/PauseControl';
 
-export function Battery({ value }: { value: number | null }) {
+export function Battery({ value, threshold = 20 }: { value: number | null; threshold?: number }) {
   if (value == null) return null;
-  const Icon = value > 60 ? BatteryFull : value > 20 ? BatteryMedium : BatteryLow;
+  const Icon = value > 60 ? BatteryFull : value > threshold ? BatteryMedium : BatteryLow;
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${value <= 20 ? 'text-accent' : 'text-muted'}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${value <= threshold ? 'text-accent' : 'text-muted'}`}>
       <Icon className="size-4" />
       {value}%
     </span>
@@ -95,6 +95,7 @@ function SortBar({ sort }: { sort: SortControls }) {
 function FrameCard({ frame, sort }: { frame: Frame; sort?: SortControls }) {
   const { t } = useI18n();
   const collections = useCollections();
+  const threshold = useSettings().data?.batteryAlertThreshold;
   const col = collections.data?.find((c) => c.id === frame.assignment?.collectionId);
   const body = (
     <>
@@ -118,7 +119,7 @@ function FrameCard({ frame, sort }: { frame: Frame; sort?: SortControls }) {
         <div className="mt-0.5 flex items-start justify-between gap-3">
           <p className="min-w-0 break-words text-[13px] text-muted">{col ? col.name : t('canvas.no_schedule')}</p>
           <span className="shrink-0">
-            <Battery value={frame.battery} />
+            <Battery value={frame.battery} threshold={threshold} />
           </span>
         </div>
         {isPaused(frame) ? (

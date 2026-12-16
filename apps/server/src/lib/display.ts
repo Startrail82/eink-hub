@@ -15,6 +15,7 @@ import path from 'node:path';
 import { isDue } from './schedule.js';
 import { matchOrientation, pickFresh, pickNext } from './selection.js';
 import { fillOf } from './sources/index.js';
+import { checkBattery } from './battery-alert.js';
 import { recordBattery } from './stats.js';
 import { withWake } from './wake.js';
 
@@ -78,6 +79,7 @@ export function markOnline(db: DB, frameId: number, online: boolean, extra: Part
     .set({ online, ...(online ? { lastSeen: Date.now() } : {}), ...extra })
     .where(eq(schema.frames.id, frameId))
     .run();
+  if (typeof extra.battery === 'number') checkBattery(db, frameId, extra.battery);
 }
 
 export function assignmentOptions(db: DB, a?: Assignment): DisplayOptions {

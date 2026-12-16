@@ -120,6 +120,8 @@ export const frames = sqliteTable('frames', {
   appearance: text('appearance', { mode: 'json' }).$type<FrameAppearance>().notNull().default({}),
   /** Where it goes in every list of Canvases, lowest first (set by hand; new ones go last). */
   position: integer('position').notNull().default(0),
+  /** When the battery first fell under the alert threshold. Null: not low (or recovered). */
+  batteryLowSince: integer('battery_low_since'),
 });
 
 export const images = sqliteTable('images', {
@@ -307,9 +309,21 @@ export const passkeys = sqliteTable('passkeys', {
   lastUsedAt: integer('last_used_at'),
 });
 
+/** A browser's Web Push subscription, for low-battery alerts. */
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  // NULL with AUTH_DISABLED: the implicit admin (id 0) has no users row.
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  endpoint: text('endpoint').notNull().unique(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
+
 export type Frame = typeof frames.$inferSelect;
 export type Image = typeof images.$inferSelect;
 export type Collection = typeof collections.$inferSelect;
 export type Assignment = typeof assignments.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Invite = typeof invites.$inferSelect;
+export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;
