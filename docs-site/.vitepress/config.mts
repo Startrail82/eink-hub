@@ -47,6 +47,7 @@ export default defineConfig({
             { text: 'Users & passkeys', link: '/guide/users' },
             { text: 'Bluetooth wake', link: '/guide/bluetooth' },
             { text: 'Logs', link: '/guide/logs' },
+            { text: 'Low-battery notifications', link: '/guide/notifications' },
           ],
         },
         {
