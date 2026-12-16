@@ -57,7 +57,7 @@ Add as many schedules as you like to a frame, for example one collection in the 
 
 ### Week overview
 
-The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page shows it below its schedules). It is a timeline of the coming seven days, starting at now: per day, at what time the frame changes and to which collection. Each change links to its schedule's page, and on the **Schedule** page the frame's name links to the frame.
+The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page has it as its first tab, **Coming changes**, before **Schedule**). It is a timeline of the coming seven days, starting at now: per day, at what time the frame changes and to which collection. Each change links to its schedule's page, and on the **Schedule** page the frame's name links to the frame.
 
 ## Label on the photo
 
