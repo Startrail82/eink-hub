@@ -98,28 +98,27 @@ export function Timeline({ frames, showFrame = false, compact = false, assignmen
                     {i.pending ? <Hourglass className="size-4" aria-label={t('detail.pending')} /> : clock(i.at)}
                   </span>
                   <span className={cx('relative z-10 ml-[2px] size-2 shrink-0 rounded-full ring-4 ring-surface', i.pending ? 'bg-warn' : 'bg-muted')} />
-                  {/* Two targets per change: the schedule (cover and name) and, with every Canvas, the Canvas. */}
-                  <div className="flex min-w-0 flex-1 items-center rounded-2xl bg-surface-2">
-                    <Link
-                      to={`/schedule/${i.assignmentId}`}
-                      className={cx('flex min-w-0 flex-1 items-center gap-3 rounded-2xl transition hover:bg-line', compact ? 'p-1.5 pr-3' : 'p-2 pr-3')}
-                    >
-                      <Cover imageId={covers.get(i.collectionId)} compact={compact} />
-                      <span className={cx('truncate font-semibold text-ink-2', compact ? 'text-xs' : 'text-sm')}>{i.collection}</span>
-                      {i.pending && (
-                        <Pill tone="warn" className="ml-auto shrink-0">
-                          {t('detail.pending')}
-                        </Pill>
+                  {/* Two targets per change: the whole row opens the schedule; with every Canvas, the Canvas's
+                      name under the collection's opens the Canvas. Text lines are cut, never the chip or cover. */}
+                  <div className={cx('relative flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface-2 transition hover:bg-line', compact ? 'p-1.5 pr-3' : 'p-2 pr-3')}>
+                    <Link to={`/schedule/${i.assignmentId}`} className="absolute inset-0 rounded-2xl" aria-label={i.collection} />
+                    <Cover imageId={covers.get(i.collectionId)} compact={compact} />
+                    <div className="min-w-0 flex-1">
+                      <p className={cx('truncate font-semibold text-ink-2', compact ? 'text-xs' : 'text-sm')}>{i.collection}</p>
+                      {showFrame && (
+                        <Link
+                          to={`/frames/${i.frameId}`}
+                          className="relative z-10 inline-flex max-w-full items-center gap-1 text-xs text-muted transition hover:text-ink hover:underline"
+                        >
+                          <FrameIcon className="size-3 shrink-0" aria-hidden />
+                          <span className="truncate">{i.frameName}</span>
+                        </Link>
                       )}
-                    </Link>
-                    {showFrame && (
-                      <Link
-                        to={`/frames/${i.frameId}`}
-                        className="flex max-w-28 min-w-0 items-center gap-1 self-stretch rounded-2xl px-3 text-xs text-muted transition hover:bg-line hover:text-ink sm:max-w-44"
-                      >
-                        <FrameIcon className="size-3 shrink-0" aria-hidden />
-                        <span className="truncate">{i.frameName}</span>
-                      </Link>
+                    </div>
+                    {i.pending && (
+                      <Pill tone="warn" className="shrink-0">
+                        {t('detail.pending')}
+                      </Pill>
                     )}
                   </div>
                 </li>
