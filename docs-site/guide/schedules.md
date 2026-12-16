@@ -39,7 +39,7 @@ A schedule that would change at the same minute as one already running on its Ca
 
 To keep a Canvas on its picture for a while (a party, a holiday), press **Pause** on its page and pick how long, with the same choices as for a schedule: a set time, or **No end** to keep it paused until you resume it. This pauses every running schedule of the Canvas the same way, so each of them looks the same as a schedule paused on its own. **Pause all** on **My Canvases** does the same for every Canvas at once.
 
-- While none of its schedules runs, the Canvas page and card show **Paused until …** (or **Paused until you resume it**), with a **Resume** button. Resume brings back the schedules paused with the Canvas; those you paused on their own stay paused.
+- While none of its schedules runs, the Canvas page and card show **Paused until …** (or **Paused until you resume it**), with a **Resume** button. A schedule you had paused for a while joins the Canvas pause, so nothing resumes before the Canvas does. Resume brings back the schedules paused with the Canvas; those you paused on their own with no end stay paused.
 - **Until…** opens a calendar and a clock to pick the end. On a phone it uses the phone's own date and time picker.
 - The week overview lists no change of a paused schedule before its pause ends.
 
