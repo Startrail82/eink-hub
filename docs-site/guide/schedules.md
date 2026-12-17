@@ -11,6 +11,8 @@ A frame can have one or more schedules. Each one has its own collection and timi
 
 Every schedule has a page of its own: click it in **Schedule** (or on its Canvas's page). It shows its Canvas and what it shows and when, with two tabs: **Coming changes**, a timeline of its next changes, and **Settings**, where it is changed or deleted.
 
+A schedule is called after its collection until you give it a name of its own: click its name on its page, or change it in **Settings**. Leave the name empty to go back to the collection's name.
+
 Changes less than 12 hours apart cost battery on battery-powered frames; the form warns you. Twice a day, 12 hours apart, is fine.
 
 ![A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes](/screenshots/add-schedule.gif)

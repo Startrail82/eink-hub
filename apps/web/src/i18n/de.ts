@@ -370,6 +370,7 @@ export const de: Catalogue = {
   'canvasSettings.location_hub_none': 'Der Hub hat noch keinen Standort (Einstellungen)',
   'assign.remove': 'Zeitplan entfernen',
   'assign.pick_collection': 'Sammlung wählen',
+  'assign.name_hint': 'Leer lassen, um den Namen der Sammlung zu verwenden.',
   'assign.confirm_remove': 'Zeitplan von „{name}“ entfernen? Die Sammlung und ihre Fotos bleiben erhalten.',
 
   'order.random': 'Zufällig',

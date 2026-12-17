@@ -370,6 +370,7 @@ export const ca: Catalogue = {
   'canvasSettings.location_hub_none': 'El hub encara no té ubicació (Configuració)',
   'assign.remove': 'Elimina la programació',
   'assign.pick_collection': 'Tria una col·lecció',
+  'assign.name_hint': 'Deixa-ho buit per fer servir el nom de la col·lecció.',
   'assign.confirm_remove': 'Vols eliminar la programació de «{name}»? La col·lecció i les seves fotos no s’esborren.',
 
   'order.random': 'Aleatori',

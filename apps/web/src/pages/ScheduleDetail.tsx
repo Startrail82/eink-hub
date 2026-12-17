@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarClock, Pause, Play } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, type Assignment, type Collection } from '../lib/api';
 import { dateTime, describeSchedule, relativeTime } from '../lib/format';
 import { useAction, useCollections, useFrames } from '../lib/hooks';
 import { useI18n } from '../i18n';
 import { AssignmentEditor } from '../components/AssignmentEditor';
+import { EditableTitle } from '../components/EditableTitle';
 import { FrameMockup } from '../components/FrameMockup';
 import { PauseDialog, PlanPausedPill, planPauseText } from '../components/PauseControl';
-import { isPending, nextChangeOf } from '../components/PlanCard';
+import { isPending, nextChangeOf, planName } from '../components/PlanCard';
 import { Timeline } from '../components/Timeline';
 import { Button, Card, Empty, Segmented, Spinner } from '../components/ui';
 import { Info, TwoLines } from './FrameDetail';
@@ -18,6 +19,23 @@ import { Info, TwoLines } from './FrameDetail';
  * what it shows and when, a Pause / Resume button, and two tabs: its coming changes and its settings.
  */
 type Tab = 'timeline' | 'settings';
+
+/**
+ * The schedule's name as the page title: click it to rename in place. Emptied, it goes back to
+ * being called after its collection.
+ */
+function ScheduleName({ plan, collection }: { plan: Assignment; collection: Collection | undefined }) {
+  const { t } = useI18n();
+  const rename = useAction((name: string) => api.patch<Assignment>(`/api/assignments/${plan.id}`, { name }), { success: t('common.saved') });
+  return (
+    <EditableTitle
+      value={planName(plan, collection) || '—'}
+      fallback={collection?.name ?? ''}
+      saving={rename.isPending ? rename.variables : undefined}
+      onSave={(name) => rename.mutate(name)}
+    />
+  );
+}
 
 export function ScheduleDetail() {
   const { t, tn } = useI18n();
@@ -72,7 +90,9 @@ export function ScheduleDetail() {
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{col?.name ?? '—'}</h1>
+              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">
+                <ScheduleName plan={a} collection={col} />
+              </h1>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <PlanPausedPill plan={a} />
                 {col && (
@@ -90,7 +110,7 @@ export function ScheduleDetail() {
             )}
           </div>
 
-          {pausing && <PauseDialog target={{ plan: a, name: col?.name ?? frame.name }} open onClose={() => setPausing(false)} />}
+          {pausing && <PauseDialog target={{ plan: a, name: planName(a, col) || frame.name }} open onClose={() => setPausing(false)} />}
           {!a.enabled && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
               <div className="flex min-w-0 items-start gap-2.5">

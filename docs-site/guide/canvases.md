@@ -16,6 +16,10 @@ A **Canvas** is a frame the hub drives. Add one under **Canvas → Add Canvas**.
 
 How each kind compares (connection, how it wakes, battery) is in [Supported devices](/devices/).
 
+## Name
+
+To rename a Canvas, an admin opens it and clicks its name, or changes it in its **Settings**.
+
 ## Orientation
 
 You choose how the frame hangs, **portrait** or **landscape** (a DIY frame takes it from the width and height you give it, a Virtual frame from the window showing it). You can change it later in the frame's **Settings**.

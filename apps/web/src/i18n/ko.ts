@@ -370,6 +370,7 @@ export const ko: Catalogue = {
   'canvasSettings.location_hub_none': '허브에 아직 위치가 없습니다(설정)',
   'assign.remove': '일정 제거',
   'assign.pick_collection': '컬렉션 선택',
+  'assign.name_hint': '비워 두면 컬렉션 이름을 사용합니다.',
   'assign.confirm_remove': '‘{name}’의 일정을 제거할까요? 컬렉션과 사진은 그대로 유지됩니다.',
 
   'order.random': '무작위',

@@ -370,6 +370,7 @@ export const zhTW: Catalogue = {
   'canvasSettings.location_hub_none': '中樞尚未設定位置（設定）',
   'assign.remove': '移除排程',
   'assign.pick_collection': '選擇相簿',
+  'assign.name_hint': '留空則使用相簿名稱。',
   'assign.confirm_remove': '移除「{name}」的排程？相簿及其照片會保留。',
 
   'order.random': '隨機',

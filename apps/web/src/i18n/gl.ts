@@ -370,6 +370,7 @@ export const gl: Catalogue = {
   'canvasSettings.location_hub_none': 'O hub aínda non ten localización (Axustes)',
   'assign.remove': 'Eliminar programación',
   'assign.pick_collection': 'Escolle unha colección',
+  'assign.name_hint': 'Déixao baleiro para usar o nome da colección.',
   'assign.confirm_remove': 'Eliminar a programación de «{name}»? A colección e as súas fotos non se borran.',
 
   'order.random': 'Aleatorio',

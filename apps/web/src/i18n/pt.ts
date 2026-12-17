@@ -370,6 +370,7 @@ export const pt: Catalogue = {
   'canvasSettings.location_hub_none': 'O hub ainda não tem localização (Definições)',
   'assign.remove': 'Remover agendamento',
   'assign.pick_collection': 'Escolha uma coleção',
+  'assign.name_hint': 'Deixe vazio para usar o nome da coleção.',
   'assign.confirm_remove': 'Remover o agendamento de «{name}»? A coleção e as fotos mantêm-se.',
 
   'order.random': 'Aleatório',

@@ -370,6 +370,7 @@ export const eu: Messages = {
   'canvasSettings.location_hub_none': 'Hubak ez du kokapenik oraindik (Ezarpenak)',
   'assign.remove': 'Kendu programazioa',
   'assign.pick_collection': 'Aukeratu bilduma bat',
+  'assign.name_hint': 'Utzi hutsik bildumaren izena erabiltzeko.',
   'assign.confirm_remove': '«{name}»(r)en programazioa kendu? Bilduma eta bere argazkiak ez dira ezabatzen.',
 
   'order.random': 'Ausaz',

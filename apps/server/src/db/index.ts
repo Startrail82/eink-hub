@@ -323,6 +323,10 @@ export const migrations: string[] = [
     created_at INTEGER NOT NULL
   );
   `,
+  // v23: a schedule can have a name of its own (renamed from its page); NULL = its collection's name.
+  `
+  ALTER TABLE assignments ADD COLUMN name TEXT;
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {

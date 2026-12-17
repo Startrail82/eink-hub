@@ -370,6 +370,7 @@ export const ja: Catalogue = {
   'canvasSettings.location_hub_none': 'ハブの場所はまだ設定されていません（設定）',
   'assign.remove': 'スケジュールを削除',
   'assign.pick_collection': 'コレクションを選択',
+  'assign.name_hint': '空欄にするとコレクション名を使います。',
   'assign.confirm_remove': '「{name}」のスケジュールを削除しますか？コレクションと写真は残ります。',
 
   'order.random': 'ランダム',

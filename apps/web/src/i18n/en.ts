@@ -370,6 +370,7 @@ export const en: Messages = {
   'canvasSettings.location_hub_none': 'The hub has no location yet (Settings)',
   'assign.remove': 'Remove schedule',
   'assign.pick_collection': 'Choose a collection',
+  'assign.name_hint': "Leave it empty to use the collection's name.",
   'assign.confirm_remove': 'Remove the schedule from “{name}”? The collection and its photos are kept.',
 
   'order.random': 'Random',

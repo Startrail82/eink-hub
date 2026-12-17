@@ -378,6 +378,7 @@ export const cs: Catalogue = {
   'canvasSettings.location_hub_none': 'Hub zatím nemá polohu (Nastavení)',
   'assign.remove': 'Odstranit plán',
   'assign.pick_collection': 'Vyberte kolekci',
+  'assign.name_hint': 'Nechte prázdné a použije se název kolekce.',
   'assign.confirm_remove': 'Odstranit plán z „{name}“? Kolekce a její fotky zůstanou.',
 
   'order.random': 'Náhodně',

@@ -370,6 +370,7 @@ export const it: Catalogue = {
   'canvasSettings.location_hub_none': 'L’hub non ha ancora una posizione (Impostazioni)',
   'assign.remove': 'Rimuovi programmazione',
   'assign.pick_collection': 'Scegli una raccolta',
+  'assign.name_hint': 'Lascia vuoto per usare il nome della raccolta.',
   'assign.confirm_remove': 'Rimuovere la programmazione da «{name}»? La raccolta e le sue foto restano.',
 
   'order.random': 'Casuale',

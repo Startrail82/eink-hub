@@ -369,6 +369,7 @@ export const es = {
   'canvasSettings.location_hub_none': 'El hub aún no tiene ubicación (Ajustes)',
   'assign.remove': 'Quitar programación',
   'assign.pick_collection': 'Elige una colección',
+  'assign.name_hint': 'Déjalo vacío para usar el nombre de la colección.',
   'assign.confirm_remove': '¿Quitar la programación de «{name}»? La colección y sus fotos no se borran.',
 
   'order.random': 'Aleatorio',
