@@ -24,7 +24,7 @@ It works for every kind of Canvas that reports a level: BLOOMIN8 (push and sched
 
 Push reaches a device even when the hub is not open. It is per device: each browser or phone that should be warned turns it on for itself with **Turn on** in Settings → General → Notifications.
 
-- **HTTPS is required.** Browsers only offer push on a secure origin: `https://…` or `localhost`. On a plain `http://192.168.x.x` address the option is not available, and the card says so. Use the hub behind HTTPS (a reverse proxy, Tailscale HTTPS) or use the webhook below.
+- **HTTPS is required.** Browsers only offer push on a secure origin: `https://…` or `localhost`. On a plain `http://192.168.x.x` address the option is not available, and the card says so. Use the hub behind HTTPS ([a reverse proxy or Tailscale HTTPS](/guide/access#from-anywhere-privately)) or use the webhook below.
 - **Android and desktop** (Chrome, Edge, Firefox): open the hub over HTTPS, press **Turn on** in Settings → General → Notifications and accept the browser prompt.
 - **iPhone and iPad** need iOS or iPadOS **16.4 or later**, and the hub added to the Home Screen first (Safari → Share → **Add to Home Screen**). Open it from that icon, then enable notifications there. Safari tabs cannot receive push.
 - Push goes through the browser maker's service (Google, Apple or Mozilla), so the hub needs outbound internet access. The content is encrypted end to end.

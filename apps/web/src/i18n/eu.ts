@@ -353,6 +353,7 @@ export const eu: Messages = {
   'weather.unit': 'Unitateak',
   'weather.unit_hint': 'Eguraldi-txostenetako tenperatura eta haizerako.',
   'sources.card_weather': 'Eguraldi-iragarpenaren irudi bat',
+  'sources.row_weather': 'Etiketetarako, AA promptetarako eta eguraldi-txostenetarako',
   'weather.provider': 'Eguraldi-iturria',
   'weather.key': 'API gakoa',
   'weather.test': 'Probatu konexioa',

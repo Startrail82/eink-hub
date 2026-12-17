@@ -353,6 +353,7 @@ export const ko: Catalogue = {
   'weather.unit': '단위',
   'weather.unit_hint': '날씨 리포트의 기온과 바람에 사용됩니다.',
   'sources.card_weather': '일기 예보 이미지',
+  'sources.row_weather': '라벨, AI 프롬프트, 날씨 리포트용',
   'weather.provider': '날씨 소스',
   'weather.key': 'API 키',
   'weather.test': '연결 테스트',

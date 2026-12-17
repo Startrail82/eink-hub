@@ -4,12 +4,13 @@
  * /guide/; the most specific match wins. Values are relative to /guide/.
  */
 const moved: Record<string, string> = {
-  weather: 'locations#weather',
+  weather: 'weather-report#weather-source',
   'weather#which-place': 'locations',
-  'weather#on-the-photo': 'schedules#weather-in-the-label',
+  'weather#on-the-photo': 'labels#weather-in-the-label',
   'weather#in-ai-prompts': 'ai-images#placeholders',
-  'getting-started#send-a-photo': 'sources#send-a-photo-by-hand',
-  'getting-started#rotate-photos-automatically': 'schedules#schedules',
+  'getting-started#send-a-photo': 'sending#send-a-photo-by-hand',
+  'sources#send-a-photo-by-hand': 'sending#send-a-photo-by-hand',
+  'getting-started#rotate-photos-automatically': 'schedules',
   'getting-started#install-with-docker': 'docker#install',
   'getting-started#install-on-unraid': 'unraid',
   'getting-started#update': 'docker#update',
@@ -17,11 +18,20 @@ const moved: Record<string, string> = {
   'getting-started#set-the-hub-canvas-locations': 'locations',
   'getting-started#hub-location': 'locations#hub-location',
   'getting-started#canvas-location': 'locations#canvas-location',
-  'getting-started#weather': 'locations#weather',
+  'getting-started#weather': 'weather-report#weather-source',
+  'getting-started#set-the-location-and-the-weather': 'locations',
+  'getting-started#wake-bloomin8-frames': 'bluetooth',
+  'getting-started#when-something-fails': 'logs',
+  'locations#weather': 'weather-report#weather-source',
   'getting-started#hub-log': 'logs#hub-log',
   'getting-started#service-errors': 'logs#service-errors',
   'unraid#tailscale': 'access#with-unraid',
   'addresses#local-remote-or-exposed': 'access',
+  'schedules#collections': 'collections',
+  'schedules#pausing-a-canvas': 'schedules#pausing',
+  'schedules#label-on-the-photo': 'labels',
+  'schedules#weather-in-the-label': 'labels#weather-in-the-label',
+  'schedules#label-colour': 'labels#label-colour',
 };
 
 /** Where an old guide URL now lives, keeping the site's base (and version) prefix; null if it didn't move. */

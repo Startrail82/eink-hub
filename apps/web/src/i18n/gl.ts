@@ -353,6 +353,7 @@ export const gl: Catalogue = {
   'weather.unit': 'Unidades',
   'weather.unit_hint': 'Para as temperaturas e o vento dos informes do tempo.',
   'sources.card_weather': 'Unha imaxe da previsión do tempo',
+  'sources.row_weather': 'Para as etiquetas, os prompts de IA e os informes do tempo',
   'weather.provider': 'Fonte do tempo',
   'weather.key': 'Chave API',
   'weather.test': 'Probar conexión',

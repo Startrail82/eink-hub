@@ -22,7 +22,12 @@ import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, followSte
  * The sources this web app has a form for. They are offered in the order `GET /api/sources` lists
  * them; a source the server adds also needs its entry here (and its form below) to be offered.
  */
-const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean; wide?: boolean }> = {
+const cards: Record<
+  string,
+  // `row`: a different name and hint for the source's row in Settings → Photo sources, when the
+  // source is more than the collection its card makes (the weather also feeds labels and prompts).
+  { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean; wide?: boolean; row?: { title: MsgKey; hint: MsgKey } }
+> = {
   uploads: { icon: <ImagePlus className="size-6" />, title: 'sources.name.uploads', hint: 'sources.card_uploads', browse: true },
   immich: { icon: <Flower className="size-6" />, title: null, name: 'Immich', hint: 'sources.card_immich', browse: true },
   ai: { icon: <Sparkles className="size-6" />, title: 'library.ai', hint: 'sources.card_ai', browse: false },
@@ -30,13 +35,21 @@ const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: stri
   commons: { icon: <Landmark className="size-6" />, title: null, name: 'Wikimedia Commons', hint: 'sources.card_commons', browse: false },
   unsplash: { icon: <Camera className="size-6" />, title: null, name: 'Unsplash', hint: 'sources.card_unsplash', browse: false },
   gphotos: { icon: <Album className="size-6" />, title: null, name: 'Google Photos', hint: 'sources.card_gphotos', browse: false },
-  weather: { icon: <CloudSun className="size-6" />, title: 'weather.report_title', hint: 'sources.card_weather', browse: false, wide: true },
+  weather: {
+    icon: <CloudSun className="size-6" />,
+    title: 'weather.report_title',
+    hint: 'sources.card_weather',
+    browse: false,
+    wide: true,
+    row: { title: 'weather.title', hint: 'sources.row_weather' },
+  },
 };
 
-/** A source's name and hint, as the source cards show them (Settings → Photo sources uses them too). */
+/** A source's icon and name, as the source cards show them; its name and hint in Settings → Photo sources. */
 export const sourceIcon = (id: string) => cards[id]?.icon;
 export const sourceName = (id: string, t: (k: MsgKey) => string) => (cards[id]?.title ? t(cards[id].title!) : (cards[id]?.name ?? id));
-export const sourceHint = (id: string, t: (k: MsgKey) => string) => (cards[id] ? t(cards[id].hint) : '');
+export const sourceRowName = (id: string, t: (k: MsgKey) => string) => (cards[id]?.row ? t(cards[id].row!.title) : sourceName(id, t));
+export const sourceRowHint = (id: string, t: (k: MsgKey) => string) => (cards[id] ? t(cards[id].row?.hint ?? cards[id].hint) : '');
 
 /** A source can be chosen when the admin left it on and it is set up. */
 const usable = (s: SourceInfo) => s.enabled && s.configured;

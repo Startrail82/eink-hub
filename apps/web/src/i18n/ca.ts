@@ -353,6 +353,7 @@ export const ca: Catalogue = {
   'weather.unit': 'Unitats',
   'weather.unit_hint': 'Per a les temperatures i el vent dels informes del temps.',
   'sources.card_weather': 'Una imatge de la previsió del temps',
+  'sources.row_weather': 'Per a les etiquetes, els prompts d’IA i els informes del temps',
   'weather.provider': 'Font del temps',
   'weather.key': 'Clau API',
   'weather.test': 'Prova la connexió',

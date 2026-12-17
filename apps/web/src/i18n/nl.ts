@@ -353,6 +353,7 @@ export const nl: Catalogue = {
   'weather.unit': 'Eenheden',
   'weather.unit_hint': 'Voor temperaturen en wind in weerberichten.',
   'sources.card_weather': 'Een afbeelding van de weersvoorspelling',
+  'sources.row_weather': 'Voor labels, AI-prompts en weerberichten',
   'weather.provider': 'Weerbron',
   'weather.key': 'API-sleutel',
   'weather.test': 'Verbinding testen',

@@ -4,9 +4,9 @@ A **source** is where the pictures of your collections come from. Each one is se
 
 ## The sources
 
-Settings lists them in three groups, and **New collection** offers them in the same order: **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather report).
+Settings lists them in three groups, and **New collection** offers them in the same order (with the ones that are turned off or not set up at the end): **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather). In New collection the weather appears as **Weather report**, the collection it makes.
 
-| Source | What it does | Set up | [Collections](/guide/schedules#collections) |
+| Source | What it does | Set up | [Collections](/guide/collections) |
 | --- | --- | --- | --- |
 | [Uploads](/guide/uploads) | Photos you upload to the hub yourself. | Nothing: on by default. | Hand-picked |
 | [Immich](/guide/immich) | Albums, people, favourites, memories and smart searches from your [Immich](https://immich.app) server. | Your Immich address and an API key. | Hand-picked and automatic |
@@ -15,7 +15,7 @@ Settings lists them in three groups, and **New collection** offers them in the s
 | [Wikimedia Commons picture of the day](/guide/commons) | The photo the Commons community picks each day, with its description, author and licence. | Nothing. | Automatic |
 | [Unsplash](/guide/unsplash) | Free photos from [Unsplash](https://unsplash.com) by topic, collection or search, a new batch each day, with the photographer's credit. | An Unsplash Access Key. | Automatic |
 | [AI images](/guide/ai-images) | Pictures drawn by an image generator from a prompt or an RSS feed. | A generator: Gemini, OpenAI, ComfyUI or another OpenAI-compatible service. | Automatic |
-| [Weather report](/guide/weather-report) | A picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations) and a [weather service](/guide/locations#weather), set up in its own row. | Automatic |
+| [Weather](/guide/weather-report) | The [weather source](/guide/weather-report#weather-source) for labels and AI prompts, and the [weather report](/guide/weather-report#weather-report): a picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations); the weather service works out of the box. | Automatic |
 
 ## Turning sources on and off
 
@@ -28,12 +28,6 @@ In **New collection** and **Add more**:
 
 Turning a source off deletes nothing: its settings stay, and the collections it already filled keep their pictures and can still be shown. They are not refreshed while the source is off (no new pictures, and **Sync** or **Generate now** says the source is turned off); they catch up once it is back on. Turning **Uploads** off also stops anyone from uploading new photos.
 
-## Send a photo by hand
-
-Besides [schedules](/guide/schedules#schedules), you can put any picture on a Canvas right away. Open a collection (or browse a source), tap a photo and press **Send**, then pick the Canvas. The preview is exactly what the frame will receive. Choose the fit (smart crop, crop by hand, border or blurred background) and, if you like, a [label](/guide/schedules#label-on-the-photo).
-
-If the frame is asleep, the photo is queued and shown the next time it wakes. A schedule changes the picture again at its next time.
-
-To show a photo again, open the frame's **History** tab and tap it: the send dialog opens with that frame already picked.
+To put a picture from a source on a Canvas, by hand or with a schedule, see [Sending a picture](/guide/sending).
 
 Want another source? See [Adding a source](/development/sources).

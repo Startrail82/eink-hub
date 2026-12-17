@@ -21,6 +21,8 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 - Exact previews with smart crop, manual crop, border or blurred background
 - Hand-picked collections of single pictures (uploads, Immich), and automatic ones from one source: Immich (albums, people, favourites, smart search, "on this day"), a shared Google Photos album, Unsplash, the NASA and Wikimedia Commons pictures of the day, AI images or a weather report
 - Several schedules per frame with active hours and a week view; battery-friendly pull mode; Bluetooth wake for BLOOMIN8
+- Pause a schedule or a whole Canvas for a while or with no end, and put the Canvases in your own order
+- Low-battery alerts as a push notification on your phone or desktop, a webhook, and a warning in the hub
 - A label on photos with the date, the place (offline place lookup, nothing sent to outside services) and the weather
 - AI-generated collections (Gemini, OpenAI, ComfyUI or any OpenAI-compatible service) from a prompt or a news feed, with the date, time and weather in the prompt
 - Weather from Open-Meteo (no account) or OpenWeatherMap, for the hub's or each frame's location
@@ -29,8 +31,8 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 ![Adding a Canvas: Add Canvas, Add Canvas manually, a kind of frame, a name](docs-site/public/screenshots/add-canvas.gif)
 
 <p>
-  <img src="docs-site/public/screenshots/new-collection.gif" alt="A new collection from AI images: pick the source, name it and describe the pictures" width="49%" />
-  <img src="docs-site/public/screenshots/add-schedule.gif" alt="A new schedule: the Canvas, the collection, when it changes and a date label" width="49%" />
+  <img src="docs-site/public/screenshots/new-collection.gif" alt="A new collection: pick the weather report source, name it and watch the preview follow the settings" width="49%" />
+  <img src="docs-site/public/screenshots/add-schedule.gif" alt="A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes" width="49%" />
 </p>
 
 ## Quick start

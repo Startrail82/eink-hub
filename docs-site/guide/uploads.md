@@ -8,7 +8,7 @@ In **Collections**, press **New collection** and choose **Uploads**, or open a h
 
 The photos land in that collection, and in the Uploads source, so you can pick them again for other collections with **Add more**: choose **Uploads** and select the ones you want. A photo picked for several collections is stored once.
 
-The date and place a photo was taken are read from its EXIF data, for the [label on the photo](/guide/schedules#label-on-the-photo).
+The date and place a photo was taken are read from its EXIF data, for the [label on the photo](/guide/labels).
 
 ## Settings
 

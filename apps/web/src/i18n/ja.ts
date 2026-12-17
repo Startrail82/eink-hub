@@ -353,6 +353,7 @@ export const ja: Catalogue = {
   'weather.unit': '単位',
   'weather.unit_hint': '天気レポートの気温と風速に使われます。',
   'sources.card_weather': '天気予報の画像',
+  'sources.row_weather': 'ラベル、AIプロンプト、天気レポート用',
   'weather.provider': '天気のソース',
   'weather.key': 'APIキー',
   'weather.test': '接続をテスト',

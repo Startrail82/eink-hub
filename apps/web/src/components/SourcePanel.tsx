@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { api, type SourceInfo } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { useI18n } from '../i18n';
-import { sourceHint, sourceIcon, sourceName } from './NewCollection';
+import { sourceIcon, sourceRowHint, sourceRowName } from './NewCollection';
 import { Card, Pill, cx } from './ui';
 
 /**
@@ -44,7 +44,7 @@ export function SourcePanel({
   ) : (
     ready
   );
-  const name = sourceName(id, t);
+  const name = sourceRowName(id, t);
   const opens = !!children;
   const head = (
     <>
@@ -53,7 +53,7 @@ export function SourcePanel({
       </span>
       <span className="min-w-0 flex-1">
         <span className={cx('block text-[15px] font-bold', !on && 'text-muted')}>{name}</span>
-        <span className="hidden truncate text-[13px] text-muted sm:block">{sourceHint(id, t)}</span>
+        <span className="hidden truncate text-[13px] text-muted sm:block">{sourceRowHint(id, t)}</span>
         {status && <span className="mt-0.5 flex sm:hidden">{status}</span>}
       </span>
       {status && <span className="hidden shrink-0 sm:flex">{status}</span>}

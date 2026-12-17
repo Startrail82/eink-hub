@@ -352,6 +352,7 @@ export const es = {
   'weather.unit': 'Unidades',
   'weather.unit_hint': 'Para las temperaturas y el viento de los informes del tiempo.',
   'sources.card_weather': 'Una imagen del pronóstico del tiempo',
+  'sources.row_weather': 'Para las etiquetas, los prompts de IA y los partes del tiempo',
   'weather.provider': 'Servicio',
   'weather.key': 'Clave API',
   'weather.test': 'Probar conexión',

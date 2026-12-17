@@ -21,11 +21,6 @@ The first time you open the hub it asks for an admin username (`admin` by
 default) and a password. With `ADMIN_PASSWORD` set and no accounts yet, the hub
 creates `admin` with that password instead.
 
-::: tip Upgrading from 0.6 or earlier
-Your existing password keeps working: it now belongs to the account **admin**.
-Open sessions stay signed in.
-:::
-
 ## Inviting someone
 
 1. Go to **Settings → Users** and pick a role under **Invite**.

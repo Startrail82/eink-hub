@@ -18,34 +18,22 @@ Under **Canvas → Add Canvas**, search the network for BLOOMIN8 frames or add a
 
 A collection is the set of photos a frame rotates through. Create one under **Collections** from a source: Uploads (the quickest start), Immich, AI images and much more.
 
-[Sources](/guide/sources)
+[Collections](/guide/collections) · [Sources](/guide/sources)
+
+## Send an image
+
+Open the collection, tap a photo and press **Send**, then pick the frame. The preview is exactly what it will show; choose the fit and, if you like, a label. It is the quickest way to see that everything works.
+
+[Sending a picture](/guide/sending)
 
 ## Give the frame a schedule
 
-Under **Schedule**, choose the collection, when the frame changes and, if you like, a label with the date, place or weather.
+Under **Schedule**, choose the frame, the collection and when the picture changes.
 
-[Collections & schedules](/guide/schedules)
-
-## Set the location and the weather
-
-Set where the hub (and each Canvas, if it hangs elsewhere) is, for the weather and the place in labels and AI prompts. The weather works out of the box.
-
-[Locations & weather](/guide/locations)
+[Schedules](/guide/schedules)
 
 ## Invite the others
 
 Everyone at home can have an account and sign in with a password or a passkey.
 
 [Users & passkeys](/guide/users)
-
-## Wake BLOOMIN8 frames
-
-The hub or your phone can wake a sleeping BLOOMIN8 over Bluetooth, so a new photo shows at once.
-
-[Bluetooth wake](/guide/bluetooth)
-
-## When something fails
-
-**Logs** in the menu shows the hub's log and every failure of an outside service, ready to download for an issue.
-
-[Logs](/guide/logs)

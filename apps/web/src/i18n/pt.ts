@@ -353,6 +353,7 @@ export const pt: Catalogue = {
   'weather.unit': 'Unidades',
   'weather.unit_hint': 'Para as temperaturas e o vento dos boletins meteorológicos.',
   'sources.card_weather': 'Uma imagem da previsão do tempo',
+  'sources.row_weather': 'Para as etiquetas, os prompts de IA e os boletins do tempo',
   'weather.provider': 'Fonte meteorológica',
   'weather.key': 'Chave API',
   'weather.test': 'Testar ligação',
