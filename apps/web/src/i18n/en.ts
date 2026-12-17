@@ -353,6 +353,7 @@ export const en: Messages = {
   'weather.unit': 'Units',
   'weather.unit_hint': 'For temperatures and wind in weather reports.',
   'sources.card_weather': 'A picture of the forecast',
+  'sources.row_weather': 'For labels, AI prompts and weather reports',
   'weather.provider': 'Weather source',
   'weather.key': 'API key',
   'weather.test': 'Test connection',

@@ -361,6 +361,7 @@ export const ru: Catalogue = {
   'weather.unit': 'Единицы',
   'weather.unit_hint': 'Для температуры и ветра в сводках погоды.',
   'sources.card_weather': 'Картинка с прогнозом погоды',
+  'sources.row_weather': 'Для подписей, AI-промптов и сводок погоды',
   'weather.provider': 'Источник погоды',
   'weather.key': 'Ключ API',
   'weather.test': 'Проверить подключение',

@@ -361,6 +361,7 @@ export const pl: Catalogue = {
   'weather.unit': 'Jednostki',
   'weather.unit_hint': 'Dla temperatur i wiatru w raportach pogodowych.',
   'sources.card_weather': 'Obraz prognozy pogody',
+  'sources.row_weather': 'Do etykiet, promptów AI i raportów pogody',
   'weather.provider': 'Źródło pogody',
   'weather.key': 'Klucz API',
   'weather.test': 'Sprawdź połączenie',

@@ -361,6 +361,7 @@ export const cs: Catalogue = {
   'weather.unit': 'Jednotky',
   'weather.unit_hint': 'Pro teploty a vítr ve zprávách o počasí.',
   'sources.card_weather': 'Obrázek předpovědi počasí',
+  'sources.row_weather': 'Pro popisky, AI prompty a předpovědi počasí',
   'weather.provider': 'Zdroj počasí',
   'weather.key': 'Klíč API',
   'weather.test': 'Otestovat připojení',

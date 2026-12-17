@@ -353,6 +353,7 @@ export const zhTW: Catalogue = {
   'weather.unit': '單位',
   'weather.unit_hint': '用於天氣報告中的溫度和風速。',
   'sources.card_weather': '天氣預報圖片',
+  'sources.row_weather': '用於標籤、AI 提示詞和天氣報告',
   'weather.provider': '天氣來源',
   'weather.key': 'API 金鑰',
   'weather.test': '測試連線',
