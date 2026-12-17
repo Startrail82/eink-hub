@@ -23,6 +23,7 @@ const moved: Record<string, string> = {
   'getting-started#service-errors': 'logs#service-errors',
   'unraid#tailscale': 'access#with-unraid',
   'addresses#local-remote-or-exposed': 'access',
+  'schedules#pausing-a-canvas': 'schedules#pausing',
 };
 
 /** Where an old guide URL now lives, keeping the site's base (and version) prefix; null if it didn't move. */

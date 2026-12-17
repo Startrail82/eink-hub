@@ -22,27 +22,6 @@ A frame can have one or more schedules. Each one has its own collection and timi
 
 Every schedule has a page of its own: click it in **Schedule** (or on its Canvas's page). It shows its Canvas and what it shows and when, with two tabs: **Coming changes**, a timeline of its next changes, and **Settings**, where it is changed or deleted.
 
-### Pausing
-
-A paused schedule doesn't change the picture, and a frame that wakes by itself is not woken for it. Photos sent by hand still show.
-
-Press **Pause** on a schedule's page and pick how long: 2 hours, 1 day, 3 days, 1 week, until a date and time (up to a year), or **No end**.
-
-- **For a while** (with an end): it resumes by itself when the time is up. A change that fell due meanwhile counts again from that moment instead of happening at once.
-- **No end**: it is kept aside (an alternative for another season, say) until you press **Resume**.
-
-Paused schedules are listed apart with a **Paused** chip and say until when. **Pause all** and **Resume all** on the **Schedule** page do it for every schedule at once. Pause all leaves alone the schedules that are already paused.
-
-A schedule that would change at the same minute as one already running on its Canvas can't be resumed: Resume all leaves it paused and says which, and one that reaches the end of its pause stays paused, with no end, until you resume it.
-
-### Pausing a Canvas
-
-To keep a Canvas on its picture for a while (a party, a holiday), press **Pause** on its page and pick how long, with the same choices as for a schedule: a set time, or **No end** to keep it paused until you resume it. This pauses every running schedule of the Canvas the same way, so each of them looks the same as a schedule paused on its own. **Pause all** on **My Canvases** does the same for every Canvas at once.
-
-- While none of its schedules runs, the Canvas page and card show **Paused until …** (or **Paused until you resume it**), with a **Resume** button. A schedule you had paused for a while joins the Canvas pause, so nothing resumes before the Canvas does. Resume brings back the schedules paused with the Canvas; those you paused on their own with no end stay paused.
-- **Until…** opens a calendar and a clock to pick the end. On a phone it uses the phone's own date and time picker.
-- The week overview lists no change of a paused schedule before its pause ends.
-
 Changes less than 12 hours apart cost battery on battery-powered frames; the form warns you. Twice a day, 12 hours apart, is fine.
 
 ![A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes](/screenshots/add-schedule.gif)
@@ -55,6 +34,32 @@ Add as many schedules as you like to a frame, for example one collection in the 
 - Two schedules that change less than 12 hours apart are allowed, but the form shows the same battery warning as you pick the time, naming the other schedule. `0 7 * * *` and `0 19 * * *` get no warning; `0 7 * * *` and `20 7 * * *` do.
 - Paused schedules don't take part in the comparison. Resuming one that would clash is refused.
 - Hourly schedules are compared by their projected times, so for those the check is approximate.
+
+### Pausing
+
+A paused schedule doesn't change the picture, and a frame that wakes by itself is not woken for it. Photos sent by hand still show. Since a Canvas can have [several schedules](#several-schedules-on-one-frame), there are two things you can pause:
+
+- **One schedule**: press **Pause** on the schedule's page. Only that schedule stops; the other schedules of its Canvas keep changing the picture. Useful to set aside one collection for a while, for example a summer one in winter.
+- **One Canvas**: press **Pause** on the Canvas's page. This pauses all of its schedules at once, so the Canvas keeps its picture (a party, a holiday). The Canvas page and card then show **Paused until …** (or **Paused until you resume it**) with a **Resume** button.
+
+For more comfort, there are quick buttons for everything at once:
+
+- **Pause all** on **My Canvases** pauses every Canvas.
+- **Pause all** and **Resume all** on the **Schedule** page pause or resume every schedule. Pause all leaves alone the schedules that are already paused.
+
+Either way you pick how long: 2 hours, 1 day, 3 days, 1 week, **Until…** a date and time (up to a year; a calendar and a clock, or the phone's own picker), or **No end**.
+
+- **For a while** (with an end): it resumes by itself when the time is up. A change that fell due meanwhile counts again from that moment instead of happening at once.
+- **No end**: it stays paused until you press **Resume**.
+
+Paused schedules are listed apart with a **Paused** chip and say until when. The week overview lists no change of a paused schedule before its pause ends.
+
+When a Canvas and some of its schedules are both paused:
+
+- A schedule you had paused for a while joins the Canvas pause, so nothing resumes before the Canvas does.
+- **Resume** on the Canvas brings back the schedules paused with it; those you paused on their own with no end stay paused.
+
+A schedule that would change at the same minute as one already running on its Canvas can't be resumed: Resume all leaves it paused and says which, and one that reaches the end of its pause stays paused, with no end, until you resume it.
 
 ### Week overview
 
