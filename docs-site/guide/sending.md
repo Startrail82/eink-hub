@@ -1,15 +1,9 @@
 # Sending a picture
 
-There are two ways to put a picture on a Canvas:
+A picture is sent to a Canvas from a [collection](/guide/collections), in one of two ways:
 
 - **By hand**: pick one picture and [send it](#send-a-photo-by-hand) now.
 - **Automatically**: a [schedule](/guide/schedules) changes the picture by itself, every few hours, every morning or whenever you choose.
-
-Either way, the picture comes from a [collection](/guide/collections).
-
-## First, a collection
-
-You send pictures from a [collection](/guide/collections), and a collection is filled from a [source](/guide/sources). Several sources work straight away, with nothing to set up: see [which ones](/guide/collections#sources-ready-to-use).
 
 ## Send a photo by hand
 
