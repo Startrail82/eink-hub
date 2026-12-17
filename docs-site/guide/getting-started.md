@@ -30,7 +30,7 @@ Under **Schedule**, choose the collection, when the frame changes and, if you li
 
 Set where the hub (and each Canvas, if it hangs elsewhere) is, for the weather and the place in labels and AI prompts. The weather works out of the box.
 
-[Locations & weather](/guide/locations)
+[Location](/guide/locations) · [Weather source](/guide/weather-report#weather-source)
 
 ## Invite the others
 

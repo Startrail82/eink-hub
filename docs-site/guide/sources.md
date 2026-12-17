@@ -15,7 +15,7 @@ Settings lists them in three groups, and **New collection** offers them in the s
 | [Wikimedia Commons picture of the day](/guide/commons) | The photo the Commons community picks each day, with its description, author and licence. | Nothing. | Automatic |
 | [Unsplash](/guide/unsplash) | Free photos from [Unsplash](https://unsplash.com) by topic, collection or search, a new batch each day, with the photographer's credit. | An Unsplash Access Key. | Automatic |
 | [AI images](/guide/ai-images) | Pictures drawn by an image generator from a prompt or an RSS feed. | A generator: Gemini, OpenAI, ComfyUI or another OpenAI-compatible service. | Automatic |
-| [Weather report](/guide/weather-report) | A picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations) and a [weather service](/guide/locations#weather), set up in its own row. | Automatic |
+| [Weather report](/guide/weather-report) | A picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations) and a [weather service](/guide/weather-report#weather-source), set up in its own row. | Automatic |
 
 ## Turning sources on and off
 

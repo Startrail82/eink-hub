@@ -4,7 +4,7 @@
  * /guide/; the most specific match wins. Values are relative to /guide/.
  */
 const moved: Record<string, string> = {
-  weather: 'locations#weather',
+  weather: 'weather-report#weather-source',
   'weather#which-place': 'locations',
   'weather#on-the-photo': 'schedules#weather-in-the-label',
   'weather#in-ai-prompts': 'ai-images#placeholders',
@@ -17,7 +17,8 @@ const moved: Record<string, string> = {
   'getting-started#set-the-hub-canvas-locations': 'locations',
   'getting-started#hub-location': 'locations#hub-location',
   'getting-started#canvas-location': 'locations#canvas-location',
-  'getting-started#weather': 'locations#weather',
+  'getting-started#weather': 'weather-report#weather-source',
+  'locations#weather': 'weather-report#weather-source',
   'getting-started#hub-log': 'logs#hub-log',
   'getting-started#service-errors': 'logs#service-errors',
   'unraid#tailscale': 'access#with-unraid',

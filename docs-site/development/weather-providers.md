@@ -1,6 +1,6 @@
 # Adding a weather provider
 
-The Hub gets its [weather](/guide/locations#weather) through a small interface, so another service can be added without touching the rest of the code. [Open-Meteo](https://open-meteo.com/) is the first provider and the default; [OpenWeatherMap](https://openweathermap.org/api/one-call-4) (One Call 4.0, falling back to 3.0, with a key) is the second. The source is chosen under **Settings > Weather**.
+The Hub gets its [weather](/guide/weather-report#weather-source) through a small interface, so another service can be added without touching the rest of the code. [Open-Meteo](https://open-meteo.com/) is the first provider and the default; [OpenWeatherMap](https://openweathermap.org/api/one-call-4) (One Call 4.0, falling back to 3.0, with a key) is the second. The source is chosen under **Settings > Photo sources > Weather report**.
 
 ## What a provider does
 
@@ -45,7 +45,7 @@ npm test -w apps/server -- weather
 **Against the real service.** Start the Hub with `npm run dev:server` and `npm run dev:web` and open `http://localhost:5173`, then:
 
 1. Set a place under **Settings > Location**.
-2. Under **Settings > Weather**, choose your provider, enter a key if it needs one, and press **Test connection**. It should name your service and give the temperature now.
+2. Under **Settings > Photo sources > Weather report**, choose your provider, enter a key if it needs one, and press **Test connection**. It should name your service and give the temperature now.
 3. Save, and check the weather the Hub shows below the choice.
 4. Send a picture to a Canvas (a Virtual frame is enough) with **Weather** on under **Label on the photo**, and use **Preview** with a few values of **Weather in (hours)**, including the next day and up to 47 hours ahead. The sky, low, high and chance of rain should match what the service itself says.
 
