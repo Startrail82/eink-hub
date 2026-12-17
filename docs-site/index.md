@@ -37,10 +37,10 @@ features:
     details: The day's low, high and chance of rain with an icon in the photo label, now or hours ahead, from Open-Meteo (no account) or OpenWeatherMap, for each Canvas's location.
   - icon: 🗓️
     title: Rotation that respects the battery
-    details: Every hour, every morning at 7, every Monday… with active hours. Frames sleep until the next change and wake exactly when there is something new.
+    details: Every hour, every morning at 7, every Monday… with active hours. Frames sleep until the next change and wake exactly when there is something new. Pause a schedule or a whole Canvas for a holiday, with an end or none.
   - icon: 🔋
     title: Built for battery frames
-    details: Pull mode lets frames sleep for days. Photos sent while a frame sleeps are queued. BLOOMIN8 frames can be woken over Bluetooth from the server or your phone.
+    details: Pull mode lets frames sleep for days. Photos sent while a frame sleeps are queued. BLOOMIN8 frames can be woken over Bluetooth from the server or your phone. A push notification or a webhook tells you when a battery runs low.
   - icon: 🧩
     title: More than one brand
     details: BLOOMIN8 over the LAN, SwitchBot AI Art Frame through its cloud, anything running TRMNL firmware, and DIY frames through an open protocol.

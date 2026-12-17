@@ -4,7 +4,7 @@ An **AI collection** fills itself with pictures drawn by an image generator: a c
 
 ## 1. Connect a generator
 
-Open **Settings > Photo sources** (admins only); the AI block is under Uploads and Immich. One connection is used by the whole Hub.
+Open **Settings > Photo sources > AI images** (admins only), in the **Made by the hub** group. One connection is used by the whole Hub.
 
 Pick the **Service**:
 
