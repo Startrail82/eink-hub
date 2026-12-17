@@ -6,7 +6,7 @@ A **source** is where the pictures of your collections come from. Each one is se
 
 Settings lists them in three groups, and **New collection** offers them in the same order (with the ones that are turned off or not set up at the end): **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather). In New collection the weather appears as **Weather report**, the collection it makes.
 
-| Source | What it does | Set up | [Collections](/guide/schedules#collections) |
+| Source | What it does | Set up | [Collections](/guide/collections) |
 | --- | --- | --- | --- |
 | [Uploads](/guide/uploads) | Photos you upload to the hub yourself. | Nothing: on by default. | Hand-picked |
 | [Immich](/guide/immich) | Albums, people, favourites, memories and smart searches from your [Immich](https://immich.app) server. | Your Immich address and an API key. | Hand-picked and automatic |

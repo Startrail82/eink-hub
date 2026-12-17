@@ -3,20 +3,13 @@
 There are two ways to put a picture on a Canvas:
 
 - **By hand**: pick one picture and [send it](#send-a-photo-by-hand) now.
-- **Automatically**: a [schedule](/guide/schedules#schedules) changes the picture by itself, every few hours, every morning or whenever you choose, from a [collection](/guide/schedules#collections).
+- **Automatically**: a [schedule](/guide/schedules) changes the picture by itself, every few hours, every morning or whenever you choose.
 
-Either way, the pictures come from a [source](/guide/sources).
+Either way, the picture comes from a [collection](/guide/collections).
 
-## First, a source
+## First, a collection
 
-Every source is turned on by default, under **Settings → Photo sources**. These work straight away, with nothing to set up:
-
-- [Uploads](/guide/uploads): photos you upload to the hub.
-- [Google Photos](/guide/google-photos): an album you share by link.
-- The pictures of the day of [NASA](/guide/apod) and [Wikimedia Commons](/guide/commons).
-- The [weather report](/guide/weather-report#weather-report), once the hub has a [location](/guide/locations).
-
-[Immich](/guide/immich), [Unsplash](/guide/unsplash) and [AI images](/guide/ai-images) need setting up first: an address, a key or an image service. Until then they show as **Not set up**. Turn off the sources you don't use, and they are no longer offered.
+You send pictures from a [collection](/guide/collections), and a collection is filled from a [source](/guide/sources). Several sources work straight away, with nothing to set up: see [which ones](/guide/collections#sources-ready-to-use).
 
 ## Send a photo by hand
 

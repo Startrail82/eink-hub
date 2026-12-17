@@ -42,8 +42,9 @@ export default defineConfig({
           items: [
             { text: 'Getting started', link: '/guide/getting-started' },
             { text: 'Adding a Canvas', link: '/guide/canvases' },
+            { text: 'Collections', link: '/guide/collections' },
             { text: 'Sending a picture', link: '/guide/sending' },
-            { text: 'Collections & schedules', link: '/guide/schedules' },
+            { text: 'Schedules', link: '/guide/schedules' },
             { text: 'Location', link: '/guide/locations' },
             { text: 'Label on the photo', link: '/guide/labels' },
             { text: 'Users & passkeys', link: '/guide/users' },

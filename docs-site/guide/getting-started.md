@@ -18,7 +18,7 @@ Under **Canvas → Add Canvas**, search the network for BLOOMIN8 frames or add a
 
 A collection is the set of photos a frame rotates through. Create one under **Collections** from a source: Uploads (the quickest start), Immich, AI images and much more.
 
-[Sources](/guide/sources)
+[Collections](/guide/collections) · [Sources](/guide/sources)
 
 ## Send an image
 
@@ -30,7 +30,7 @@ Open the collection, tap a photo and press **Send**, then pick the frame. The pr
 
 Under **Schedule**, choose the collection, when the frame changes and, if you like, a [label](/guide/labels) with the date, place or weather.
 
-[Collections & schedules](/guide/schedules)
+[Schedules](/guide/schedules)
 
 ## Set the location and the weather
 

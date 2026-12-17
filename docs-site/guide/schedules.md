@@ -1,17 +1,6 @@
-# Collections & schedules
+# Schedules
 
-## Collections
-
-A collection is a set of photos a frame rotates through. They are all under **Collections** in the menu. **New collection** starts by asking where the photos come from (the [source](/guide/sources): **Uploads**, **Immich**, **AI images**, **Unsplash**, **Google Photos** and more), or makes an empty one you fill later.
-
-A collection is one of two kinds:
-
-- **Hand-picked**: single pictures from any source, mixed freely: photos you upload, photos from [Immich](/guide/immich), and so on. In the collection, press **Upload** or **Add more**: pick photos from Uploads, Immich, or any of your other collections (AI ones included). From any collection, even an automatic one, select pictures and press **Add to collection…** to copy them into a hand-picked collection; they stay where they were too.
-- **Automatic**: filled by one source with its own settings, such as an Immich album, person, favourites, smart search or "on this day" (captioned "X years ago today"), an [AI prompt](/guide/ai-images), a [Google Photos](/guide/google-photos) album, an [Unsplash](/guide/unsplash) topic or search, a picture of the day or the [weather report](/guide/weather-report). See [Sources](/guide/sources) for all of them. It stays in sync by itself. An automatic collection has exactly one source.
-
-To rename a collection, open it and click its name.
-
-## Schedules
+A schedule changes the picture on a frame by itself, from a [collection](/guide/collections).
 
 A frame can have one or more schedules. Each one has its own collection and timing:
 
@@ -26,7 +15,7 @@ Changes less than 12 hours apart cost battery on battery-powered frames; the for
 
 ![A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes](/screenshots/add-schedule.gif)
 
-### Several schedules on one frame
+## Several schedules on one frame
 
 Add as many schedules as you like to a frame, for example one collection in the morning and another in the evening. Every schedule changes the picture on its own, at its own time, with its own collection, order, fit and active hours. Automatic collections fill themselves, in two ways. Those that stay in sync with a set of photos ([Immich](/guide/immich), [Google Photos](/guide/google-photos), [Unsplash](/guide/unsplash)) are shown in the order the schedule chooses, like any other collection. Those that get a new picture every so often ([AI images](/guide/ai-images), the [weather report](/guide/weather-report), the pictures of the day of [NASA](/guide/apod) and [Wikimedia Commons](/guide/commons)) have no order: the Canvas always shows the newest picture it has not shown yet. Nothing has to be "active" at a given moment: whichever schedule comes up changes the picture, and the picture stays until the next change of any schedule.
 
@@ -35,7 +24,7 @@ Add as many schedules as you like to a frame, for example one collection in the 
 - Paused schedules don't take part in the comparison. Resuming one that would clash is refused.
 - Hourly schedules are compared by their projected times, so for those the check is approximate.
 
-### Pausing
+## Pausing
 
 A paused schedule doesn't change the picture, and a frame that wakes by itself is not woken for it. Photos sent by hand still show. Since a Canvas can have [several schedules](#several-schedules-on-one-frame), there are two things you can pause:
 
@@ -61,7 +50,7 @@ When a Canvas and some of its schedules are both paused:
 
 A schedule that would change at the same minute as one already running on its Canvas can't be resumed: Resume all leaves it paused and says which, and one that reaches the end of its pause stays paused, with no end, until you resume it.
 
-### Week overview
+## Week overview
 
 The **Schedule** page has a **Week view** next to the list of schedules (and every frame's page has it as its first tab, **Coming changes**, before **Schedule**). It is a timeline of the coming seven days, starting at now: per day, at what time the frame changes and to which collection. Each change links to its schedule's page, and on the **Schedule** page the frame's name links to the frame.
 
