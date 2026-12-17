@@ -6,7 +6,7 @@
 const moved: Record<string, string> = {
   weather: 'weather-report#weather-source',
   'weather#which-place': 'locations',
-  'weather#on-the-photo': 'schedules#weather-in-the-label',
+  'weather#on-the-photo': 'labels#weather-in-the-label',
   'weather#in-ai-prompts': 'ai-images#placeholders',
   'getting-started#send-a-photo': 'sources#send-a-photo-by-hand',
   'getting-started#rotate-photos-automatically': 'schedules#schedules',
@@ -24,6 +24,9 @@ const moved: Record<string, string> = {
   'unraid#tailscale': 'access#with-unraid',
   'addresses#local-remote-or-exposed': 'access',
   'schedules#pausing-a-canvas': 'schedules#pausing',
+  'schedules#label-on-the-photo': 'labels',
+  'schedules#weather-in-the-label': 'labels#weather-in-the-label',
+  'schedules#label-colour': 'labels#label-colour',
 };
 
 /** Where an old guide URL now lives, keeping the site's base (and version) prefix; null if it didn't move. */

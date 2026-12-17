@@ -30,7 +30,7 @@ Turning a source off deletes nothing: its settings stay, and the collections it 
 
 ## Send a photo by hand
 
-Besides [schedules](/guide/schedules#schedules), you can put any picture on a Canvas right away. Open a collection (or browse a source), tap a photo and press **Send**, then pick the Canvas. The preview is exactly what the frame will receive. Choose the fit (smart crop, crop by hand, border or blurred background) and, if you like, a [label](/guide/schedules#label-on-the-photo).
+Besides [schedules](/guide/schedules#schedules), you can put any picture on a Canvas right away. Open a collection (or browse a source), tap a photo and press **Send**, then pick the Canvas. The preview is exactly what the frame will receive. Choose the fit (smart crop, crop by hand, border or blurred background) and, if you like, a [label](/guide/labels).
 
 If the frame is asleep, the photo is queued and shown the next time it wakes. A schedule changes the picture again at its next time.
 

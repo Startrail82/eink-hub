@@ -21,7 +21,7 @@ Change them later with **Settings** in the collection.
 
 ## Weather source
 
-The service the hub gets the weather from, and the units of the reports, are set once for the whole hub under **Settings > Photo sources > Weather report**. The same weather is used in the [label on the photo](/guide/schedules#weather-in-the-label) and in [AI prompts](/guide/ai-images#placeholders), so the row is there even if you never make a weather report.
+The service the hub gets the weather from, and the units of the reports, are set once for the whole hub under **Settings > Photo sources > Weather report**. The same weather is used in the [label on the photo](/guide/labels#weather-in-the-label) and in [AI prompts](/guide/ai-images#placeholders), so the row is there even if you never make a weather report.
 
 The hub fetches the weather for the Canvas's [location](/guide/locations) (or the hub's). It knows the weather now, hour by hour for the next two days, and per day (low and high, chance of rain, sunrise and sunset), and keeps each forecast 15 minutes per place.
 

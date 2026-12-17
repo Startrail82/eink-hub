@@ -22,7 +22,7 @@ A collection is the set of photos a frame rotates through. Create one under **Co
 
 ## Give the frame a schedule
 
-Under **Schedule**, choose the collection, when the frame changes and, if you like, a label with the date, place or weather.
+Under **Schedule**, choose the collection, when the frame changes and, if you like, a [label](/guide/labels) with the date, place or weather.
 
 [Collections & schedules](/guide/schedules)
 

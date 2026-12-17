@@ -2,7 +2,7 @@
 
 The location says where the hub is, and each Canvas that hangs elsewhere can have its own. These use it:
 
-- **[Label on the photo](/guide/schedules#label-on-the-photo)**: the home country is left out of the place, and the [weather in the label](/guide/schedules#weather-in-the-label) is the one at the Canvas.
+- **[Label on the photo](/guide/labels)**: the home country is left out of the place, and the [weather in the label](/guide/labels#weather-in-the-label) is the one at the Canvas.
 - **[AI images](/guide/ai-images#placeholders)**: `{place}` and the weather placeholders in a prompt.
 - **[Weather report](/guide/weather-report)**: the forecast it draws is the one for that place.
 

@@ -44,6 +44,7 @@ export default defineConfig({
             { text: 'Adding a Canvas', link: '/guide/canvases' },
             { text: 'Collections & schedules', link: '/guide/schedules' },
             { text: 'Location', link: '/guide/locations' },
+            { text: 'Label on the photo', link: '/guide/labels' },
             { text: 'Users & passkeys', link: '/guide/users' },
             { text: 'Bluetooth wake', link: '/guide/bluetooth' },
             { text: 'Low-battery notifications', link: '/guide/notifications' },
