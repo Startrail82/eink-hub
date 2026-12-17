@@ -4,7 +4,7 @@ A **source** is where the pictures of your collections come from. Each one is se
 
 ## The sources
 
-Settings lists them in three groups, and **New collection** offers them in the same order (with the ones that are turned off or not set up at the end): **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather report).
+Settings lists them in three groups, and **New collection** offers them in the same order (with the ones that are turned off or not set up at the end): **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather). In New collection the weather appears as **Weather report**, the collection it makes.
 
 | Source | What it does | Set up | [Collections](/guide/schedules#collections) |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Settings lists them in three groups, and **New collection** offers them in the s
 | [Wikimedia Commons picture of the day](/guide/commons) | The photo the Commons community picks each day, with its description, author and licence. | Nothing. | Automatic |
 | [Unsplash](/guide/unsplash) | Free photos from [Unsplash](https://unsplash.com) by topic, collection or search, a new batch each day, with the photographer's credit. | An Unsplash Access Key. | Automatic |
 | [AI images](/guide/ai-images) | Pictures drawn by an image generator from a prompt or an RSS feed. | A generator: Gemini, OpenAI, ComfyUI or another OpenAI-compatible service. | Automatic |
-| [Weather report](/guide/weather-report) | A picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations) and a [weather service](/guide/weather-report#weather-source), set up in its own row. | Automatic |
+| [Weather](/guide/weather-report) | The [weather source](/guide/weather-report#weather-source) for labels and AI prompts, and the [weather report](/guide/weather-report#weather-report): a picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations); the weather service works out of the box. | Automatic |
 
 ## Turning sources on and off
 

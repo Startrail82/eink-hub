@@ -80,7 +80,7 @@ export default defineConfig({
             { text: 'Wikimedia Commons picture of the day', link: '/guide/commons' },
             { text: 'Unsplash', link: '/guide/unsplash' },
             { text: 'AI images', link: '/guide/ai-images' },
-            { text: 'Weather report', link: '/guide/weather-report' },
+            { text: 'Weather', link: '/guide/weather-report' },
           ],
         },
       ],

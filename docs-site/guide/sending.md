@@ -14,7 +14,7 @@ Every source is turned on by default, under **Settings → Photo sources**. Thes
 - [Uploads](/guide/uploads): photos you upload to the hub.
 - [Google Photos](/guide/google-photos): an album you share by link.
 - The pictures of the day of [NASA](/guide/apod) and [Wikimedia Commons](/guide/commons).
-- The [weather report](/guide/weather-report), once the hub has a [location](/guide/locations).
+- The [weather report](/guide/weather-report#weather-report), once the hub has a [location](/guide/locations).
 
 [Immich](/guide/immich), [Unsplash](/guide/unsplash) and [AI images](/guide/ai-images) need setting up first: an address, a key or an image service. Until then they show as **Not set up**. Turn off the sources you don't use, and they are no longer offered.
 
