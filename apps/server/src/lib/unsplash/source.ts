@@ -161,6 +161,7 @@ export function unsplashIsDue(c: Collection, now: Date): boolean {
 /** Photos from Unsplash: a topic, a collection or a search, a new batch each day, with the photographer's credit. */
 export const unsplashSource: Source = {
   id: 'unsplash',
+  group: 'web',
   configured: (db) => !!unsplashKey(db),
   fill: {
     types: ['unsplash'],

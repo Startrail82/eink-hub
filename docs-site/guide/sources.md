@@ -4,20 +4,22 @@ A **source** is where the pictures of your collections come from. Each one is se
 
 ## The sources
 
+Settings lists them in three groups, and **New collection** offers them in the same order: **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather report).
+
 | Source | What it does | Set up | [Collections](/guide/schedules#collections) |
 | --- | --- | --- | --- |
 | [Uploads](/guide/uploads) | Photos you upload to the hub yourself. | Nothing: on by default. | Hand-picked |
 | [Immich](/guide/immich) | Albums, people, favourites, memories and smart searches from your [Immich](https://immich.app) server. | Your Immich address and an API key. | Hand-picked and automatic |
-| [AI images](/guide/ai-images) | Pictures drawn by an image generator from a prompt or an RSS feed. | A generator: Gemini, OpenAI, ComfyUI or another OpenAI-compatible service. | Automatic |
+| [Google Photos](/guide/google-photos) | The photos of an album you share by link, kept in step with the album. | An album shared by link (anyone with the link). | Automatic |
 | [NASA picture of the day](/guide/apod) | NASA's astronomy picture of each day, with its title and explanation. | Nothing; an API key of its own is optional. | Automatic |
 | [Wikimedia Commons picture of the day](/guide/commons) | The photo the Commons community picks each day, with its description, author and licence. | Nothing. | Automatic |
 | [Unsplash](/guide/unsplash) | Free photos from [Unsplash](https://unsplash.com) by topic, collection or search, a new batch each day, with the photographer's credit. | An Unsplash Access Key. | Automatic |
-| [Google Photos](/guide/google-photos) | The photos of an album you share by link, kept in step with the album. | An album shared by link (anyone with the link). | Automatic |
-| [Weather report](/guide/weather-report) | A picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations) and a [weather source](/guide/locations#weather). | Automatic |
+| [AI images](/guide/ai-images) | Pictures drawn by an image generator from a prompt or an RSS feed. | A generator: Gemini, OpenAI, ComfyUI or another OpenAI-compatible service. | Automatic |
+| [Weather report](/guide/weather-report) | A picture of the forecast, drawn shortly before a Canvas changes. | A [location](/guide/locations) and a [weather service](/guide/locations#weather), set up in its own row. | Automatic |
 
 ## Turning sources on and off
 
-In **Settings → Photo sources** (admins only), each source has its own block with a switch next to its name. Every source is on by default. Turn off the ones your hub does not use, and they stop being offered when creating a collection.
+In **Settings → Photo sources** (admins only), each source is a row with its state (**Set up**, **Not set up**, **Turned off**) and a switch. Click a row to open its settings; one opens at a time. A link can open one directly, e.g. `/settings?tab=sources&source=immich`. Every source is on by default. Turn off the ones your hub does not use, and they stop being offered when creating a collection.
 
 In **New collection** and **Add more**:
 

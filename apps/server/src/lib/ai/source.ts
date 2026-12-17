@@ -8,6 +8,7 @@ import { AiError } from './providers.js';
 /** AI pictures: drawn by the AI service from a prompt or a news feed, shortly before a Canvas changes. */
 export const aiSource: Source = {
   id: 'ai',
+  group: 'hub',
   configured: (db) => aiConfigured(aiConfig(db)),
   fill: {
     types: ['ai'],

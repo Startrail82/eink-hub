@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CheckCircle2, Images, ShieldCheck, SlidersHorizontal, Trash2, Users, XCircle } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type Place } from '../lib/api';
+import { api, sourceGroups, type Place, type WeatherSettings as WeatherSettingsData } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { WeatherSettings } from '../components/WeatherSettings';
-import { useAction, useSettings } from '../lib/hooks';
-import { sourceHint, sourceName } from '../components/NewCollection';
-import { SourceHeading } from '../components/SourceHeading';
+import { useAction, useSettings, useSources } from '../lib/hooks';
+import { SourcePanel } from '../components/SourcePanel';
+import { sourceIcon } from '../components/NewCollection';
 import { AboutLinks, UpdateNotice } from '../components/About';
 import { languages, useI18n, type Lang, type MsgKey } from '../i18n';
 import { NotificationSettings } from '../components/NotificationSettings';
@@ -18,7 +18,7 @@ import { useIsAdmin, useMe } from '../lib/me';
 const IMMICH_PERMISSIONS_URL = 'https://yayitazale.github.io/eink-hub/guide/immich#api-key-permissions';
 const NASA_API_URL = 'https://api.nasa.gov/';
 const UNSPLASH_DEVELOPERS_URL = 'https://unsplash.com/developers';
-import { Button, Card, Field, SectionTitle, Segmented, Spinner, Toggle, cx, fieldWidth, inputClass, useConfirm, useToast } from '../components/ui';
+import { Button, Card, Field, Pill, SectionTitle, Segmented, Spinner, Toggle, cx, fieldWidth, inputClass, useConfirm, useToast } from '../components/ui';
 import { Select } from '../components/Select';
 import { ErrorDetail } from '../components/ErrorDetail';
 
@@ -102,9 +102,8 @@ function ImmichSettings() {
   const [before, after = ''] = t('settings.immich_hint', { link: '\u0000' }).split('\u0000');
 
   return (
-    <Card className="p-6">
-      <SourceHeading id="immich">Immich</SourceHeading>
-      <p className="mt-1 text-sm text-muted">
+    <>
+      <p className="text-sm text-muted">
         {before}
         <a href={IMMICH_PERMISSIONS_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
           {t('settings.immich_hint_link')}
@@ -159,7 +158,7 @@ function ImmichSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -213,20 +212,6 @@ const formatBytes = (n: number) => {
   return `${n < 10 && i ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 };
 
-/**
- * Settings → Photo sources → a source with nothing to set up here (Wikimedia Commons, Google Photos,
- * the weather report): only what it is, and its switch.
- */
-function PlainSourceSettings({ id }: { id: string }) {
-  const { t } = useI18n();
-  return (
-    <Card className="p-6">
-      <SourceHeading id={id}>{sourceName(id, t)}</SourceHeading>
-      <p className="mt-1 text-sm text-muted">{sourceHint(id, t)}</p>
-    </Card>
-  );
-}
-
 /** Settings → Photo sources → Uploads: how much the uploads take, and delete them all. */
 function UploadsSettings() {
   const { t } = useI18n();
@@ -238,9 +223,8 @@ function UploadsSettings() {
   });
   const count = usage.data?.count ?? 0;
   return (
-    <Card className="p-6">
-      <SourceHeading id="uploads">{t('sources.name.uploads')}</SourceHeading>
-      <p className="mt-1 text-sm text-muted">{t('settings.uploads_hint')}</p>
+    <>
+      <p className="text-sm text-muted">{t('settings.uploads_hint')}</p>
       <div className="mt-5 space-y-4">
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
           <span className="font-semibold">{t('settings.uploads_usage')}</span>
@@ -261,7 +245,7 @@ function UploadsSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -276,9 +260,8 @@ function ApodSettings() {
   // The link sits wherever each language puts `{link}` in the sentence.
   const [before, after = ''] = t('apod.settings_hint', { link: '\u0000' }).split('\u0000');
   return (
-    <Card className="p-6">
-      <SourceHeading id="apod">{t('sources.name.apod')}</SourceHeading>
-      <p className="mt-1 text-sm text-muted">
+    <>
+      <p className="text-sm text-muted">
         {before}
         <a href={NASA_API_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
           api.nasa.gov
@@ -300,7 +283,7 @@ function ApodSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -317,9 +300,8 @@ function UnsplashSettings() {
   // The link sits wherever each language puts `{link}` in the sentence.
   const [before, after = ''] = t('unsplash.settings_hint', { link: '\u0000' }).split('\u0000');
   return (
-    <Card className="p-6">
-      <SourceHeading id="unsplash">Unsplash</SourceHeading>
-      <p className="mt-1 text-sm text-muted">
+    <>
+      <p className="text-sm text-muted">
         {before}
         <a href={UNSPLASH_DEVELOPERS_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
           unsplash.com/developers
@@ -351,7 +333,66 @@ function UnsplashSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
+  );
+}
+
+/** How each source with a block of its own is set up, by source id. A source not here has nothing to set up. */
+const sourceSettings: Record<string, () => ReactNode> = {
+  uploads: () => <UploadsSettings />,
+  immich: () => <ImmichSettings />,
+  ai: () => <AiSettings />,
+  apod: () => <ApodSettings />,
+  unsplash: () => <UnsplashSettings />,
+  // One weather service for the whole Hub: the weather report uses it, and so do labels and prompts.
+  weather: () => <WeatherSettings />,
+};
+
+/**
+ * Settings → Photo sources: the sources in their groups, in the order the server lists them. One
+ * opens at a time; the open one is in the URL (`?tab=sources&source=immich`), so a link can open it.
+ */
+function SourcesTab() {
+  const { t } = useI18n();
+  const sources = useSources();
+  const settings = useSettings();
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('source');
+  const toggle = (id: string) => setParams(openId === id ? { tab: 'sources' } : { tab: 'sources', source: id }, { replace: true });
+  const usage = useQuery({ queryKey: ['uploads-usage'], queryFn: () => api.get<{ count: number; bytes: number }>('/api/settings/uploads') });
+  const weather = useQuery({ queryKey: ['settings', 'weather'], queryFn: () => api.get<WeatherSettingsData>('/api/settings/weather') });
+  if (sources.isLoading) return <Spinner />;
+  const setUp = <Pill tone="ok">{t('settings.source_configured')}</Pill>;
+  // How a source stands when it is on and set up; most say nothing.
+  const ready: Record<string, ReactNode> = {
+    uploads: usage.data && usage.data.count > 0 && <Pill>{t('settings.uploads_usage_value', { count: usage.data.count, size: formatBytes(usage.data.bytes) })}</Pill>,
+    immich: setUp,
+    ai: setUp,
+    unsplash: setUp,
+    apod: settings.data && !settings.data.apodApiKeySet && <Pill>DEMO_KEY</Pill>,
+    weather: weather.data && <Pill tone="ok">{weather.data.providers.find((p) => p.id === weather.data.provider)?.name ?? weather.data.provider}</Pill>,
+  };
+  const list = (sources.data ?? []).filter((s) => sourceIcon(s.id));
+  return (
+    <>
+      {sourceGroups.map((g) => {
+        const inGroup = list.filter((s) => s.group === g);
+        if (!inGroup.length) return null;
+        return (
+          <section key={g} className="space-y-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 px-1">
+              <h2 className="text-[11px] font-bold tracking-[0.12em] text-ink-2 uppercase">{t(`settings.group_${g}` as MsgKey)}</h2>
+              <p className="text-xs text-muted">{t(`settings.group_${g}_hint` as MsgKey)}</p>
+            </div>
+            {inGroup.map((s) => (
+              <SourcePanel key={s.id} source={s} open={openId === s.id} onToggle={() => toggle(s.id)} ready={ready[s.id]}>
+                {sourceSettings[s.id]?.()}
+              </SourcePanel>
+            ))}
+          </section>
+        );
+      })}
+    </>
   );
 }
 
@@ -408,7 +449,6 @@ export function SettingsPage() {
           {admin && (
             <>
               <HubLocationSettings />
-              <WeatherSettings />
               <HubSettings />
               <StatsSettings />
             </>
@@ -426,14 +466,7 @@ export function SettingsPage() {
             <p>{t('settings.sources_hint')}</p>
             <p>{t('settings.sources_enabled_hint')}</p>
           </div>
-          <UploadsSettings />
-          <ImmichSettings />
-          <AiSettings />
-          <ApodSettings />
-          <PlainSourceSettings id="commons" />
-          <UnsplashSettings />
-          <PlainSourceSettings id="gphotos" />
-          <PlainSourceSettings id="weather" />
+          <SourcesTab />
         </div>
       )}
       {tab === 'security' && accounts && (

@@ -186,6 +186,7 @@ export async function syncDueAlbums(ctx: Ctx, now = Date.now()) {
 /** A shared Google Photos album: its photos, kept in step with the album. */
 export const gphotosSource: Source = {
   id: 'gphotos',
+  group: 'yours',
   // Always ready: a public album needs no key.
   fill: {
     types: ['gphotos'],

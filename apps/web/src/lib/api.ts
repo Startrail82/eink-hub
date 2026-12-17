@@ -269,8 +269,14 @@ export interface Collection {
 }
 
 /** A source as `GET /api/sources` describes it. */
+/** Where a source's pictures come from, which groups the sources in Settings (in this order). */
+export const sourceGroups = ['yours', 'web', 'hub'] as const;
+export type SourceGroup = (typeof sourceGroups)[number];
+
 export interface SourceInfo {
   id: string;
+  /** Its group in Settings → Photo sources. `GET /api/sources` lists the sources in the order to show them. */
+  group: SourceGroup;
   capabilities: ('browse' | 'fill')[];
   collectionTypes: string[];
   /** Whether the admin left it on (Settings → Photo sources). */
