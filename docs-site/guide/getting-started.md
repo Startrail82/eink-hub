@@ -20,6 +20,12 @@ A collection is the set of photos a frame rotates through. Create one under **Co
 
 [Sources](/guide/sources)
 
+## Send an image
+
+Open the collection, tap a photo and press **Send**, then pick the frame. The preview is exactly what it will show; choose the fit and, if you like, a label. It is the quickest way to see that everything works.
+
+[Sending a picture](/guide/sending)
+
 ## Give the frame a schedule
 
 Under **Schedule**, choose the collection, when the frame changes and, if you like, a [label](/guide/labels) with the date, place or weather.
