@@ -82,6 +82,8 @@ features:
   align-items: start;
 }
 .screenshots p { margin: 0; }
+/* Keep "✅ Supported" and its "not tested" badge on one line. */
+.vp-doc td:has(.VPBadge) { white-space: nowrap; }
 .vp-doc img[src*="/screenshots/"] {
   border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
