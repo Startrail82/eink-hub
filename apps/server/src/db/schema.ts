@@ -198,6 +198,8 @@ export const assignments = sqliteTable('assignments', {
   /** A Canvas can have several schedules; each one runs on its own. */
   frameId: integer('frame_id').notNull(),
   collectionId: integer('collection_id').notNull(),
+  /** A name of its own; NULL = called after its collection. */
+  name: text('name'),
   orderMode: text('order_mode', { enum: orderModes }).notNull().default('random'),
   schedule: text('schedule', { mode: 'json' }).$type<Schedule>().notNull().$defaultFn(defaultSchedule),
   nextChange: integer('next_change'),

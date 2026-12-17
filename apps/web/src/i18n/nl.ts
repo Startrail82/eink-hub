@@ -370,6 +370,7 @@ export const nl: Catalogue = {
   'canvasSettings.location_hub_none': 'De hub heeft nog geen locatie (Instellingen)',
   'assign.remove': 'Planning verwijderen',
   'assign.pick_collection': 'Kies een collectie',
+  'assign.name_hint': 'Laat leeg om de naam van de collectie te gebruiken.',
   'assign.confirm_remove': 'Planning van ‘{name}’ verwijderen? De collectie en de foto’s blijven bewaard.',
 
   'order.random': 'Willekeurig',

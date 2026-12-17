@@ -370,6 +370,7 @@ export const zh: Catalogue = {
   'canvasSettings.location_hub_none': '中心尚未设置位置（设置）',
   'assign.remove': '移除计划',
   'assign.pick_collection': '选择图集',
+  'assign.name_hint': '留空则使用图集名称。',
   'assign.confirm_remove': '移除“{name}”的计划？图集及其照片会保留。',
 
   'order.random': '随机',

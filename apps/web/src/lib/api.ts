@@ -54,6 +54,8 @@ export interface Assignment {
   id: number;
   frameId: number;
   collectionId: number;
+  /** A name of its own; null = called after its collection (see `planName`). */
+  name: string | null;
   orderMode: OrderMode;
   schedule: Schedule;
   nextChange: number | null;
@@ -95,6 +97,7 @@ export interface OverviewItem {
   at: number;
   assignmentId: number;
   collectionId: number;
+  /** What the schedule is called: its own name, or its collection's. */
   collection: string;
   /** Already due: it happens as soon as the Canvas responds or wakes. */
   pending?: boolean;

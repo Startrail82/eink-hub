@@ -92,6 +92,7 @@ export interface OverviewItem {
   at: number;
   assignmentId: number;
   collectionId: number;
+  /** What the schedule is called: its own name, or its collection's. */
   collection: string;
   /** A change that is already due and waits for the Canvas (listed at `now`). */
   pending?: boolean;
@@ -113,14 +114,14 @@ export function overview(db: DB, frameId: number, days = 7, now = new Date()): O
   for (const a of getAssignments(db, frameId)) {
     // Paused until a set time: nothing before; then it counts again from that moment.
     if (!a.enabled && a.pausedUntil != null && a.pausedUntil > now.getTime()) {
-      for (const t of projection(a, new Date(a.pausedUntil), end)) items.push({ at: t.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: names.get(a.collectionId) ?? '' });
+      for (const t of projection(a, new Date(a.pausedUntil), end)) items.push({ at: t.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: a.name || (names.get(a.collectionId) ?? '') });
       continue;
     }
     if (!a.enabled) continue;
     // Due already (no time yet, or past): it happens as soon as the Canvas responds or wakes.
     // (A time still ahead is listed by the projection below.)
-    if (a.nextChange == null ? isDue(null, now, a.schedule, a) : a.nextChange < now.getTime()) items.push({ at: now.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: names.get(a.collectionId) ?? '', pending: true });
-    for (const t of projection(a, now, end)) items.push({ at: t.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: names.get(a.collectionId) ?? '' });
+    if (a.nextChange == null ? isDue(null, now, a.schedule, a) : a.nextChange < now.getTime()) items.push({ at: now.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: a.name || (names.get(a.collectionId) ?? ''), pending: true });
+    for (const t of projection(a, now, end)) items.push({ at: t.getTime(), assignmentId: a.id, collectionId: a.collectionId, collection: a.name || (names.get(a.collectionId) ?? '') });
   }
   items.sort((x, y) => x.at - y.at);
   const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

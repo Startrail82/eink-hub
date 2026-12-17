@@ -378,6 +378,7 @@ export const ru: Catalogue = {
   'canvasSettings.location_hub_none': 'У хаба пока нет местоположения (Настройки)',
   'assign.remove': 'Удалить расписание',
   'assign.pick_collection': 'Выберите коллекцию',
+  'assign.name_hint': 'Оставьте пустым, чтобы использовать название коллекции.',
   'assign.confirm_remove': 'Удалить расписание с «{name}»? Коллекция и её фото сохранятся.',
 
   'order.random': 'Случайно',

@@ -298,10 +298,10 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
 
   // Pause a Canvas, or all of them (#91): their running schedules are paused with it, until a set
   // time (then they resume by themselves) or with no end (`until` null). Resuming brings back the
-  // schedules paused with the Canvas; those paused on their own stay paused. `skipped`: collections
-  // left paused because they would clash.
-  const skippedNames = (left: { collectionId: number }[]) =>
-    left.map((a) => db.select({ name: schema.collections.name }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.name ?? '');
+  // schedules paused with the Canvas; those paused on their own stay paused. `skipped`: the schedules
+  // (by name) left paused because they would clash.
+  const skippedNames = (left: { collectionId: number; name: string | null }[]) =>
+    left.map((a) => a.name || (db.select({ name: schema.collections.name }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.name ?? ''));
   app.put<{ Params: { id: string }; Body: { until?: unknown } }>('/api/frames/:id/pause', async (req) => {
     const frame = getFrame(db, +req.params.id);
     pausePlans(db, parsePauseEnd(req.body?.until), { frameIds: [frame.id], withCanvas: true });

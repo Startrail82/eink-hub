@@ -224,6 +224,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
 
   interface AssignmentBody {
     collectionId: number;
+    /** Empty or null: called after its collection. Left out: keep the one it has. */
+    name?: string | null;
     orderMode?: (typeof orderModes)[number];
     schedule?: unknown;
     activeFrom?: string | null;
@@ -240,12 +242,16 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   }
 
   const collectionName = (id: number) => db.select({ name: schema.collections.name }).from(schema.collections).where(eq(schema.collections.id, id)).get()?.name ?? '';
+  /** What a schedule is called: its own name, or its collection's. */
+  const planName = (a: Pick<Assignment, 'name' | 'collectionId'>) => a.name || collectionName(a.collectionId);
+  /** A schedule's own name as saved: trimmed, at most 120 characters; empty = none. */
+  const cleanName = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 120) : '') || null;
 
   /** Throws 409 when the schedule would change at the same minute as another one of the Canvas. */
   function assertNoClash(frameId: number, candidate: Parameters<typeof checkSchedule>[2], lang: Lang) {
     const check = checkSchedule(db, frameId, candidate);
     if (check.clash) {
-      const name = collectionName(check.clash.other.collectionId);
+      const name = planName(check.clash.other);
       throw new HttpError(409, 'schedule_conflict', { name, time: new Date(check.clash.at).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) });
     }
     return check;
@@ -285,6 +291,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const check = enabled ? assertNoClash(frameId, { id: prev?.id, schedule, ...window, nextChange }, lang) : {};
     const values = {
       collectionId: b.collectionId,
+      name: b.name === undefined ? (prev?.name ?? null) : cleanName(b.name),
       orderMode: isMemories ? ('random' as const) : orderModes.includes(b.orderMode!) ? b.orderMode! : ('random' as const),
       schedule,
       nextChange,
@@ -331,8 +338,11 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     return saveAssignment(prev.frameId, prev, req.body, requestLang(req, db));
   });
   // Pausing takes an optional `until` (ms): the schedule then resumes by itself at that time.
-  app.patch<{ Params: { id: string }; Body: { enabled?: boolean; until?: unknown } }>('/api/assignments/:id', async (req) => {
+  // With only `name`, it is renamed and nothing else changes (empty: called after its collection).
+  app.patch<{ Params: { id: string }; Body: { enabled?: boolean; until?: unknown; name?: string | null } }>('/api/assignments/:id', async (req) => {
     const prev = getAssignmentById(db, +req.params.id);
+    if (req.body && 'name' in req.body && req.body.enabled === undefined)
+      return db.update(schema.assignments).set({ name: cleanName(req.body.name) }).where(eq(schema.assignments.id, prev.id)).returning().get();
     const enabled = req.body?.enabled === true;
     return setEnabled(prev, enabled, requestLang(req, db), enabled ? null : parsePauseEnd(req.body?.until));
   });
@@ -389,7 +399,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
         resumed++;
       } catch (err) {
         if (!(err instanceof HttpError)) throw err;
-        skipped.push(collectionName(a.collectionId));
+        skipped.push(planName(a));
       }
     }
     return { resumed, skipped };
@@ -419,7 +429,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
         const prev = b.assignmentId ? getAssignmentById(db, +b.assignmentId) : undefined;
         const nextChange = plannedNextChange(frameId, prev?.frameId === frameId ? prev : undefined, b.collectionId, schedule, window);
         const check = assertNoClash(frameId, { id: prev?.id, schedule, ...window, nextChange }, requestLang(req, db));
-        if (check.close) close = { minutes: check.close.minutes, otherAt: check.close.otherAt, collection: collectionName(check.close.other.collectionId) };
+        if (check.close) close = { minutes: check.close.minutes, otherAt: check.close.otherAt, collection: planName(check.close.other) };
       }
       return {
         ok: true,

@@ -370,6 +370,7 @@ export const fr: Catalogue = {
   'canvasSettings.location_hub_none': 'Le hub n’a pas encore d’emplacement (Réglages)',
   'assign.remove': 'Supprimer le planning',
   'assign.pick_collection': 'Choisissez une collection',
+  'assign.name_hint': 'Laissez vide pour utiliser le nom de la collection.',
   'assign.confirm_remove': 'Supprimer le planning de « {name} » ? La collection et ses photos sont conservées.',
 
   'order.random': 'Aléatoire',

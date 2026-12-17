@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CalendarClock, ChevronRight, CloudDownload, Pause, Send } from 'lucide-react';
-import type { Assignment, Frame } from '../lib/api';
+import type { Assignment, Collection, Frame } from '../lib/api';
 import { dateTime, describeSchedule, relativeTime } from '../lib/format';
 import { useI18n } from '../i18n';
 import { useCollections } from '../lib/hooks';
@@ -26,6 +26,9 @@ export function ModePill({ mode }: { mode: Frame['mode'] }) {
  * when it wakes; with several, each schedule has its own time.
  */
 export const nextChangeOf = (f: Frame, a: Assignment) => (f.mode === 'pull' && f.assignments.length <= 1 ? f.nextWake : a.nextChange);
+
+/** What a schedule is called: its own name, or its collection's. */
+export const planName = (a: Assignment, col: Collection | undefined) => a.name || (col?.name ?? '');
 
 /** No time yet, or already past: the change is waiting for the Canvas. */
 export const isPending = (f: Frame, a: Assignment) => {
@@ -64,7 +67,7 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame:
       <Link
         to={`/schedule/${a.id}`}
         className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] transition active:bg-ink/5"
-        aria-label={`${t('common.edit')} · ${showFrame ? f.name : (col?.name ?? '')}`}
+        aria-label={`${t('common.edit')} · ${showFrame ? f.name : planName(a, col)}`}
       />
       {showFrame && (
         <div className={cx('w-20 shrink-0 transition', !a.enabled && 'opacity-50 grayscale')}>
@@ -82,15 +85,17 @@ export function PlanCard({ frame: f, assignment: a, showFrame = true }: { frame:
             showFrame && !a.enabled && 'pr-32',
             !a.enabled && 'opacity-55',
           )}
-        >{showFrame ? f.name : (col?.name ?? '')}</h3>
+        >{showFrame ? f.name : planName(a, col)}</h3>
         <div className={cx(!a.enabled && 'opacity-55')}>
           {col && showFrame && (
             <p className="mt-0.5 truncate text-sm text-ink-2">
-              <span className="font-semibold">{col.name}</span> · {t(`collectionType.${col.type}`)} · {tn('common.photos', col.itemCount)}
+              <span className="font-semibold">{planName(a, col)}</span>
+              {a.name && ` · ${col.name}`} · {t(`collectionType.${col.type}`)} · {tn('common.photos', col.itemCount)}
             </p>
           )}
           {col && !showFrame && (
             <p className="mt-0.5 truncate text-sm text-ink-2">
+              {a.name && `${col.name} · `}
               {t(`collectionType.${col.type}`)} · {tn('common.photos', col.itemCount)}
             </p>
           )}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarClock, History, Trash2 } from 'lucide-react';
 import { api, type FitMode, type Assignment, type Frame, type LocationMode, type OrderMode, type SavedAssignment, type Schedule, type WeatherLabel } from '../lib/api';
 import { useAction, useCollections } from '../lib/hooks';
@@ -102,6 +102,9 @@ export function AssignmentEditor({
   const frame = fixed ?? choices?.find((f) => f.id === frameId);
   const a = assignment;
   const [collectionId, setCollectionId] = useState<number | ''>(a?.collectionId ?? '');
+  // Its own name (empty: called after its collection). Follows a rename from the page title.
+  const [name, setName] = useState(a?.name ?? '');
+  useEffect(() => setName(a?.name ?? ''), [a?.name]);
   const [orderMode, setOrderMode] = useState<OrderMode>(a?.orderMode ?? 'random');
   const [schedule, setSchedule] = useState<Schedule>(a?.schedule ?? DEFAULT_SCHEDULE);
   const [scheduleOk, setScheduleOk] = useState(true);
@@ -142,6 +145,8 @@ export function AssignmentEditor({
     () => {
       const body = {
         collectionId,
+        // Named on its page, once it exists; a new one is called after its collection.
+        ...(a ? { name: name.trim() || null } : {}),
         orderMode,
         schedule,
         activeFrom: hourly && windowOn ? from : null,
@@ -181,6 +186,11 @@ export function AssignmentEditor({
                 placeholder={t('send.pick_canvas')}
                 options={choices.map((f) => ({ value: f.id, label: f.name }))}
               />
+            </Field>
+          )}
+          {a && (
+            <Field label={t('common.name')} hint={t('assign.name_hint')}>
+              <input className={inputClass} value={name} maxLength={120} placeholder={collection?.name} onChange={(e) => setName(e.target.value)} />
             </Field>
           )}
           <Field label={t('assign.collection')} group>

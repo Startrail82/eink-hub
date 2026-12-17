@@ -378,6 +378,7 @@ export const pl: Catalogue = {
   'canvasSettings.location_hub_none': 'Hub nie ma jeszcze lokalizacji (Ustawienia)',
   'assign.remove': 'Usuń harmonogram',
   'assign.pick_collection': 'Wybierz kolekcję',
+  'assign.name_hint': 'Zostaw puste, aby użyć nazwy kolekcji.',
   'assign.confirm_remove': 'Usunąć harmonogram z „{name}”? Kolekcja i jej zdjęcia zostaną zachowane.',
 
   'order.random': 'Losowo',

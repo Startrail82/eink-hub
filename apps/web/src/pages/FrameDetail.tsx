@@ -15,6 +15,7 @@ import { SendDialog } from '../components/SendDialog';
 import { useI18n, type MsgKey, type TFunction } from '../i18n';
 import { OrientationField } from '../components/OrientationField';
 import { FrameMockup } from '../components/FrameMockup';
+import { EditableTitle } from '../components/EditableTitle';
 import { AssignmentEditor } from '../components/AssignmentEditor';
 import { PlanCard } from '../components/PlanCard';
 import { Timeline } from '../components/Timeline';
@@ -909,12 +910,21 @@ function BluetoothSettings({ frame }: { frame: Frame }) {
   );
 }
 
+/** The Canvas's name as the page title: click it to rename in place (admins, like its Settings tab). */
+function CanvasName({ frame }: { frame: Frame }) {
+  const { t } = useI18n();
+  const rename = useAction((name: string) => api.patch(`/api/frames/${frame.id}`, { name }), { success: t('common.saved') });
+  return <EditableTitle value={frame.name} saving={rename.isPending ? rename.variables : undefined} onSave={(name) => rename.mutate(name)} />;
+}
+
 function SettingsTab({ frame }: { frame: Frame }) {
   const { t } = useI18n();
   const confirm = useConfirm();
   const nav = useNavigate();
   const info = frame.lastInfo ?? {};
   const [name, setName] = useState(frame.name);
+  // Follow the name when it is changed from the page title.
+  useEffect(() => setName(frame.name), [frame.name]);
   const [host, setHost] = useState(frame.host);
   const caps = frame.capabilities;
   const [orientation, setOrientation] = useState(frame.orientation);
@@ -1121,7 +1131,7 @@ export function FrameDetail() {
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{f.name}</h1>
+              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{admin ? <CanvasName frame={f} /> : f.name}</h1>
               <div className="mt-1 flex items-center gap-3">
                 <KindPill kind={f.kind} />
                 <FrameStatus frame={f} />
