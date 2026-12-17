@@ -47,7 +47,6 @@ export default defineConfig({
             { text: 'Schedules', link: '/guide/schedules' },
             { text: 'Location', link: '/guide/locations' },
             { text: 'Label on the photo', link: '/guide/labels' },
-            { text: 'Users & passkeys', link: '/guide/users' },
             { text: 'Bluetooth wake', link: '/guide/bluetooth' },
             { text: 'Low-battery notifications', link: '/guide/notifications' },
             { text: 'Logs', link: '/guide/logs' },
@@ -62,11 +61,12 @@ export default defineConfig({
           ],
         },
         {
-          text: 'Accessing',
+          text: 'Access & users',
           collapsed: false,
           items: [
             { text: 'Accessing the hub', link: '/guide/access' },
             { text: 'Hub addresses', link: '/guide/addresses' },
+            { text: 'Users & passkeys', link: '/guide/users' },
           ],
         },
         {
