@@ -10,6 +10,78 @@ Generated automatically from commit messages. The 0.1.0 entry is written by
 hand: it summarises everything before the first release. Notes under
 Unreleased are also written by hand and move into the next release.
 
+## [1.2.0] - 2026-12-17
+
+### Added
+
+- **imaging**: Labels over a fading veil instead of a solid pill ([d20ce1c3](https://github.com/yayitazale/eink-hub/commit/d20ce1c3a59aea62b8f3a1c967ba91c236892932))
+- **web**: Reorder Canvases from Mis Canvas ([e121bc72](https://github.com/yayitazale/eink-hub/commit/e121bc7261bcb31a390fc60bcd86e8a26c2ff17c))
+- **web**: Scroll the page while dragging a Canvas near the edge ([424d6dad](https://github.com/yayitazale/eink-hub/commit/424d6dad2d157fe43e4e64fd7408a37dd2d0a99b))
+- Pause a Canvas for a while, and a page of its own for every schedule ([633f5ca0](https://github.com/yayitazale/eink-hub/commit/633f5ca0886df032be432ff5ccb666df7c15347e))
+- Pausing lives on the schedules, with an end or none ([222cb449](https://github.com/yayitazale/eink-hub/commit/222cb4497635d7a81633dfd06b509bc6a0e2d05a))
+- **web**: Coming changes as a Canvas tab of its own, before its schedules ([9cc96f9f](https://github.com/yayitazale/eink-hub/commit/9cc96f9fb9960283a6fe1b162d3349be74b72ccf))
+- Pause a Canvas with no end, one pause picker, own date picker on desktop ([bbc5dc04](https://github.com/yayitazale/eink-hub/commit/bbc5dc0411674d6131744a45571f5f19d551aefd))
+- **db**: Battery_low_since and push subscriptions ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([8e746ba1](https://github.com/yayitazale/eink-hub/commit/8e746ba13a07df77815c9100ed77c5f9c3609774))
+- Detect low-battery crossings with hysteresis ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([f914a021](https://github.com/yayitazale/eink-hub/commit/f914a021c3febeacd3da882af139a8910adc17c6))
+- Send battery alerts through Web Push and a webhook ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([a24b12fc](https://github.com/yayitazale/eink-hub/commit/a24b12fcaed7910ddd27a307d4c6079df2b916fa))
+- Alert settings, test button and push subscription routes ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([bf4b5b1c](https://github.com/yayitazale/eink-hub/commit/bf4b5b1c107aa4bd1a093ce45b64674510a49791))
+- **web**: Push handling in the service worker ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([c4759979](https://github.com/yayitazale/eink-hub/commit/c4759979a2f4c7cd4ae97184a7b6987476a755f3))
+- **web**: Low-battery indicator, popup and notification settings ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([64f74ced](https://github.com/yayitazale/eink-hub/commit/64f74cedaac8c475600816bcec55faf8f83edf20))
+- **web**: Group photo sources in Settings as collapsible rows ([#93](https://github.com/yayitazale/eink-hub/issues/93)) ([12c8e9a3](https://github.com/yayitazale/eink-hub/commit/12c8e9a3a2f1a4d9c2f841adbf5c735bf18cf54f))
+
+### Fixed
+
+- **web**: A paused schedule card no longer shows the shadow of the card above ([56bf5de9](https://github.com/yayitazale/eink-hub/commit/56bf5de9bbd42d463528be86e046897fcdaeff58))
+- **web**: Schedule cards without a shadow, like the other list rows ([61590fa6](https://github.com/yayitazale/eink-hub/commit/61590fa6e45fc63b325cd3b79de3433298419a61))
+- **web**: Schedule cards really drop the shadow ([b9d7fbfc](https://github.com/yayitazale/eink-hub/commit/b9d7fbfc42e2d717faf06d40f7f4ed12641bbf2d))
+- **web**: Schedule cards look and hover like the timeline rows ([971460a3](https://github.com/yayitazale/eink-hub/commit/971460a341f84dafb63f6412a15190eb5f7a8090))
+- **web**: A pending change in the timeline no longer overlaps the line ([34ceadaf](https://github.com/yayitazale/eink-hub/commit/34ceadaf3541feb3bb4a2735811b127f56815507))
+- **web**: A pending change comes before "now" in the timeline ([7e668c0f](https://github.com/yayitazale/eink-hub/commit/7e668c0f5fd75152310d7cca69a991399fc1a9a9))
+- **web**: Schedule cards keep the card look on the Schedule page ([43303009](https://github.com/yayitazale/eink-hub/commit/43303009c2c790f930c19cf335a7c170afd9a751))
+- **web**: Timeline rows fit on a phone ([4fbec0f2](https://github.com/yayitazale/eink-hub/commit/4fbec0f2907bfdb8d00062426b9de4e456a43aa5))
+- A Canvas pause takes in its schedules paused for a while; Resume in the schedule's pause notice ([d3c4c97c](https://github.com/yayitazale/eink-hub/commit/d3c4c97c8b8187551e1aa099a7321f435610a61b))
+- **web**: The whole schedule card opens the schedule ([c3551dcc](https://github.com/yayitazale/eink-hub/commit/c3551dcc7832eb736a44dbd47386c2b779b4f089))
+- Battery alert setting keys match the spec ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([02df44b5](https://github.com/yayitazale/eink-hub/commit/02df44b5b64f116200fa84ebae785ececf62b9d5))
+- Webhook Title header survives non-Latin titles ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([0eba9f9e](https://github.com/yayitazale/eink-hub/commit/0eba9f9e3f2a911ec55a9004a60d9e842b370a36))
+- **web**: Translated messages for denied push permission and test result ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([6df43319](https://github.com/yayitazale/eink-hub/commit/6df43319dac775cc3bf52f2345f3190fea6fa079))
+- Log push failures, guard the frame path, validate subscriptions, push timeout ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([637ff2a6](https://github.com/yayitazale/eink-hub/commit/637ff2a6ce8ca2797bc0edfb2c9c9334350a92e4))
+- **web**: Stale low-battery text, SW click handling, VAPID key change, hint wording, docs ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([c385c457](https://github.com/yayitazale/eink-hub/commit/c385c4571ec00bf76788084d917a469ca5b99e8b))
+- **web**: Push button wraps so Settings fits on a phone ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([e79d6809](https://github.com/yayitazale/eink-hub/commit/e79d6809e7eb43326db8e7526b9f146cca784935))
+- **web**: PNG-only manifest icons so Firefox on Android shows the app icon ([eed07594](https://github.com/yayitazale/eink-hub/commit/eed075943420fc3b2c486789ced6e88dd3bda678))
+- **web**: Short push button, explanatory text and a visible Turn off ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([07437051](https://github.com/yayitazale/eink-hub/commit/07437051da6eef9fe328faf890dbfed3e95bf7e0))
+- **web**: Save and Send test follow the Settings button conventions ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([7ac87f8c](https://github.com/yayitazale/eink-hub/commit/7ac87f8c383aee1b458db88a6c2023459919cf42))
+- **web**: The weather source row in Settings is called Weather ([fd93b3bc](https://github.com/yayitazale/eink-hub/commit/fd93b3bc3c878e7c663ce8615265628560bf9a1d))
+
+### Documentation
+
+- A Canvas pause takes in schedules paused for a while ([5493cb76](https://github.com/yayitazale/eink-hub/commit/5493cb76d5c19aa453576ea959d76d18f9b9ccbf))
+- Design for low-battery alerts (push, webhook, popup) ([8586f2aa](https://github.com/yayitazale/eink-hub/commit/8586f2aafe6e5c67bccc22f8313ea316c2fe248a))
+- Implementation plan for low-battery alerts ([24cec4e5](https://github.com/yayitazale/eink-hub/commit/24cec4e5e4b7b4ae1de43108ad4515825f79d218))
+- Low-battery notifications guide ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([e6de44fb](https://github.com/yayitazale/eink-hub/commit/e6de44fbac9cdff1a823d6f0d1bb76c8c00382bc))
+- Notification taps open a Firefox tab on Android ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([c0d82655](https://github.com/yayitazale/eink-hub/commit/c0d82655274f895068a757aedc75e4e4e38261a3))
+- **api**: Low-battery alert and push subscription endpoints in OpenAPI ([#92](https://github.com/yayitazale/eink-hub/issues/92)) ([b9a027fb](https://github.com/yayitazale/eink-hub/commit/b9a027fb2595da296751ca7730335c7af7cd8b40))
+- Pausing, low-battery alerts and the AI images row in Settings ([95a8af15](https://github.com/yayitazale/eink-hub/commit/95a8af1538af46bdde3dfc9a583d3550435150d8))
+- New GIFs for a new collection and a new schedule ([32748c40](https://github.com/yayitazale/eink-hub/commit/32748c408e3c22b17e9cdb53886caedcdff0872d))
+- New Add a Canvas GIF without the old Test Canvas ([098e5138](https://github.com/yayitazale/eink-hub/commit/098e5138e0c091331713ce21e38c3828f4b2b503))
+- One-line support badges, HTTPS link and Logs after notifications ([e239824d](https://github.com/yayitazale/eink-hub/commit/e239824dddde716a75d06f6e695394153afa03fa))
+- Weather source in the Weather report guide, Location only about places ([dae27fa0](https://github.com/yayitazale/eink-hub/commit/dae27fa09bab5d3c68e237d3dc963d50cafe287c))
+- Clearer pausing in Collections & schedules ([de816ee2](https://github.com/yayitazale/eink-hub/commit/de816ee2a2f95e8d96baee02f1eb5bb44bac847d))
+- Label on the photo as a guide page of its own ([62b30c62](https://github.com/yayitazale/eink-hub/commit/62b30c620737cdf129cab7ac50606d7cc30e708d))
+- Sending a picture page under Adding a Canvas ([89473175](https://github.com/yayitazale/eink-hub/commit/89473175472ed7f106e40d0c7f2b0584ac088248))
+- Weather page with the weather source first, then the report ([40f093e1](https://github.com/yayitazale/eink-hub/commit/40f093e13a5df8cacd6263c6548ef36a2f4d3c12))
+- Send an image step in Getting started ([5653406f](https://github.com/yayitazale/eink-hub/commit/5653406f8b98a40c7196b028346677080b8e8f03))
+- Collections and Schedules as separate guide pages ([f5ea0d32](https://github.com/yayitazale/eink-hub/commit/f5ea0d3210eef915ef05efaecc95b6042ee7d903))
+- Sending a picture mentions collections in one line ([245e50e5](https://github.com/yayitazale/eink-hub/commit/245e50e5829288d45edb90b1f42fca99d2f231f6))
+- Users & passkeys under an Access & users menu group ([778558cb](https://github.com/yayitazale/eink-hub/commit/778558cb9b5d72b55d4f446256c981a8b702aee8))
+- Drop the upgrading from 0.6 note in Users & passkeys ([71054464](https://github.com/yayitazale/eink-hub/commit/7105446469d55ab6fe3f4af2087e9095dbcdb69a))
+- Getting started without the location and Bluetooth wake steps ([b16a5e55](https://github.com/yayitazale/eink-hub/commit/b16a5e55e02ccb934572a66c6cc04a188fb61ec0))
+- Getting started without the When something fails step ([fac64511](https://github.com/yayitazale/eink-hub/commit/fac64511b67c3fd1156d2580c669c48520526b61))
+- Schedule step in Getting started without the label ([cf7f00b1](https://github.com/yayitazale/eink-hub/commit/cf7f00b12c3295e23be30d926093b3509803379a))
+
+### Maintenance
+
+- **deps**: Npm audit fix for vite and semver advisories ([53ec7260](https://github.com/yayitazale/eink-hub/commit/53ec7260ebc2eab471044674da5adcbd1cf80f00))
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
