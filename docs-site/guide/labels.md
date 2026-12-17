@@ -3,7 +3,7 @@
 The hub can draw a small label in the bottom-left corner of a photo. It is offered in two places, with the same options:
 
 - In a [schedule](/guide/schedules#schedules), under **Label on the photo**: every photo the schedule shows gets it.
-- When you [send a photo by hand](/guide/sources#send-a-photo-by-hand): only that photo gets it.
+- When you [send a photo by hand](/guide/sending#send-a-photo-by-hand): only that photo gets it.
 
 ## What it shows
 

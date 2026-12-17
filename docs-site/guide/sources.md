@@ -28,12 +28,6 @@ In **New collection** and **Add more**:
 
 Turning a source off deletes nothing: its settings stay, and the collections it already filled keep their pictures and can still be shown. They are not refreshed while the source is off (no new pictures, and **Sync** or **Generate now** says the source is turned off); they catch up once it is back on. Turning **Uploads** off also stops anyone from uploading new photos.
 
-## Send a photo by hand
-
-Besides [schedules](/guide/schedules#schedules), you can put any picture on a Canvas right away. Open a collection (or browse a source), tap a photo and press **Send**, then pick the Canvas. The preview is exactly what the frame will receive. Choose the fit (smart crop, crop by hand, border or blurred background) and, if you like, a [label](/guide/labels).
-
-If the frame is asleep, the photo is queued and shown the next time it wakes. A schedule changes the picture again at its next time.
-
-To show a photo again, open the frame's **History** tab and tap it: the send dialog opens with that frame already picked.
+To put a picture from a source on a Canvas, by hand or with a schedule, see [Sending a picture](/guide/sending).
 
 Want another source? See [Adding a source](/development/sources).
