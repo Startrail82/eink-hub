@@ -21,6 +21,7 @@ const moved: Record<string, string> = {
   'getting-started#weather': 'weather-report#weather-source',
   'getting-started#set-the-location-and-the-weather': 'locations',
   'getting-started#wake-bloomin8-frames': 'bluetooth',
+  'getting-started#when-something-fails': 'logs',
   'locations#weather': 'weather-report#weather-source',
   'getting-started#hub-log': 'logs#hub-log',
   'getting-started#service-errors': 'logs#service-errors',

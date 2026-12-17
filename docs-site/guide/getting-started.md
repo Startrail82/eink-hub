@@ -37,9 +37,3 @@ Under **Schedule**, choose the collection, when the frame changes and, if you li
 Everyone at home can have an account and sign in with a password or a passkey.
 
 [Users & passkeys](/guide/users)
-
-## When something fails
-
-**Logs** in the menu shows the hub's log and every failure of an outside service, ready to download for an issue.
-
-[Logs](/guide/logs)
