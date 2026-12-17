@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Bluetooth, Check, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
+import { ArrowLeft, Bluetooth, Check, Copy, Download, Eraser, Image as ImageIcon, KeyRound, Link2, Moon, Pause, Play, Plus, RefreshCw, RotateCcw, Send, SkipForward, Smartphone, ThumbsUp, Trash2, Unlink } from 'lucide-react';
 import { api, thumbUrl, type Assignment, type Frame, type FrameAppearance, type HistoryEntry, type ImageFormat, type Place, type Schedule } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { FRAME_COLORS, FRAME_STYLES, formatCm, frameGeometry, withDefaults } from '../lib/frameGeometry';
@@ -15,15 +15,17 @@ import { SendDialog } from '../components/SendDialog';
 import { useI18n, type MsgKey, type TFunction } from '../i18n';
 import { OrientationField } from '../components/OrientationField';
 import { FrameMockup } from '../components/FrameMockup';
+import { EditableTitle } from '../components/EditableTitle';
 import { AssignmentEditor } from '../components/AssignmentEditor';
 import { PlanCard } from '../components/PlanCard';
-import { WeekOverview } from '../components/WeekOverview';
+import { Timeline } from '../components/Timeline';
 import { StatsTab } from '../components/StatsTab';
 import { SchedulePicker } from '../components/SchedulePicker';
 import { Button, Card, Field, Modal, Pill, Segmented, Spinner, Toggle, cx, inputClass, useConfirm } from '../components/ui';
 import { Battery, DOCS_URL, FrameStatus, KindPill } from './Frames';
 import { Select } from '../components/Select';
 import { useIsAdmin } from '../lib/me';
+import { PauseDialog, PausedBanner, isPaused } from '../components/PauseControl';
 
 /**
  * A Canvas action as a tile: icon over a small label. A long label wraps, and a single long word
@@ -33,10 +35,10 @@ import { useIsAdmin } from '../lib/me';
  */
 const actionTile = 'h-auto! min-w-0 flex-col justify-start! gap-1! rounded-2xl! px-1! py-2 text-[11px]! leading-tight whitespace-normal! text-center hyphens-auto [overflow-wrap:anywhere]';
 
-type Tab = 'schedule' | 'mode' | 'connection' | 'history' | 'stats' | 'device' | 'settings';
-const TABS: Tab[] = ['schedule', 'mode', 'connection', 'history', 'stats', 'device', 'settings'];
+type Tab = 'timeline' | 'schedule' | 'mode' | 'connection' | 'history' | 'stats' | 'device' | 'settings';
+const TABS: Tab[] = ['timeline', 'schedule', 'mode', 'connection', 'history', 'stats', 'device', 'settings'];
 
-function Info({ label, value }: { label: string; value: React.ReactNode }) {
+export function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
       <div className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</div>
@@ -47,7 +49,7 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 /** A value with a smaller, muted line under it. */
-function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode }) {
+export function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <>
       {main}
@@ -60,6 +62,7 @@ function TwoLines({ main, sub }: { main: React.ReactNode; sub?: React.ReactNode 
 function NextChange({ frame: f }: { frame: Frame }) {
   const { t } = useI18n();
   if (!f.assignments.length) return <>—</>;
+  if (isPaused(f)) return <TwoLines main={t('pause.pill')} sub={f.pausedUntil ? t('pause.until', { date: dateTime(f.pausedUntil) }) : undefined} />;
   const running = f.assignments.filter((x) => x.enabled);
   if (!running.length) return <>{t('scheduleView.paused')}</>;
   // With several schedules: the one that changes first (one waiting for the Canvas counts as first).
@@ -71,33 +74,29 @@ function NextChange({ frame: f }: { frame: Frame }) {
   return <TwoLines main={relativeTime(next)} sub={dateTime(next)} />;
 }
 
-/** The schedules of this Canvas, with the coming week below. */
+/** The schedules of this Canvas (the coming week is a tab of its own). */
 function PlansTab({ frame: f }: { frame: Frame }) {
   const { t } = useI18n();
-  const [editing, setEditing] = useState<Assignment | 'new' | null>(null);
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
   return (
     <div className="space-y-6">
       {f.assignments.length === 0 ? (
         // The first one: straight into the form, as before.
         <AssignmentEditor frame={f} />
       ) : (
-        <>
-          <div className="space-y-3">
-            {f.assignments.map((a) => (
-              <PlanCard key={a.id} frame={f} assignment={a} showFrame={false} onEdit={() => setEditing(a)} />
-            ))}
-            <Button icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>
-              {t('plan.add')}
-            </Button>
-          </div>
-          <div className="space-y-3">
-            <h2 className="text-[13px] font-semibold text-muted">{t('scheduleView.tab_week')}</h2>
-            <WeekOverview frames={[f]} compact />
-          </div>
-        </>
+        <div className="space-y-3">
+          {f.assignments.map((a) => (
+            <PlanCard key={a.id} frame={f} assignment={a} showFrame={false} />
+          ))}
+          <Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
+            {t('plan.add')}
+          </Button>
+        </div>
       )}
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={`${t('nav.schedule')} · ${f.name}`}>
-        {editing && <AssignmentEditor key={editing === 'new' ? 'new' : editing.id} frame={f} assignment={editing === 'new' ? undefined : editing} onSaved={() => setEditing(null)} />}
+      <Modal open={adding} onClose={() => setAdding(false)} title={`${t('plan.add')} · ${f.name}`}>
+        {/* Once saved, on to the new schedule's own page. */}
+        {adding && <AssignmentEditor frame={f} onSaved={(s) => navigate(`/schedule/${s.assignment.id}`)} />}
       </Modal>
     </div>
   );
@@ -771,98 +770,69 @@ function FrameLookSettings({ frame }: { frame: Frame }) {
   );
 }
 
+type LabelColour = 'black' | 'white' | 'auto';
+const LABEL_COLOURS: LabelColour[] = ['black', 'white', 'auto'];
 /** Same as DEFAULT_PILL in apps/server/src/imaging/pill.ts: keep them in sync. */
-const PILL_DEFAULT = { bg: '#ffffff', text: '#1d1c1a', opacity: 100 };
+const LABEL_DEFAULT: LabelColour = 'black';
 
-/** Preview of automatic mode, as autoPill() in apps/server/src/imaging/pill.ts colours these two areas. */
-const PILL_AUTO_SAMPLES = [
-  { photo: '#2b4a73', bg: '#e9edf1', text: '#1c232c' },
-  { photo: '#e8c170', bg: '#3b311c', text: '#f8f6f1' },
+/** As resolvePill() in apps/server/src/imaging/pill.ts: an older "#rrggbb" counts as black or white. */
+function savedLabelColour(bg: string | undefined): LabelColour {
+  if (bg === 'black' || bg === 'white' || bg === 'auto') return bg;
+  if (!bg || !/^#[0-9a-f]{6}$/i.test(bg)) return LABEL_DEFAULT;
+  const n = parseInt(bg.slice(1), 16);
+  const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255) < 0.18 ? 'black' : 'white';
+}
+
+/**
+ * The veil as the hub draws it: clear at the top, 75% at the bottom, eased. `rgb` is "r, g, b".
+ * Previews only; the hub sizes the band from the text.
+ */
+const veil = (rgb: string) =>
+  `linear-gradient(to bottom, rgba(${rgb},0) 0%, rgba(${rgb},0.11) 25%, rgba(${rgb},0.375) 50%, rgba(${rgb},0.64) 75%, rgba(${rgb},0.75) 100%)`;
+
+/** A dark photo and a bright one, with the veil each colour gives them (automatic as veilColours() picks it). */
+const LABEL_SAMPLES = [
+  { photo: 'linear-gradient(160deg, #3f6fa3 0%, #2b4a73 60%, #1c2f4a 100%)', veil: { black: '0, 0, 0', white: '255, 255, 255', auto: '22, 31, 48' } },
+  { photo: 'linear-gradient(160deg, #9cc3e8 0%, #e6eef6 55%, #ffffff 100%)', veil: { black: '0, 0, 0', white: '255, 255, 255', auto: '236, 240, 245' } },
 ];
+const sampleText = (colour: LabelColour, i: number) => (colour === 'white' || (colour === 'auto' && i === 1) ? '#1d1c1a' : '#ffffff');
 
-const withAlpha =(hex: string, percent: number) => {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${percent / 100})`;
-};
-
-/** Colours and see-through-ness of the date label drawn on this Canvas's pictures. */
+/** Colour of the veil behind the labels drawn on this Canvas's pictures. */
 function PillSettings({ frame }: { frame: Frame }) {
   const { t } = useI18n();
-  const saved = frame.config.pill;
-  const savedAuto = saved?.bg === 'auto';
-  // In automatic mode the hub picks the colours per picture; the pickers keep the last manual ones.
-  const [auto, setAuto] = useState(savedAuto);
-  const [bg, setBg] = useState(!savedAuto && saved?.bg ? saved.bg : PILL_DEFAULT.bg);
-  const [text, setText] = useState(saved?.text ?? PILL_DEFAULT.text);
-  const [opacity, setOpacity] = useState(saved?.opacity ?? PILL_DEFAULT.opacity);
+  const saved = savedLabelColour(frame.config.pill?.bg);
+  const [colour, setColour] = useState<LabelColour>(saved);
   // Follow what is saved when it changes elsewhere (another tab, a refetch after saving).
-  useEffect(() => {
-    setAuto(savedAuto);
-    if (!savedAuto) setBg(saved?.bg ?? PILL_DEFAULT.bg);
-    setText(saved?.text ?? PILL_DEFAULT.text);
-    setOpacity(saved?.opacity ?? PILL_DEFAULT.opacity);
-  }, [savedAuto, saved?.bg, saved?.text, saved?.opacity]);
-  const save = useAction(() => api.patch(`/api/frames/${frame.id}`, { config: { pill: { bg: auto ? 'auto' : bg, text, opacity } } }), { success: t('common.saved') });
-  const reset = useAction(
-    async () => {
-      await api.patch(`/api/frames/${frame.id}`, { config: { pill: null } });
-      setAuto(false);
-      setBg(PILL_DEFAULT.bg);
-      setText(PILL_DEFAULT.text);
-      setOpacity(PILL_DEFAULT.opacity);
-    },
-    { success: t('common.saved') },
-  );
-  const swatch = 'h-10 w-16 cursor-pointer rounded-xl border border-line bg-transparent p-1';
+  useEffect(() => setColour(saved), [saved]);
+  const save = useAction(() => api.patch(`/api/frames/${frame.id}`, { config: { pill: colour === LABEL_DEFAULT ? null : { bg: colour } } }), {
+    success: t('common.saved'),
+  });
 
   return (
     <div className="border-t border-line pt-6">
       <h4 className="mb-1 font-bold">{t('canvasSettings.pill_title')}</h4>
       <p className="mb-4 text-xs text-muted">{t('canvasSettings.pill_hint')}</p>
-      <div className="mb-4">
-        <Toggle label={t('canvasSettings.pill_auto')} hint={t('canvasSettings.pill_auto_hint')} checked={auto} onChange={setAuto} />
-      </div>
       <div className="grid gap-6 sm:grid-cols-[1fr_220px]">
-        <div className="space-y-4">
-          <div className={cx('flex flex-wrap gap-6', auto && 'pointer-events-none opacity-40')} aria-disabled={auto}>
-            <Field label={t('canvasSettings.pill_bg')}>
-              <input type="color" className={swatch} value={bg} disabled={auto} onChange={(e) => setBg(e.target.value)} />
-            </Field>
-            <Field label={t('canvasSettings.pill_text')}>
-              <input type="color" className={swatch} value={text} disabled={auto} onChange={(e) => setText(e.target.value)} />
-            </Field>
-          </div>
-          <Field label={`${t('canvasSettings.pill_opacity')}: ${opacity}%`}>
-            <input type="range" className="w-full max-w-xs accent-accent" min={10} max={100} step={1} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} />
-          </Field>
+        <div className="space-y-2">
+          <Segmented fill value={colour} onChange={setColour} options={LABEL_COLOURS.map((c) => ({ value: c, label: t(`canvasSettings.pill_${c}`) }))} />
+          <p className="text-xs text-muted">{t(`canvasSettings.pill_${colour}_hint`)}</p>
         </div>
-        {auto ? (
-          // What automatic does: a light chip over the dark half of a picture, a dark one over the light half.
-          <div className="grid h-28 grid-rows-2 overflow-hidden rounded-2xl">
-            {PILL_AUTO_SAMPLES.map((s) => (
-              <div key={s.photo} className="flex items-center px-3" style={{ background: s.photo }}>
-                <span className="whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold" style={{ background: withAlpha(s.bg, opacity), color: s.text }}>
-                  {t('canvasSettings.pill_sample')}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex h-28 items-end rounded-2xl p-3" style={{ background: 'linear-gradient(135deg, #3f6fa3 0%, #7fb069 55%, #e8c170 100%)' }}>
-            <span className="rounded-full px-4 py-1.5 text-sm font-semibold" style={{ background: withAlpha(bg, opacity), color: text }}>
-              {t('canvasSettings.pill_sample')}
-            </span>
-          </div>
-        )}
+        {/* A dark photo and a bright one: automatic answers each differently. */}
+        <div className="grid h-28 grid-cols-2 overflow-hidden rounded-2xl">
+          {LABEL_SAMPLES.map((s, i) => (
+            <div key={i} className="relative flex items-end" style={{ background: s.photo }}>
+              <div className="absolute inset-x-0 bottom-0 h-3/5" style={{ background: veil(s.veil[colour]) }} />
+              <span className="relative px-2.5 pb-2 text-xs font-semibold whitespace-nowrap" style={{ color: sampleText(colour, i) }}>
+                {t('canvasSettings.pill_sample')}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="mt-4 flex gap-2">
-        <Button loading={save.isPending} onClick={() => save.mutate()}>
-          {t('common.save')}
-        </Button>
-        <Button variant="secondary" loading={reset.isPending} onClick={() => reset.mutate()}>
-          {t('canvasSettings.pill_reset')}
-        </Button>
-      </div>
+      <Button className="mt-4" loading={save.isPending} onClick={() => save.mutate()}>
+        {t('common.save')}
+      </Button>
     </div>
   );
 }
@@ -940,12 +910,21 @@ function BluetoothSettings({ frame }: { frame: Frame }) {
   );
 }
 
+/** The Canvas's name as the page title: click it to rename in place (admins, like its Settings tab). */
+function CanvasName({ frame }: { frame: Frame }) {
+  const { t } = useI18n();
+  const rename = useAction((name: string) => api.patch(`/api/frames/${frame.id}`, { name }), { success: t('common.saved') });
+  return <EditableTitle value={frame.name} saving={rename.isPending ? rename.variables : undefined} onSave={(name) => rename.mutate(name)} />;
+}
+
 function SettingsTab({ frame }: { frame: Frame }) {
   const { t } = useI18n();
   const confirm = useConfirm();
   const nav = useNavigate();
   const info = frame.lastInfo ?? {};
   const [name, setName] = useState(frame.name);
+  // Follow the name when it is changed from the page title.
+  useEffect(() => setName(frame.name), [frame.name]);
   const [host, setHost] = useState(frame.host);
   const caps = frame.capabilities;
   const [orientation, setOrientation] = useState(frame.orientation);
@@ -1016,7 +995,8 @@ function SettingsTab({ frame }: { frame: Frame }) {
       </div>
       )}
 
-      <FrameLookSettings frame={frame} />
+      {/* Starts over when the screen reports a new size (a virtual screen paired), not on every refetch. */}
+      <FrameLookSettings key={`${frame.diagonal}-${frame.width}x${frame.height}`} frame={frame} />
 
       <PillSettings frame={frame} />
 
@@ -1046,7 +1026,8 @@ export function FrameDetail() {
   const frame = useFrame(id);
   const admin = useIsAdmin();
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(TABS.includes(params.get('tab') as Tab) ? (params.get('tab') as Tab) : 'schedule');
+  // First the coming changes; a Canvas with no schedule yet opens on Programación, to make one.
+  const [tab, setTab] = useState<Tab | null>(TABS.includes(params.get('tab') as Tab) ? (params.get('tab') as Tab) : null);
   const action = useAction(
     (a: string) => api.post<{ ok: boolean; queued?: boolean; playlist?: string }>(`/api/frames/${id}/actions/${a}`).then((r) => ({ ...r, a })),
     {
@@ -1064,9 +1045,11 @@ export function FrameDetail() {
   const settings = useSettings();
   const wake = useAction(() => api.post(`/api/frames/${id}/actions/wake`), { success: t('detail.woken') });
   const [phoneWakeOpen, setPhoneWakeOpen] = useState(false);
+  const [pausing, setPausing] = useState(false);
 
   if (!frame.data) return <Spinner />;
   const f = frame.data;
+  const current: Tab = tab ?? (f.assignments.length ? 'timeline' : 'schedule');
   const info = f.lastInfo ?? {};
   const ssid = (info.sta_ssid as string | undefined) || undefined;
   const ip = f.kind === 'bloomin8' ? f.host : (info.sta_ip as string | undefined);
@@ -1148,14 +1131,20 @@ export function FrameDetail() {
         <div className="min-w-0 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{f.name}</h1>
+              <h1 className="text-[28px] font-bold tracking-tight [overflow-wrap:anywhere]">{admin ? <CanvasName frame={f} /> : f.name}</h1>
               <div className="mt-1 flex items-center gap-3">
                 <KindPill kind={f.kind} />
                 <FrameStatus frame={f} />
-                <Battery value={f.battery} />
+                <Battery value={f.battery} threshold={settings.data?.batteryAlertThreshold} />
+                {settings.data?.batteryAlerts && f.battery != null && f.battery <= (settings.data.batteryAlertThreshold ?? 20) && f.batteryLowSince != null && <span className="text-xs font-semibold text-accent">{t('battery.low', { level: f.battery })}</span>}
               </div>
             </div>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
+              {f.assignments.some((a) => a.enabled) && !isPaused(f) && (
+                <Button size="sm" variant="ghost" icon={<Pause className="size-4" />} title={t('pause.action_hint')} onClick={() => setPausing(true)}>
+                  {t('pause.action')}
+                </Button>
+              )}
               <Button size="sm" variant="ghost" icon={<Download className="size-4" />} title={t('detail.download_log_hint')} onClick={() => (window.location.href = `/api/frames/${id}/log`)}>
                 {t('detail.download_log')}
               </Button>
@@ -1164,6 +1153,9 @@ export function FrameDetail() {
               </Button>
             </div>
           </div>
+
+          <PausedBanner frame={f} />
+          {pausing && <PauseDialog target={{ frame: f }} open onClose={() => setPausing(false)} />}
 
           {/* The same eight fields for every kind of frame (two rows); what a frame doesn't report shows "—". */}
           <Card className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
@@ -1186,10 +1178,11 @@ export function FrameDetail() {
           </Card>
 
           <Segmented
-            value={tab}
+            value={current}
             onChange={setTab}
             className="max-w-full overflow-x-auto scrollbar-none"
             options={[
+              { value: 'timeline', label: t('plan.upcoming') },
               { value: 'schedule', label: t('nav.schedule') },
               ...(admin && caps.pullToggle ? [{ value: 'mode' as const, label: t('detail.tab_mode') }] : []),
               ...(admin && f.kind !== 'bloomin8' ? [{ value: 'connection' as const, label: t('detail.tab_connection') }] : []),
@@ -1200,13 +1193,14 @@ export function FrameDetail() {
             ]}
           />
           <Card className="p-6">
-            {tab === 'schedule' && <PlansTab frame={f} />}
-            {tab === 'mode' && admin && caps.pullToggle && <ModeTab frame={f} />}
-            {tab === 'connection' && admin && <ConnectionTab frame={f} />}
-            {tab === 'history' && <HistoryTab frame={f} />}
-            {tab === 'stats' && settings.data?.statsEnabled && <StatsTab frame={f} />}
-            {tab === 'device' && caps.galleries && <DeviceTab frame={f} />}
-            {tab === 'settings' && admin && <SettingsTab frame={f} />}
+            {current === 'timeline' && <Timeline frames={[f]} compact />}
+            {current === 'schedule' && <PlansTab frame={f} />}
+            {current === 'mode' && admin && caps.pullToggle && <ModeTab frame={f} />}
+            {current === 'connection' && admin && <ConnectionTab frame={f} />}
+            {current === 'history' && <HistoryTab frame={f} />}
+            {current === 'stats' && settings.data?.statsEnabled && <StatsTab frame={f} />}
+            {current === 'device' && caps.galleries && <DeviceTab frame={f} />}
+            {current === 'settings' && admin && <SettingsTab frame={f} />}
           </Card>
         </div>
       </div>

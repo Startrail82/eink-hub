@@ -364,7 +364,7 @@ export function ImmichSource({ picking }: { picking: Picking }) {
         <p>{status.data?.error ?? t('immich.connect_hint')}</p>
         <ErrorDetail detail={status.data?.detail} className="mt-2" />
         {admin ? (
-          <Link to="/settings?tab=sources" className="mt-4 inline-block font-semibold text-accent">
+          <Link to="/settings?tab=sources&source=immich" className="mt-4 inline-block font-semibold text-accent">
             {t('immich.go_settings')} →
           </Link>
         ) : (

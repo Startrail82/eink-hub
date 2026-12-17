@@ -17,8 +17,8 @@ import { frameLocation, homeCountry } from './location.js';
 import { cleanWeatherLabel, weatherLabelText } from './weather/caption.js';
 import { recordServiceError } from './servicelog.js';
 
-// 2: text drawn in Manrope (was Inter).
-const RENDER_VERSION = 2;
+// 2: text drawn in Manrope (was Inter). 3: labels over a fading veil (was a solid pill or card).
+const RENDER_VERSION = 3;
 
 async function exists(p: string) {
   return fs.access(p).then(
@@ -38,8 +38,11 @@ export interface PictureInfo {
   title?: string | null;
   description?: string | null;
   credit?: string | null;
-  /** When the picture is from (ms); defaults to the photo's own date, else now. */
-  takenAt?: number;
+  /**
+   * When the picture is from (ms). Without it, the photo's own (EXIF) date, else none: a date label
+   * then shows nothing, not the day the picture was added (#82).
+   */
+  takenAt?: number | null;
 }
 
 export async function saveLocalUpload(db: DB, buf: Buffer, originalName: string, info: PictureInfo = {}): Promise<Image> {
@@ -63,7 +66,7 @@ export async function saveLocalUpload(db: DB, buf: Buffer, originalName: string,
       originalName,
       width: meta.width,
       height: meta.height,
-      takenAt: info.takenAt ?? meta.takenAt ?? Date.now(),
+      takenAt: info.takenAt ?? meta.takenAt ?? null,
       title: info.title || null,
       description: info.description || null,
       credit: info.credit || null,
@@ -190,6 +193,17 @@ export function getCrop(db: DB, imageId: number, aspect: string): CropRect | nul
     .where(and(eq(schema.imageCrops.imageId, imageId), eq(schema.imageCrops.aspect, aspect)))
     .get();
   return row ? { x: row.x, y: row.y, w: row.w, h: row.h } : null;
+}
+
+/** A crop inside the picture, as fractions of its size (a little slack for rounding). */
+export function isCropRect(v: unknown): v is CropRect {
+  if (!v || typeof v !== 'object') return false;
+  const { x, y, w, h } = v as Record<string, unknown>;
+  const nums = [x, y, w, h];
+  if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n))) return false;
+  const [cx, cy, cw, ch] = nums as number[];
+  const slack = 1e-3;
+  return cx >= -slack && cy >= -slack && cw > 0 && ch > 0 && cx + cw <= 1 + slack && cy + ch <= 1 + slack;
 }
 
 export function setCrop(db: DB, imageId: number, aspect: string, crop: CropRect | null) {

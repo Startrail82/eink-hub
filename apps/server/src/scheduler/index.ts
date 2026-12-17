@@ -4,7 +4,7 @@ import { schema } from '../db/index.js';
 import { DeviceError } from '../device/client.js';
 import { describeKind } from '../device/drivers/index.js';
 import { purgeSessions } from '../auth/index.js';
-import { sources } from '../lib/sources/index.js';
+import { sourceEnabled, sources, typeEnabled } from '../lib/sources/index.js';
 import { needsSync, prepareCollection, syncCollection } from '../lib/collections.js';
 import type { Ctx } from '../lib/context.js';
 import { assignmentOptions, chooseNextImage, deliverQueued, dueAssignment, getAssignments, markOnline, pushImage } from '../lib/display.js';
@@ -12,6 +12,7 @@ import { fillImmichSizes, getImage, renderFor } from '../lib/images.js';
 import { isDue, nextRun } from '../lib/schedule.js';
 import { pruneBatterySamples } from '../lib/stats.js';
 import { withWake } from '../lib/wake.js';
+import { resumeExpiredPlans } from '../lib/pause.js';
 import { refreshFrame } from '../routes/frames.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
@@ -20,6 +21,9 @@ import { recordServiceError } from '../lib/servicelog.js';
  * (see upstream/routes.ts); we never poll them since they are asleep.
  */
 export async function tick(ctx: Ctx, now = new Date()) {
+  // Schedules paused until now resume (a pull frame's too). One that would clash stays paused: say so in the log.
+  const { kept } = resumeExpiredPlans(ctx.db, now);
+  if (kept.length) ctx.log.warn({ assignments: kept }, 'paused schedules not resumed: they would change at the same minute as another');
   const frames = ctx.db.select().from(schema.frames).where(eq(schema.frames.mode, 'push')).all();
   for (const frame of frames) {
     if (!describeKind(frame).capabilities.push) continue;
@@ -66,7 +70,7 @@ export async function tick(ctx: Ctx, now = new Date()) {
 
 export async function housekeeping(ctx: Ctx) {
   for (const c of ctx.db.select().from(schema.collections).all()) {
-    if (needsSync(c)) await syncCollection(ctx, c);
+    if (typeEnabled(ctx.db, c.type) && needsSync(c)) await syncCollection(ctx, c);
   }
   // Photos imported by bare id before sizes were looked up: a few hundred small JSON requests at most.
   await fillImmichSizes(ctx, { max: 200 });
@@ -103,7 +107,7 @@ export function startScheduler(ctx: Ctx) {
     // Making pictures can take minutes, so each source has its own job and never holds up a frame change or another source.
     ...sources()
       .filter((src) => src.fill?.pregenerate)
-      .map((src) => new Cron('* * * * *', { protect: true }, guard(src.id, () => src.fill!.pregenerate!(ctx)))),
+      .map((src) => new Cron('* * * * *', { protect: true }, guard(src.id, async () => (sourceEnabled(ctx.db, src.id) ? src.fill!.pregenerate!(ctx) : undefined)))),
     new Cron('*/5 * * * *', { protect: true }, guard('status', () => pollStatus(ctx))),
     new Cron('*/15 * * * *', { protect: true }, guard('housekeeping', () => housekeeping(ctx))),
   ];

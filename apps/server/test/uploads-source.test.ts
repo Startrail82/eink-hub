@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'b8hub-uploads-'));
 process.env.AUTH_DISABLED = '1';
@@ -141,8 +141,8 @@ describe('Settings → Uploads', () => {
     await app.inject({ method: 'PUT', url: '/api/settings', payload: { uploadsEnabled: false } });
     expect((await app.inject({ url: '/api/settings' })).json().uploadsEnabled).toBe(false);
     expect((await app.inject({ method: 'POST', url: '/api/images' })).statusCode).toBe(403);
-    const uploads = ((await app.inject({ url: '/api/sources' })).json() as { id: string; configured: boolean }[]).find((s) => s.id === 'uploads');
-    expect(uploads?.configured).toBe(false);
+    const uploads = ((await app.inject({ url: '/api/sources' })).json() as { id: string; enabled: boolean; configured: boolean }[]).find((s) => s.id === 'uploads');
+    expect(uploads).toMatchObject({ enabled: false, configured: true });
     await app.inject({ method: 'PUT', url: '/api/settings', payload: { uploadsEnabled: true } });
     expect((await app.inject({ url: '/api/settings' })).json().uploadsEnabled).toBe(true);
   });
@@ -166,5 +166,86 @@ describe('Settings → Uploads', () => {
     expect(fs.existsSync(path.join(config.originalsDir, file))).toBe(false);
     expect((await app.inject({ url: '/api/collections' })).json().find((c: { id: number }) => c.id === hand.id).itemCount).toBe(0);
     expect((await names('/api/images')).filter((n) => n.startsWith('drawn') || n === 'made.png')).toEqual(madeBefore);
+  });
+});
+
+describe('Settings → Photo sources: turning a source off', () => {
+  const sourceList = async () => (await app.inject({ url: '/api/sources' })).json() as { id: string; enabled: boolean }[];
+  const turn = (id: string, enabled: unknown) => app.inject({ method: 'PUT', url: `/api/settings/sources/${id}`, payload: { enabled } });
+
+  it('is on by default for every source, and says so', async () => {
+    for (const s of await sourceList()) expect(s.enabled, s.id).toBe(true);
+  });
+
+  it('turns a source off and on, and refuses an unknown source or a missing value', async () => {
+    expect((await turn('commons', false)).statusCode).toBe(200);
+    expect((await sourceList()).find((s) => s.id === 'commons')?.enabled).toBe(false);
+    expect((await turn('commons', true)).statusCode).toBe(200);
+    expect((await sourceList()).find((s) => s.id === 'commons')?.enabled).toBe(true);
+    expect((await turn('nonsense', false)).statusCode).toBe(404);
+    expect((await turn('commons', 'no')).statusCode).toBe(400);
+  });
+
+  it('keeps the Uploads switch and the old uploadsEnabled setting the same thing', async () => {
+    await turn('uploads', false);
+    expect((await app.inject({ url: '/api/settings' })).json().uploadsEnabled).toBe(false);
+    expect((await app.inject({ method: 'POST', url: '/api/images' })).statusCode).toBe(403);
+    await app.inject({ method: 'PUT', url: '/api/settings', payload: { uploadsEnabled: true } });
+    expect((await sourceList()).find((s) => s.id === 'uploads')?.enabled).toBe(true);
+  });
+
+  it('refuses a new collection of a source that is off, but not a hand-picked one', async () => {
+    await turn('commons', false);
+    try {
+      const res = await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Off', type: 'commons' } });
+      expect(res.statusCode).toBe(403);
+      expect(res.json().error).toMatch(/off|desactivada/i);
+      expect((await app.inject({ method: 'POST', url: '/api/collections', payload: { name: 'Hand-picked', type: 'manual' } })).statusCode).toBe(200);
+    } finally {
+      await turn('commons', true);
+    }
+  });
+
+  it('refuses to browse or import from a source that is off', async () => {
+    await turn('uploads', false);
+    try {
+      expect((await app.inject({ url: '/api/sources/uploads/items' })).statusCode).toBe(403);
+      expect((await app.inject({ method: 'POST', url: '/api/sources/uploads/import', payload: { ids: ['1'] } })).statusCode).toBe(403);
+    } finally {
+      await turn('uploads', true);
+    }
+  });
+
+  it('keeps the collections it filled, but stops refreshing them', async () => {
+    const { fillOf } = await import('../src/lib/sources/index.js');
+    const { prepareCollection } = await import('../src/lib/collections.js');
+    const commons = fillOf('commons')!;
+    const refresh = vi.spyOn(commons, 'refresh').mockResolvedValue();
+    const isDue = vi.spyOn(commons, 'isDue').mockReturnValue(true);
+    const kept = collection('Commons kept', 'commons');
+    await turn('commons', false);
+    try {
+      await prepareCollection({ db, log: { warn: () => {}, info: () => {}, error: () => {} } } as never, kept.id);
+      expect((await app.inject({ method: 'POST', url: `/api/collections/${kept.id}/sync` })).statusCode).toBe(403);
+      expect(refresh).not.toHaveBeenCalled();
+      expect((await app.inject({ url: '/api/collections' })).json().some((c: { id: number }) => c.id === kept.id)).toBe(true);
+      await turn('commons', true);
+      expect((await app.inject({ method: 'POST', url: `/api/collections/${kept.id}/sync` })).statusCode).toBe(200);
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      await turn('commons', true);
+      refresh.mockRestore();
+      isDue.mockRestore();
+    }
+  });
+
+  it('does not make a new picture for a generated collection of a source that is off', async () => {
+    const ai = collection('AI off', 'ai');
+    await turn('ai', false);
+    try {
+      expect((await app.inject({ method: 'POST', url: `/api/collections/${ai.id}/generate` })).statusCode).toBe(403);
+    } finally {
+      await turn('ai', true);
+    }
   });
 });

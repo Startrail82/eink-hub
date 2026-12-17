@@ -183,7 +183,8 @@ export function virtualRoutes(app: FastifyInstance, ctx: Ctx) {
     const agent = String(req.headers['user-agent'] ?? '').slice(0, 200) || undefined;
     ctx.db
       .update(schema.frames)
-      .set({ config: { ...rest, kioskKeyHash: sha256(key), pairedAt: Date.now(), pairedAgent: agent } })
+      // A new screen replaces the old one, so the size set for that one no longer applies.
+      .set({ config: { ...rest, kioskKeyHash: sha256(key), pairedAt: Date.now(), pairedAgent: agent }, diagonal: null })
       .where(eq(schema.frames.id, frame.id))
       .run();
     setKey(req, reply, frame, key);

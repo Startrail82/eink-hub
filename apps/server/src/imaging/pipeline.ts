@@ -26,7 +26,7 @@ export interface RenderOptions {
   crop?: CropRect | null;
   /** What is written on the picture: a one-line label (date, place, weather) or a plate with a title and text. */
   caption?: Caption | string | null;
-  /** Colours and opacity of the label or plate. */
+  /** Colour of the veil behind the label or plate. */
   pill?: PillStyle;
   quality?: number;
   /** Baseline JPEG unless the frame asks for something else. */

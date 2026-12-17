@@ -1,37 +1,40 @@
-/** How the date label on a picture looks. Kept per Canvas, in its config. */
+/** The colour of the veil behind the labels on a picture. */
+export type LabelColour = 'black' | 'white' | 'auto';
+
+/** How the labels on a picture look. Kept per Canvas, in its config. */
 export interface PillStyle {
-  /** Background colour, "#rrggbb", or "auto" to pick it from the picture under the label. */
-  bg: string;
-  /** Text and icon colour, "#rrggbb". Ignored when the background is "auto". */
-  text: string;
-  /** How opaque the background is, 10 to 100 percent. */
-  opacity: number;
+  /** The veil's colour; "auto" picks it from the picture under the label. */
+  bg: LabelColour;
 }
 
-/** White and solid: a see-through label dithers noisily on a colour e-ink panel, so it is opt-in. */
-export const DEFAULT_PILL: PillStyle = { bg: '#ffffff', text: '#1d1c1a', opacity: 100 };
+/** A black veil with white text, like a TV's ambient mode. */
+export const DEFAULT_PILL: PillStyle = { bg: 'black' };
 
 /** The background value that asks for a colour picked from the picture. */
 export const AUTO = 'auto';
 
+/** Text on a white or light veil. */
+export const INK = '#1d1c1a';
+
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/** What was saved, completed with the defaults; anything invalid falls back to the default. */
-export function resolvePill(saved?: Partial<PillStyle> | null): PillStyle {
-  // Only a real number counts: Number(null) and Number('') are 0, which would clamp to 10%.
-  const opacity = typeof saved?.opacity === 'number' ? Math.round(saved.opacity) : Number.NaN;
-  const auto = saved?.bg === AUTO;
-  return {
-    bg: auto ? AUTO : typeof saved?.bg === 'string' && HEX.test(saved.bg) ? saved.bg.toLowerCase() : DEFAULT_PILL.bg,
-    // In auto the text colour is derived, so a stale saved one must not change the render hash.
-    text: !auto && typeof saved?.text === 'string' && HEX.test(saved.text) ? saved.text.toLowerCase() : DEFAULT_PILL.text,
-    opacity: Number.isFinite(opacity) ? Math.min(100, Math.max(10, opacity)) : DEFAULT_PILL.opacity,
-  };
+/**
+ * What was saved, completed with the default. Canvases saved before the veil kept a colour
+ * picker's "#rrggbb" (with a text colour and an opacity, now ignored): a dark one becomes black,
+ * a light one white.
+ */
+export function resolvePill(saved?: { bg?: unknown } | null): PillStyle {
+  const bg = saved?.bg;
+  if (bg === 'black' || bg === 'white' || bg === AUTO) return { bg };
+  if (typeof bg === 'string' && HEX.test(bg)) return { bg: luminance(hexRgb(bg)) < 0.18 ? 'black' : 'white' };
+  return { ...DEFAULT_PILL };
 }
 
-export const isDefaultPill = (p: PillStyle) => p.bg === DEFAULT_PILL.bg && p.text === DEFAULT_PILL.text && p.opacity === DEFAULT_PILL.opacity;
+export const isDefaultPill = (p: PillStyle) => p.bg === DEFAULT_PILL.bg;
 
 type Rgb = [number, number, number];
+
+const hexRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 
 /** WCAG relative luminance of an sRGB colour, 0 (black) to 1 (white). */
 export function luminance([r, g, b]: Rgb): number {
@@ -55,27 +58,27 @@ function hueSat([r, g, b]: Rgb): { h: number; s: number } {
   return { h: (h * 60 + 360) % 360, s };
 }
 
-function hslHex(h: number, s: number, l: number): string {
+function hslRgb(h: number, s: number, l: number): Rgb {
   const c = (1 - Math.abs(2 * l - 1)) * s;
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = l - c / 2;
   const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-  return '#' + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+  return [r, g, b].map((v) => Math.round((v + m) * 255)) as Rgb;
 }
 
+export const rgbHex = (rgb: Rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+
 /**
- * Label colours for the picture under it (its mean colour): over a dark area a light chip
- * with dark text, over a light one a dark chip with light text. Tinted with the picture's hue
- * so it belongs to the photo; `plain` (panels the hub dithers to a palette, where a tint turns
- * into grain) keeps to white and near-black.
+ * The veil's colour and the text's for the picture under the label (`mean`, its average colour).
+ * Automatic: a dark veil in the picture's own hue with light text, or over a bright area (snow,
+ * sand, sky) a light one with dark text. `plain` (panels the hub dithers to a palette, where a
+ * tint turns into grain) keeps it to black or white.
  */
-export function autoPill(mean: Rgb, plain: boolean): { bg: string; text: string } {
-  // 0.18 is where white and black contrast equally with the area (WCAG): a light chip stands
-  // out more below it, a dark one above.
-  const light = luminance(mean) < 0.18;
-  if (plain) return light ? { bg: '#ffffff', text: '#1d1c1a' } : { bg: '#1d1c1a', text: '#ffffff' };
+export function veilColours(style: PillStyle, mean: Rgb, plain: boolean): { veil: Rgb; text: string } {
+  const light = style.bg === 'white' || (style.bg === AUTO && luminance(mean) >= 0.4);
+  if (style.bg !== AUTO || plain) return light ? { veil: [255, 255, 255], text: INK } : { veil: [0, 0, 0], text: '#ffffff' };
   const { h, s } = hueSat(mean);
-  // A grey area gets a neutral chip; a colourful one a soft tint of its hue.
-  const tint = Math.min(0.35, s * 0.5);
-  return light ? { bg: hslHex(h, tint, 0.93), text: hslHex(h, tint, 0.14) } : { bg: hslHex(h, tint, 0.17), text: hslHex(h, tint, 0.96) };
+  // A grey area gets a neutral veil; a colourful one a tint of its hue.
+  const tint = s === 0 ? 0 : Math.min(0.45, 0.1 + s * 0.6);
+  return light ? { veil: hslRgb(h, tint, 0.94), text: INK } : { veil: hslRgb(h, tint, 0.12), text: '#ffffff' };
 }

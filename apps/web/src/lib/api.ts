@@ -2,7 +2,7 @@ import { currentLang } from '../i18n';
 
 export type FitMode = 'cover' | 'contain' | 'blur';
 export type OrderMode = 'random' | 'sequential' | 'newest';
-export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod' | 'commons' | 'weather';
+export type CollectionType = 'manual' | 'immich_album' | 'immich_person' | 'immich_favorites' | 'immich_smart' | 'immich_memories' | 'ai' | 'apod' | 'commons' | 'unsplash' | 'gphotos' | 'weather';
 
 export type Schedule =
   | { kind: 'interval'; hours: 1 | 3 | 6 | 12 }
@@ -54,6 +54,8 @@ export interface Assignment {
   id: number;
   frameId: number;
   collectionId: number;
+  /** A name of its own; null = called after its collection (see `planName`). */
+  name: string | null;
   orderMode: OrderMode;
   schedule: Schedule;
   nextChange: number | null;
@@ -71,6 +73,10 @@ export interface Assignment {
   /** Only pick pictures that suit the way the Canvas hangs. */
   matchOrientation: boolean;
   enabled: boolean;
+  /** Paused (`enabled` false) until this time, when it resumes by itself; null = until resumed by hand. */
+  pausedUntil: number | null;
+  /** Paused by pausing its Canvas: resuming the Canvas resumes it. */
+  pausedWithCanvas: boolean;
   lastChange: number | null;
 }
 
@@ -91,6 +97,7 @@ export interface OverviewItem {
   at: number;
   assignmentId: number;
   collectionId: number;
+  /** What the schedule is called: its own name, or its collection's. */
   collection: string;
   /** Already due: it happens as soon as the Canvas responds or wakes. */
   pending?: boolean;
@@ -110,7 +117,7 @@ export interface LogEntry {
   data?: Record<string, unknown>;
 }
 
-export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons';
+export type ServiceName = 'immich' | 'canvas' | 'switchbot' | 'ai' | 'weather' | 'apod' | 'commons' | 'unsplash' | 'gphotos' | 'notifications';
 export type ServiceAction =
   | 'collection_sync'
   | 'ai_generation'
@@ -123,6 +130,9 @@ export type ServiceAction =
   | 'pull'
   | 'status'
   | 'immich_test'
+  | 'unsplash_test'
+  | 'battery_alert'
+  | 'alert_test'
   | 'request';
 
 /** A failure of an outside service, repeats grouped (apps/server/src/lib/servicelog.ts). */
@@ -168,7 +178,7 @@ export interface Frame {
   id: number;
   kind: FrameKind;
   /** Per-kind settings; secrets (SwitchBot token/secret) are never sent. */
-  config: { deviceId?: string; format?: ImageFormat; notifyUrl?: string; maxPollMinutes?: number; sizeMode?: 'auto' | 'manual'; pairUntil?: number; pairedAt?: number; pairedAgent?: string; imageToken?: string; pill?: { bg?: string; text?: string; opacity?: number }; location?: Place };
+  config: { deviceId?: string; format?: ImageFormat; notifyUrl?: string; maxPollMinutes?: number; sizeMode?: 'auto' | 'manual'; pairUntil?: number; pairedAt?: number; pairedAgent?: string; imageToken?: string; pill?: { bg?: string }; location?: Place };
   capabilities: Capabilities;
   /** How a sleeping frame gets a new picture: ble, cloud, scheduled-pull or notify. */
   wakeModel: 'ble' | 'cloud' | 'scheduled-pull' | 'notify';
@@ -184,6 +194,8 @@ export interface Frame {
   orientation: 'portrait' | 'landscape';
   rotate: number;
   battery: number | null;
+  /** When the battery crossed the alert threshold (ms); null while it is fine. */
+  batteryLowSince: number | null;
   online: boolean;
   lastSeen: number | null;
   lastInfo: Record<string, unknown> | null;
@@ -210,6 +222,10 @@ export interface Frame {
   resolutionReported: boolean;
   /** How the frame around it looks in the mockups. */
   appearance: FrameAppearance;
+  /** Paused: no schedule runs and some were paused with the Canvas. */
+  paused: boolean;
+  /** While paused, when the first of them resumes by itself (ms); null with no end. */
+  pausedUntil: number | null;
 }
 
 export type FrameColor = 'black' | 'white' | 'walnut' | 'oak' | 'natural';
@@ -256,10 +272,18 @@ export interface Collection {
 }
 
 /** A source as `GET /api/sources` describes it. */
+/** Where a source's pictures come from, which groups the sources in Settings (in this order). */
+export const sourceGroups = ['yours', 'web', 'hub'] as const;
+export type SourceGroup = (typeof sourceGroups)[number];
+
 export interface SourceInfo {
   id: string;
+  /** Its group in Settings → Photo sources. `GET /api/sources` lists the sources in the order to show them. */
+  group: SourceGroup;
   capabilities: ('browse' | 'fill')[];
   collectionTypes: string[];
+  /** Whether the admin left it on (Settings → Photo sources). */
+  enabled: boolean;
   configured: boolean;
 }
 
@@ -313,6 +337,9 @@ export interface Settings {
   defaultFit: FitMode;
   /** Per-Canvas statistics tab on, and battery samples recorded. */
   statsEnabled: boolean;
+  /** Low-battery alerts on, and the level (%) they fire at. */
+  batteryAlerts: boolean;
+  batteryAlertThreshold: number;
   /** People may upload pictures (Settings > Photo sources > Uploads). */
   uploadsEnabled: boolean;
   /** An AI image service is set up (Settings > Photo sources), so AI collections can be made. */
@@ -321,6 +348,8 @@ export interface Settings {
   aiProvider: string;
   /** A NASA API key of its own is saved for the picture of the day (else NASA's DEMO_KEY). */
   apodApiKeySet: boolean;
+  /** Whether an Unsplash Access Key is saved (needed for Unsplash collections). */
+  unsplashAccessKeySet: boolean;
 }
 
 export class ApiError extends Error {
@@ -431,6 +460,26 @@ export interface ApodCollectionConfig {
   keep: number;
   /** Today's picture only: on a video day, a random day of the archive instead of the last picture. */
   randomOnVideo: boolean;
+}
+
+/** An Unsplash collection: random photos of a topic, an Unsplash collection or a search, a new batch each day. */
+export interface UnsplashCollectionConfig {
+  mode: 'topic' | 'collection' | 'search';
+  /** The topic (slug or address), the collection (id or address) or the search words; may be empty for a search (any photo). */
+  value: string;
+  /** `any`: no filter. */
+  orientation: 'any' | 'landscape' | 'portrait';
+  /** Photos asked for each day (1–30, one request). */
+  batch: number;
+  /** How many to keep, newest first; 0 keeps them all. */
+  keep: number;
+}
+
+/** A Google Photos collection: the photos of a shared album ("anyone with the link"), kept in step with it. */
+export interface GPhotosCollectionConfig {
+  url: string;
+  /** Only the album's wide or upright photos; `all` takes them all. */
+  orientation: 'all' | 'landscape' | 'portrait';
 }
 
 /** A Wikimedia Commons picture-of-the-day collection: today's picture or random days since 2016, and how many to keep (1–60). */

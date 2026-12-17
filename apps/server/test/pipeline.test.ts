@@ -34,14 +34,24 @@ describe('renderForFrame', () => {
     expect((await sharp(out).metadata()).width).toBe(1200);
   });
 
-  it('draws a date caption as a white label in the bottom-left corner', async () => {
+  it('draws a date caption in white over a dark veil along the bottom', async () => {
+    const plain = await renderForFrame(await landscapePhoto(), { ...base, landscape: false, fit: 'cover' });
     const out = await renderForFrame(await landscapePhoto(), { ...base, landscape: false, fit: 'cover', caption: '6 de octubre de 2019' });
-    const { data, info } = await sharp(out).raw().toBuffer({ resolveWithObject: true });
-    const px = (x: number, y: number) => Array.from(data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3));
-    // Inside the label (near its left edge, vertically centred) is white; the opposite corner is the photo.
-    const labelY = info.height - Math.round(1200 * 0.04) - 20;
-    expect(px(Math.round(1200 * 0.04) + 12, labelY).every((c) => c > 240)).toBe(true);
-    expect(px(info.width - 20, labelY).every((c) => c > 240)).toBe(false);
+    const read = async (buf: Buffer) => {
+      const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
+      return { info, px: (x: number, y: number) => Array.from(data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)) };
+    };
+    const [{ px: before }, { px, info }] = [await read(plain), await read(out)];
+    const sum = (c: number[]) => c[0] + c[1] + c[2];
+    // The bottom edge is darkened across the whole width; the top is the photo as it was.
+    expect(sum(px(info.width - 20, info.height - 5))).toBeLessThan(sum(before(info.width - 20, info.height - 5)) * 0.4);
+    expect(px(info.width / 2, 20)).toEqual(before(info.width / 2, 20));
+    // White text in the bottom-left corner.
+    const margin = Math.round(1200 * 0.04);
+    const { data } = await sharp(out).extract({ left: margin, top: info.height - margin - 40, width: 200, height: 40 }).raw().toBuffer({ resolveWithObject: true });
+    let white = 0;
+    for (let i = 0; i < data.length; i += 3) if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) white++;
+    expect(white).toBeGreaterThan(50);
   });
 
   it('detects progressive JPEGs', async () => {

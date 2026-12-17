@@ -4,14 +4,15 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { requestLang, tr, type Lang } from '../i18n.js';
 import { schema } from '../db/index.js';
 import { fitModes, locationModes, orderModes, type Assignment, type CollectionType, type DisplayOptions } from '../db/schema.js';
-import { fillOf, isCollectionType, showsNewest } from '../lib/sources/index.js';
+import { assertSourceEnabled, fillOf, isCollectionType, showsNewest, sourceOf, typeEnabled } from '../lib/sources/index.js';
 import { uploadsEnabled, uploadsOnly } from '../lib/sources/uploads.js';
-import { addItems, getCollection, manualCollection, refreshCount, syncCollection } from '../lib/collections.js';
+import { addItems, dropItems, getCollection, manualCollection, refreshCount, syncCollection } from '../lib/collections.js';
 import { HttpError, type Ctx } from '../lib/context.js';
 import { firstAssignment, getAssignmentById, getAssignments, getFrame } from '../lib/display.js';
 import { checkSchedule, overview } from '../lib/plan.js';
+import { parsePauseEnd, pausePlans } from '../lib/pause.js';
 import { DEFAULT_SCHEDULE, MEMORIES_SCHEDULE, firstRun, isFrequent, parseSchedule, upcoming, type Schedule } from '../lib/schedule.js';
-import { deleteImage, frameAspect, getCrop, getImage, imageThumbnail, loadSource, readRender, renderFor, saveLocalUpload, setCrop } from '../lib/images.js';
+import { deleteImage, frameAspect, getCrop, getImage, imageThumbnail, isCropRect, loadSource, readRender, renderFor, saveLocalUpload, setCrop } from '../lib/images.js';
 import { formatMime, thumbnail } from '../imaging/pipeline.js';
 import { cleanWeatherLabel } from '../lib/weather/caption.js';
 import { renderTarget } from '../device/drivers/index.js';
@@ -94,6 +95,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   app.put<{ Params: { id: string }; Body: { frameId: number; crop: { x: number; y: number; w: number; h: number } | null } }>(
     '/api/images/:id/crop',
     async (req) => {
+      // A crop the web cropper measured before it had a size arrives as NaN (null in JSON): don't keep it (#78).
+      if (req.body.crop !== null && !isCropRect(req.body.crop)) throw new HttpError(400, 'crop_invalid');
       const frame = getFrame(db, req.body.frameId);
       setCrop(db, getImage(db, +req.params.id).id, frameAspect(frame), req.body.crop);
       return { ok: true };
@@ -139,6 +142,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       if (!isCollectionType(type)) throw new HttpError(400, 'collection_type_invalid');
       // Only a hand-picked collection starts with pictures; an automatic one is filled by its source.
       if (imageIds.length && type !== 'manual') throw new HttpError(400, 'manual_only');
+      const owner = sourceOf(type);
+      if (owner) assertSourceEnabled(db, owner.id);
       const lang = requestLang(req, db);
       fillOf(type)?.checkConfig?.(config, lang);
       const col = db.insert(schema.collections).values({ name: name.trim(), type, config, createdAt: Date.now() }).returning().get();
@@ -158,7 +163,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
       .run();
     const updated = getCollection(db, col.id);
     // Editing a generated collection (AI, weather) must not cost a new picture; "Generate now" does that.
-    const regenerates = !!req.body.config && updated.type !== 'manual' && !fillOf(updated.type)?.generated;
+    const regenerates = !!req.body.config && updated.type !== 'manual' && !fillOf(updated.type)?.generated && typeEnabled(db, updated.type);
     return presentCollection(regenerates ? await syncCollection(ctx, updated) : updated, lang);
   });
 
@@ -166,6 +171,19 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const id = +req.params.id;
     const type = db.select({ type: schema.collections.type }).from(schema.collections).where(eq(schema.collections.id, id)).get()?.type;
     db.delete(schema.assignments).where(eq(schema.assignments.collectionId, id)).run();
+    // The pictures an automatic collection downloaded belong to it: they leave the hub with it, unless
+    // another collection holds them or a Canvas shows them (else they would turn up among the uploads).
+    // Immich pictures are only references to Immich, and stay.
+    if (type && type !== 'manual') {
+      const members = db
+        .select({ img: schema.images })
+        .from(schema.collectionItems)
+        .innerJoin(schema.images, eq(schema.images.id, schema.collectionItems.imageId))
+        .where(and(eq(schema.collectionItems.collectionId, id), eq(schema.images.source, 'local')))
+        .all()
+        .map((r) => r.img);
+      await dropItems(db, id, members);
+    }
     db.delete(schema.collectionItems).where(eq(schema.collectionItems.collectionId, id)).run();
     db.delete(schema.collections).where(eq(schema.collections.id, id)).run();
     if (type) fillOf(type)?.forget?.(db, id);
@@ -177,6 +195,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const col = getCollection(db, +req.params.id);
     const source = fillOf(col.type);
     if (!source?.generated) throw new HttpError(400, 'collection_type_invalid');
+    assertSourceEnabled(db, sourceOf(col.type)!.id);
     if (source.isBusy?.(col.id)) return { ok: true, running: true };
     void source.refresh(ctx, col);
     return { ok: true, running: true };
@@ -205,6 +224,8 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
 
   interface AssignmentBody {
     collectionId: number;
+    /** Empty or null: called after its collection. Left out: keep the one it has. */
+    name?: string | null;
     orderMode?: (typeof orderModes)[number];
     schedule?: unknown;
     activeFrom?: string | null;
@@ -221,12 +242,16 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
   }
 
   const collectionName = (id: number) => db.select({ name: schema.collections.name }).from(schema.collections).where(eq(schema.collections.id, id)).get()?.name ?? '';
+  /** What a schedule is called: its own name, or its collection's. */
+  const planName = (a: Pick<Assignment, 'name' | 'collectionId'>) => a.name || collectionName(a.collectionId);
+  /** A schedule's own name as saved: trimmed, at most 120 characters; empty = none. */
+  const cleanName = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 120) : '') || null;
 
   /** Throws 409 when the schedule would change at the same minute as another one of the Canvas. */
   function assertNoClash(frameId: number, candidate: Parameters<typeof checkSchedule>[2], lang: Lang) {
     const check = checkSchedule(db, frameId, candidate);
     if (check.clash) {
-      const name = collectionName(check.clash.other.collectionId);
+      const name = planName(check.clash.other);
       throw new HttpError(409, 'schedule_conflict', { name, time: new Date(check.clash.at).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' }) });
     }
     return check;
@@ -266,6 +291,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const check = enabled ? assertNoClash(frameId, { id: prev?.id, schedule, ...window, nextChange }, lang) : {};
     const values = {
       collectionId: b.collectionId,
+      name: b.name === undefined ? (prev?.name ?? null) : cleanName(b.name),
       orderMode: isMemories ? ('random' as const) : orderModes.includes(b.orderMode!) ? b.orderMode! : ('random' as const),
       schedule,
       nextChange,
@@ -311,9 +337,14 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     const prev = getAssignmentById(db, +req.params.id);
     return saveAssignment(prev.frameId, prev, req.body, requestLang(req, db));
   });
-  app.patch<{ Params: { id: string }; Body: { enabled?: boolean } }>('/api/assignments/:id', async (req) => {
+  // Pausing takes an optional `until` (ms): the schedule then resumes by itself at that time.
+  // With only `name`, it is renamed and nothing else changes (empty: called after its collection).
+  app.patch<{ Params: { id: string }; Body: { enabled?: boolean; until?: unknown; name?: string | null } }>('/api/assignments/:id', async (req) => {
     const prev = getAssignmentById(db, +req.params.id);
-    return setEnabled(prev, req.body?.enabled === true, requestLang(req, db));
+    if (req.body && 'name' in req.body && req.body.enabled === undefined)
+      return db.update(schema.assignments).set({ name: cleanName(req.body.name) }).where(eq(schema.assignments.id, prev.id)).returning().get();
+    const enabled = req.body?.enabled === true;
+    return setEnabled(prev, enabled, requestLang(req, db), enabled ? null : parsePauseEnd(req.body?.until));
   });
   app.delete<{ Params: { id: string } }>('/api/assignments/:id', async (req) => {
     db.delete(schema.assignments).where(eq(schema.assignments.id, getAssignmentById(db, +req.params.id).id)).run();
@@ -326,8 +357,11 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     return overview(db, getFrame(db, +req.params.frameId).id, days);
   });
 
-  /** Pause or resume one schedule. A change that fell due while paused starts counting again from now. */
-  function setEnabled(prev: Assignment, enabled: boolean, lang: Lang) {
+  /**
+   * Pause or resume one schedule; paused until `until` (ms), or until resumed by hand when null.
+   * A change that fell due while paused starts counting again from now.
+   */
+  function setEnabled(prev: Assignment, enabled: boolean, lang: Lang, until: number | null = null) {
     const window = { activeFrom: prev.activeFrom, activeTo: prev.activeTo };
     const resumed = enabled && !prev.enabled;
     const stale = resumed && prev.nextChange !== null && prev.nextChange <= Date.now();
@@ -336,11 +370,40 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
     if (resumed) assertNoClash(prev.frameId, { id: prev.id, schedule: prev.schedule, ...window, nextChange }, lang);
     return db
       .update(schema.assignments)
-      .set({ enabled, ...(stale ? { nextChange } : {}) })
+      // Paused or resumed on its own: no longer tied to a pause of its Canvas.
+      .set({ enabled, pausedUntil: enabled ? null : until, pausedWithCanvas: false, ...(stale ? { nextChange } : {}) })
       .where(eq(schema.assignments.id, prev.id))
       .returning()
       .get();
   }
+
+  // Pause or resume every schedule at once (Programación › Pausar todas / Reanudar todas).
+  // With `until` (ms) they resume by themselves at that time. Those paused already are left as
+  // they are: one kept aside by hand (an alternative) must not start by itself.
+  app.post<{ Body: { until?: unknown } }>('/api/assignments/pause-all', async (req) => {
+    pausePlans(db, parsePauseEnd(req.body?.until), { withCanvas: false });
+    return { ok: true };
+  });
+  /**
+   * Oldest first. One that would change at the same minute as another schedule of its Canvas
+   * that is already running stays paused, and is named in `skipped`.
+   */
+  app.post('/api/assignments/resume-all', async (req) => {
+    const lang = requestLang(req, db);
+    const paused = db.select().from(schema.assignments).where(eq(schema.assignments.enabled, false)).orderBy(schema.assignments.id).all();
+    let resumed = 0;
+    const skipped: string[] = [];
+    for (const a of paused) {
+      try {
+        setEnabled(a, true, lang);
+        resumed++;
+      } catch (err) {
+        if (!(err instanceof HttpError)) throw err;
+        skipped.push(planName(a));
+      }
+    }
+    return { resumed, skipped };
+  });
 
   // Pause / resume the oldest schedule (one-schedule clients).
   app.patch<{ Params: { frameId: string }; Body: { enabled?: boolean } }>('/api/frames/:frameId/assignment', async (req) => {
@@ -366,7 +429,7 @@ export function libraryRoutes(app: FastifyInstance, ctx: Ctx) {
         const prev = b.assignmentId ? getAssignmentById(db, +b.assignmentId) : undefined;
         const nextChange = plannedNextChange(frameId, prev?.frameId === frameId ? prev : undefined, b.collectionId, schedule, window);
         const check = assertNoClash(frameId, { id: prev?.id, schedule, ...window, nextChange }, requestLang(req, db));
-        if (check.close) close = { minutes: check.close.minutes, otherAt: check.close.otherAt, collection: collectionName(check.close.other.collectionId) };
+        if (check.close) close = { minutes: check.close.minutes, otherAt: check.close.otherAt, collection: planName(check.close.other) };
       }
       return {
         ok: true,

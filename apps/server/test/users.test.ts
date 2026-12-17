@@ -65,6 +65,7 @@ describe('admin-only routes', () => {
     ['GET', '/api/frames/3/log', true],
     ['GET', '/api/logs?limit=5', true],
     ['POST', '/api/settings/immich/test', true],
+    ['PUT', '/api/settings/sources/ai', true],
     ['PUT', '/api/frames/3/assignment', false],
     ['POST', '/api/images', false],
     ['GET', '/api/users', true],

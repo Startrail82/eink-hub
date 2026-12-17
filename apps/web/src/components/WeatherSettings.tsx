@@ -4,11 +4,11 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { api, type WeatherNow, type WeatherSettings as WeatherSettingsData, type WeatherTestResult } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { useI18n } from '../i18n';
-import { Button, Card, Field, Segmented, inputClass } from './ui';
+import { Button, Field, Segmented, inputClass } from './ui';
 import { Select } from './Select';
 import { ErrorDetail } from './ErrorDetail';
 
-/** Where the weather comes from. One source for the whole Hub. */
+/** Settings → Photo sources → Weather report: where the weather comes from. One service for the whole Hub. */
 export function WeatherSettings() {
   const { t } = useI18n();
   const weather = useQuery({ queryKey: ['settings', 'weather'], queryFn: () => api.get<WeatherSettingsData>('/api/settings/weather') });
@@ -43,9 +43,8 @@ export function WeatherSettings() {
   const deg = (n: number) => Math.round(f ? (n * 9) / 5 + 32 : n);
 
   return (
-    <Card className="p-6">
-      <h2 className="text-lg font-bold">{t('weather.title')}</h2>
-      <p className="mt-1 text-sm text-muted">{t('weather.hint')}</p>
+    <>
+      <p className="text-sm text-muted">{t('weather.hint')}</p>
       <div className="mt-5 space-y-4">
         <Field label={t('weather.provider')} group>
           <Select aria-label={t('weather.provider')} value={provider} onChange={setProvider} options={providers.map((p) => ({ value: p.id, label: p.name }))} />
@@ -97,6 +96,6 @@ export function WeatherSettings() {
           </Field>
         </div>
       </div>
-    </Card>
+    </>
   );
 }

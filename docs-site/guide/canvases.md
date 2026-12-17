@@ -16,6 +16,10 @@ A **Canvas** is a frame the hub drives. Add one under **Canvas → Add Canvas**.
 
 How each kind compares (connection, how it wakes, battery) is in [Supported devices](/devices/).
 
+## Name
+
+To rename a Canvas, an admin opens it and clicks its name, or changes it in its **Settings**.
+
 ## Orientation
 
 You choose how the frame hangs, **portrait** or **landscape** (a DIY frame takes it from the width and height you give it, a Virtual frame from the window showing it). You can change it later in the frame's **Settings**.
@@ -23,3 +27,7 @@ You choose how the frame hangs, **portrait** or **landscape** (a DIY frame takes
 ## Welcome picture
 
 The first time a frame connects it shows a welcome picture with a QR code that opens the hub, laid out for the way the frame hangs. If you change the orientation while the welcome picture is on screen, the hub sends it again the right way round. The QR code opens the hub's [external URL](/guide/addresses#external-url-external-url), or its local one.
+
+## Order
+
+To change the order the Canvases are listed in, an admin opens **Canvas → Reorder** (shown once there are two or more). Drag a Canvas to its place, with the mouse anywhere on the card or with a finger from the grip at its top left, or use the arrows to move it one place. Every change saves at once; **Done** leaves the mode. The order is the same for everyone and everywhere the hub lists Canvases (Schedule, Send to, Logs). New Canvases go last.

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Plug, Landmark, Sparkles, Telescope, CloudSun } from 'lucide-react';
+import { ArrowLeft, CheckCheck, FolderPlus, Flower, ImagePlus, Images, Landmark, Sparkles, Telescope, CloudSun, Camera, Album } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api, thumbUrl, type Collection, type Image, type SourceInfo } from '../lib/api';
 import { useI18n, type MsgKey } from '../i18n';
@@ -9,6 +9,8 @@ import { useIsAdmin } from '../lib/me';
 import { AiCollectionForm } from './AiCollection';
 import { ApodCollectionForm } from './ApodCollection';
 import { CommonsCollectionForm } from './CommonsCollection';
+import { UnsplashCollectionForm } from './UnsplashCollection';
+import { GooglePhotosCollectionForm } from './GooglePhotosCollection';
 import { WeatherReportForm } from './WeatherReport';
 import { ImmichSource, type Picking } from '../pages/Immich';
 import { UploadsSource } from '../pages/Uploads';
@@ -17,26 +19,51 @@ import { PhotoGrid } from './PhotoGrid';
 import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, followStep, useStayInStep, useToast } from './ui';
 
 /**
- * The sources this web app has a form for, in the order they are offered. A source the server adds
- * also needs its entry here (and its form below) to be offered.
+ * The sources this web app has a form for. They are offered in the order `GET /api/sources` lists
+ * them; a source the server adds also needs its entry here (and its form below) to be offered.
  */
-const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean; wide?: boolean }> = {
+const cards: Record<
+  string,
+  // `row`: a different name and hint for the source's row in Settings → Photo sources, when the
+  // source is more than the collection its card makes (the weather also feeds labels and prompts).
+  { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean; wide?: boolean; row?: { title: MsgKey; hint: MsgKey } }
+> = {
   uploads: { icon: <ImagePlus className="size-6" />, title: 'sources.name.uploads', hint: 'sources.card_uploads', browse: true },
   immich: { icon: <Flower className="size-6" />, title: null, name: 'Immich', hint: 'sources.card_immich', browse: true },
   ai: { icon: <Sparkles className="size-6" />, title: 'library.ai', hint: 'sources.card_ai', browse: false },
   apod: { icon: <Telescope className="size-6" />, title: null, name: 'NASA APOD', hint: 'sources.card_apod', browse: false },
   commons: { icon: <Landmark className="size-6" />, title: null, name: 'Wikimedia Commons', hint: 'sources.card_commons', browse: false },
-  weather: { icon: <CloudSun className="size-6" />, title: 'weather.report_title', hint: 'sources.card_weather', browse: false, wide: true },
+  unsplash: { icon: <Camera className="size-6" />, title: null, name: 'Unsplash', hint: 'sources.card_unsplash', browse: false },
+  gphotos: { icon: <Album className="size-6" />, title: null, name: 'Google Photos', hint: 'sources.card_gphotos', browse: false },
+  weather: {
+    icon: <CloudSun className="size-6" />,
+    title: 'weather.report_title',
+    hint: 'sources.card_weather',
+    browse: false,
+    wide: true,
+    row: { title: 'weather.title', hint: 'sources.row_weather' },
+  },
 };
 
+/** A source's icon and name, as the source cards show them; its name and hint in Settings → Photo sources. */
+export const sourceIcon = (id: string) => cards[id]?.icon;
+export const sourceName = (id: string, t: (k: MsgKey) => string) => (cards[id]?.title ? t(cards[id].title!) : (cards[id]?.name ?? id));
+export const sourceRowName = (id: string, t: (k: MsgKey) => string) => (cards[id]?.row ? t(cards[id].row!.title) : sourceName(id, t));
+export const sourceRowHint = (id: string, t: (k: MsgKey) => string) => (cards[id] ? t(cards[id].row?.hint ?? cards[id].hint) : '');
+
+/** A source can be chosen when the admin left it on and it is set up. */
+const usable = (s: SourceInfo) => s.enabled && s.configured;
+
 /**
- * The sources to offer: those the server has and this app knows, set up or not (one not set up
- * says how). The usable ones come first; those turned off or not set up go last.
+ * The sources to offer: those the server has and this app knows. The usable ones can be chosen. An
+ * admin also sees the others, greyed out (turned off, or not set up), to know what Settings can add;
+ * anyone else does not see them at all.
  */
 function useOffered(browseOnly: boolean) {
   const sources = useSources();
+  const admin = useIsAdmin();
   const list = (sources.data ?? []).filter((s) => cards[s.id] && (!browseOnly || cards[s.id].browse));
-  return { loading: sources.isLoading, ready: list.filter((s) => s.configured), unavailable: list.filter((s) => !s.configured), list };
+  return { loading: sources.isLoading, ready: list.filter(usable), unavailable: admin ? list.filter((s) => !usable(s)) : [], list };
 }
 
 /**
@@ -45,9 +72,18 @@ function useOffered(browseOnly: boolean) {
  */
 const sourceGrid = 'grid grid-cols-[repeat(auto-fill,9rem)] gap-3';
 
-/** Uploads turned off in Settings is not "not set up": it is off, and cannot be chosen. */
-const isOff = (s: SourceInfo) => s.id === 'uploads' && !s.configured;
-const hintOf = (s: SourceInfo, t: (k: MsgKey) => string) => t(isOff(s) ? 'sources.card_disabled' : s.configured ? cards[s.id].hint : 'sources.card_not_configured');
+const hintOf = (s: SourceInfo, t: (k: MsgKey) => string) => t(!s.enabled ? 'sources.card_disabled' : !s.configured ? 'sources.card_not_configured' : cards[s.id].hint);
+
+/** Under the greyed-out sources, only an admin sees them: where to turn them on or set them up. */
+function ManageSources({ show }: { show: boolean }) {
+  const { t } = useI18n();
+  if (!show) return null;
+  return (
+    <Link to="/settings?tab=sources" className="inline-block text-[13px] font-semibold text-accent">
+      {t('sources.manage_in_settings')} →
+    </Link>
+  );
+}
 
 /**
  * Choosing a source scrolls its step up to the separator under the cards. A step that is still
@@ -58,23 +94,6 @@ function useStepOnChoose(source: string | null) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => (source ? followStep(ref.current) : undefined), [source]);
   return ref;
-}
-
-/** A source that is not set up: an admin is sent to Settings, anyone else is told to ask one. */
-function NotConfigured({ name }: { name: string }) {
-  const { t } = useI18n();
-  const admin = useIsAdmin();
-  return (
-    <Empty icon={<Plug className="size-6" />} title={t('sources.not_configured_title', { name })}>
-      {admin ? (
-        <Link to="/settings?tab=sources" className="mt-2 inline-block font-semibold text-accent">
-          {t('sources.configure_in_settings')} →
-        </Link>
-      ) : (
-        <p>{t('sources.ask_admin')}</p>
-      )}
-    </Empty>
-  );
 }
 
 /**
@@ -163,7 +182,6 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
       },
     );
   const info = offered.list.find((s) => s.id === source);
-  const nameOf = (id: string) => (cards[id].title ? t(cards[id].title!) : cards[id].name!);
   const sourceCard = (s: SourceInfo) => (
     <OptionCard
       key={s.id}
@@ -173,11 +191,10 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
         setPending(null);
       }}
       icon={cards[s.id].icon}
-      title={nameOf(s.id)}
+      title={sourceName(s.id, t)}
       hint={hintOf(s, t)}
       square
-      muted={!s.configured}
-      disabled={isOff(s)}
+      disabled={!usable(s)}
     />
   );
 
@@ -205,6 +222,7 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
               />
               {offered.unavailable.map(sourceCard)}
             </div>
+            <ManageSources show={offered.unavailable.length > 0} />
           </div>
           {source === 'empty' && (
             <div data-source-step className="border-t border-line pt-6">
@@ -216,9 +234,11 @@ export function NewCollectionDialog({ open, onClose, onCreated }: { open: boolea
               {info.id === 'uploads' && <UploadsSource picking={picking} />}
               {info.id === 'immich' && <ImmichSource picking={picking} />}
               {info.id === 'weather' && <WeatherReportForm onSaved={done} />}
-              {info.id === 'ai' && (info.configured ? <AiCollectionForm onSaved={done} /> : <NotConfigured name={nameOf('ai')} />)}
+              {info.id === 'ai' && <AiCollectionForm onSaved={done} />}
               {info.id === 'apod' && <ApodCollectionForm onSaved={done} />}
               {info.id === 'commons' && <CommonsCollectionForm onSaved={done} />}
+              {info.id === 'unsplash' && <UnsplashCollectionForm onSaved={done} />}
+              {info.id === 'gphotos' && <GooglePhotosCollectionForm onSaved={done} />}
             </div>
           )}
           {/* The photos are chosen: name the collection at the bottom of this same window. */}
@@ -348,11 +368,10 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
       selected={source === s.id}
       onSelect={() => setSource(s.id)}
       icon={cards[s.id].icon}
-      title={cards[s.id].title ? t(cards[s.id].title!) : cards[s.id].name!}
+      title={sourceName(s.id, t)}
       hint={hintOf(s, t)}
       square
-      muted={!s.configured}
-      disabled={isOff(s)}
+      disabled={!usable(s)}
     />
   );
   return (
@@ -373,6 +392,7 @@ export function AddPhotosDialog({ open, onClose, collection }: { open: boolean; 
             />
             {offered.unavailable.map(sourceCard)}
           </div>
+          <ManageSources show={offered.unavailable.length > 0} />
         </div>
         {source && (
           <div ref={stepRef} data-source-step className="border-t border-line pt-6">

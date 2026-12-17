@@ -64,7 +64,7 @@ function isPublic(url: string) {
 export function adminOnly(method: string, url: string) {
   const path = url.split('?')[0];
   if (path === '/api/settings') return method !== 'GET';
-  if (path === '/api/frames') return method !== 'GET';
+  if (path === '/api/frames' || path === '/api/frames/order') return method !== 'GET';
   if (/^\/api\/frames\/\d+$/.test(path)) return method !== 'GET';
   return (
     path.startsWith('/api/settings/') ||

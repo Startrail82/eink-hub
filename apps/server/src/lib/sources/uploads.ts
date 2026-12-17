@@ -2,11 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { and, desc, eq, inArray, notInArray } from 'drizzle-orm';
 import { config } from '../../config.js';
-import { getSetting, schema, type DB } from '../../db/index.js';
+import { schema, type DB } from '../../db/index.js';
 import { deleteImage } from '../images.js';
 import { refreshCount } from '../collections.js';
 import { HttpError } from '../context.js';
-import { sources, type BrowseItem, type Source } from './index.js';
+import { sourceEnabled, sources, type BrowseItem, type Source } from './index.js';
 
 const PAGE = 120;
 
@@ -25,8 +25,8 @@ export function uploadsOnly(db: DB) {
   return and(eq(schema.images.source, 'local'), notInArray(schema.images.id, made))!;
 }
 
-/** Whether people may upload pictures to the hub (Settings → Photo sources). On unless turned off. */
-export const uploadsEnabled = (db: DB) => getSetting(db, 'uploadsEnabled') !== '0';
+/** Whether people may upload pictures to the hub: the Uploads source is on (Settings → Photo sources). */
+export const uploadsEnabled = (db: DB) => sourceEnabled(db, 'uploads');
 
 /** How many pictures were uploaded and how much disk their files take. */
 export async function uploadsUsage(db: DB) {
@@ -64,7 +64,7 @@ const orientationOf = (w: number | null, h: number | null): BrowseItem['orientat
  */
 export const uploadsSource: Source = {
   id: 'uploads',
-  configured: uploadsEnabled,
+  group: 'yours',
   browse: {
     async items(ctx, query) {
       const page = Math.max(1, Number(query.page) || 1);

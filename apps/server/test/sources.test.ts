@@ -40,6 +40,8 @@ describe('dynamic sources', () => {
     expect([!!by('immich').browse, !!by('immich').fill]).toEqual([true, true]);
     expect([!!by('apod').browse, !!by('apod').fill]).toEqual([false, true]);
     expect([!!by('commons').browse, !!by('commons').fill]).toEqual([false, true]);
+    expect([!!by('unsplash').browse, !!by('unsplash').fill]).toEqual([false, true]);
+    expect([!!by('gphotos').browse, !!by('gphotos').fill]).toEqual([false, true]);
     for (const s of sources()) expect(s.browse || s.fill, s.id).toBeTruthy();
   });
 
@@ -54,6 +56,8 @@ describe('dynamic sources', () => {
     expect(fillOf('immich_album')?.generated).toBeFalsy();
     expect(fillOf('apod')?.generated).toBeFalsy();
     expect(fillOf('commons')?.generated).toBeFalsy();
+    expect(fillOf('unsplash')?.generated).toBeFalsy();
+    expect(fillOf('gphotos')?.generated).toBeFalsy();
   });
 });
 
@@ -85,17 +89,23 @@ describe('GET /api/sources', () => {
     try {
       const list = (await app.inject({ url: '/api/sources' })).json() as { id: string; capabilities: string[]; collectionTypes: string[]; configured: boolean }[];
       const by = Object.fromEntries(list.map((s) => [s.id, s]));
-      expect(list.map((s) => s.id)).toEqual(['uploads', 'immich', 'ai', 'apod', 'commons', 'weather']);
-      expect(by.uploads).toEqual({ id: 'uploads', capabilities: ['browse'], collectionTypes: [], configured: true });
+      expect(list.map((s) => s.id)).toEqual(['uploads', 'immich', 'gphotos', 'apod', 'commons', 'unsplash', 'ai', 'weather']);
+      // In the order Settings shows them: every group together, the groups in their order.
+      expect(list.map((s) => s.group)).toEqual(['yours', 'yours', 'yours', 'web', 'web', 'web', 'hub', 'hub']);
+      expect(by.uploads).toEqual({ id: 'uploads', group: 'yours', capabilities: ['browse'], collectionTypes: [], enabled: true, configured: true });
       expect(by.immich.capabilities).toEqual(['browse', 'fill']);
       expect(by.immich.collectionTypes).toContain('immich_album');
       expect(by.immich.configured).toBe(false);
-      expect(by.ai).toMatchObject({ capabilities: ['fill'], collectionTypes: ['ai'], configured: false });
+      expect(by.ai).toMatchObject({ capabilities: ['fill'], collectionTypes: ['ai'], enabled: true, configured: false });
       // Ready without a key of its own: NASA's DEMO_KEY.
-      expect(by.apod).toEqual({ id: 'apod', capabilities: ['fill'], collectionTypes: ['apod'], configured: true });
+      expect(by.apod).toEqual({ id: 'apod', group: 'web', capabilities: ['fill'], collectionTypes: ['apod'], enabled: true, configured: true });
       // The feed needs no key.
-      expect(by.commons).toEqual({ id: 'commons', capabilities: ['fill'], collectionTypes: ['commons'], configured: true });
-      expect(by.weather).toEqual({ id: 'weather', capabilities: ['fill'], collectionTypes: ['weather'], configured: true });
+      expect(by.commons).toEqual({ id: 'commons', group: 'web', capabilities: ['fill'], collectionTypes: ['commons'], enabled: true, configured: true });
+      // Not ready until an Access Key is saved.
+      expect(by.unsplash).toEqual({ id: 'unsplash', group: 'web', capabilities: ['fill'], collectionTypes: ['unsplash'], enabled: true, configured: false });
+      // A public album needs no key.
+      expect(by.gphotos).toEqual({ id: 'gphotos', group: 'yours', capabilities: ['fill'], collectionTypes: ['gphotos'], enabled: true, configured: true });
+      expect(by.weather).toEqual({ id: 'weather', group: 'hub', capabilities: ['fill'], collectionTypes: ['weather'], enabled: true, configured: true });
     } finally {
       await app.close();
     }

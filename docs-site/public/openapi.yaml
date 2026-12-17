@@ -458,6 +458,7 @@ paths:
     get:
       tags: [Frames]
       summary: List frames
+      description: In the order set with `PUT /api/frames/order`.
       security: [{ session: [] }]
       responses:
         '200':
@@ -493,6 +494,87 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } }
         '400': { description: Missing or invalid fields }
         '409': { description: Already added }
+  /api/frames/order:
+    put:
+      tags: [Frames]
+      summary: Reorder frames
+      description: Admins only. The order every list of frames follows. New frames go last.
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: integer }, description: Every frame id once, in the new order }
+      responses:
+        '200':
+          description: The frames, in the new order
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Frame' } }
+        '400': { description: The ids leave out or repeat a frame }
+  /api/frames/pause:
+    put:
+      tags: [Frames]
+      summary: Pause every frame
+      description: Pauses every running schedule with its frame, until a set time or with no end. See `PUT /api/frames/{id}/pause`.
+      security: [{ session: [] }]
+      requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
+      responses:
+        '200':
+          description: The frames
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: The end is not in the future, or more than a year away }
+    delete:
+      tags: [Frames]
+      summary: Resume every paused frame
+      description: Resumes every schedule paused with its frame; those paused on their own stay paused.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: The frames, and the collections of schedules left paused because they would clash
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  frames: { type: array, items: { $ref: '#/components/schemas/Frame' } }
+                  skipped: { type: array, items: { type: string } }
+  /api/frames/{id}/pause:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [Frames]
+      summary: Pause a frame
+      description: |
+        Pauses every running schedule of the frame (see `PATCH /api/assignments/{id}`), marked `pausedWithCanvas`: they
+        make no changes and a frame that pulls is not woken for them; photos sent by hand still show. With `until` each
+        resumes by itself when the time comes, and a change that fell due meanwhile counts again from that moment;
+        without, they stay paused until the frame is resumed.
+      security: [{ session: [] }]
+      requestBody: { $ref: '#/components/requestBodies/PauseUntil' }
+      responses:
+        '200': { description: The frame, content: { application/json: { schema: { $ref: '#/components/schemas/Frame' } } } }
+        '400': { description: The end is not in the future, or more than a year away }
+    delete:
+      tags: [Frames]
+      summary: Resume a frame now
+      description: |
+        Resumes its schedules paused with the frame (those paused on their own stay paused). A change that fell due
+        while paused counts again from now. `skipped`: collections of schedules left paused because they would clash.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: The frame, with `skipped`
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/Frame' }
+                  - { type: object, properties: { skipped: { type: array, items: { type: string } } } }
   /api/frames/{id}/display:
     post:
       tags: [Frames]
@@ -616,7 +698,10 @@ paths:
                   homeCountry: { type: string, description: The country of `location`, or the one chosen before locations existed }
                   defaultFit: { $ref: '#/components/schemas/Fit' }
                   statsEnabled: { type: boolean }
+                  batteryAlerts: { type: boolean, description: Low-battery alerts are on (see `/api/settings/alerts`) }
+                  batteryAlertThreshold: { type: integer, minimum: 5, maximum: 50, description: Battery level (%) at or below which a frame counts as low }
                   apodApiKeySet: { type: boolean, description: A NASA API key of its own is saved for the picture of the day (else `DEMO_KEY`) }
+                  unsplashAccessKeySet: { type: boolean, description: An Unsplash Access Key is saved (Unsplash collections need one) }
     put:
       tags: [Settings]
       summary: Change hub settings
@@ -639,6 +724,7 @@ paths:
                   oneOf: [{ $ref: '#/components/schemas/Place' }, { type: 'null' }]
                 statsEnabled: { type: boolean }
                 apodApiKey: { type: string, description: NASA API key for the picture of the day. Empty keeps the saved one. }
+                unsplashAccessKey: { type: string, description: Unsplash Access Key. Empty keeps the saved one. }
       responses:
         '200': { $ref: '#/components/responses/Ok' }
 
@@ -650,6 +736,58 @@ paths:
       security: [{ session: [] }]
       responses:
         '200': { $ref: '#/components/responses/Ok' }
+
+  /api/settings/sources/{id}:
+    put:
+      tags: [Settings]
+      summary: Turn a source on or off
+      description: >-
+        Admins only. Every source is on by default. One that is off is not offered when creating a
+        collection, cannot be browsed or imported from, and does not refresh the collections it
+        already filled (they keep their pictures); those routes answer 403 `source_disabled`.
+        Turning `uploads` off also stops uploading (the same as `uploadsEnabled`).
+      security: [{ session: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: commons } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [enabled], properties: { enabled: { type: boolean } } }
+      responses:
+        '200':
+          description: The new state
+          content:
+            application/json:
+              schema: { type: object, properties: { id: { type: string }, enabled: { type: boolean } } }
+        '400': { description: '`enabled` is missing or not a boolean' }
+        '404': { description: No such source }
+
+  /api/settings/unsplash/key:
+    delete:
+      tags: [Settings]
+      summary: Forget the Unsplash Access Key
+      description: Admins only. Unsplash collections stop getting new photos until a key is saved again.
+      security: [{ session: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+
+  /api/settings/unsplash/test:
+    post:
+      tags: [Settings]
+      summary: Test an Unsplash Access Key
+      description: Admins only. Without `accessKey` it uses the saved one; 400 when there is none.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { accessKey: { type: string } } }
+      responses:
+        '200':
+          description: '`ok: false` with `error` when Unsplash refused'
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean }, error: { type: string }, detail: { type: string } } }
 
   /api/settings/immich:
     delete:
@@ -676,6 +814,99 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: { ok: { type: boolean }, user: { type: string }, error: { type: string } } }
+
+  /api/settings/alerts:
+    get:
+      tags: [Settings]
+      summary: Low-battery alert settings
+      description: Admins only. The webhook URL is only returned here, not in `/api/settings`.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Alert settings, content: { application/json: { schema: { $ref: '#/components/schemas/AlertSettings' } } } }
+    put:
+      tags: [Settings]
+      summary: Change low-battery alert settings
+      description: |
+        Admins only. Every field is optional; only the ones sent change, and nothing is saved when one is invalid.
+        A frame alerts once when its battery drops to `threshold` or below, and can alert again only after climbing
+        back to `threshold` + 5. Changing the threshold fires nothing by itself: the next battery report decides.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean }
+                threshold: { type: integer, minimum: 5, maximum: 50 }
+                webhook: { type: string, description: 'http(s) URL, or empty for none' }
+      responses:
+        '200': { description: The saved settings, content: { application/json: { schema: { $ref: '#/components/schemas/AlertSettings' } } } }
+        '400': { description: Threshold outside 5–50 or a webhook that is not http(s) }
+
+  /api/settings/alerts/test:
+    post:
+      tags: [Settings]
+      summary: Send a test notification
+      description: |
+        Admins only. Sends a test through Web Push (to every subscribed device) and the webhook. The webhook gets a POST
+        with JSON `{ event, title, message, frame, level, threshold, url }` (`event: test`, `frame` and `level` null) and
+        the headers `Title` (RFC 2047 encoded when not ASCII), `Tags: battery` and `Click`. Failures go to the service log.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: What each channel did
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  push: { type: object, properties: { sent: { type: integer }, failed: { type: integer } } }
+                  webhook: { type: string, enum: [ok, none, error] }
+
+  /api/push/key:
+    get:
+      tags: [Settings]
+      summary: Web Push public key
+      description: The hub's VAPID public key (base64url), for `PushManager.subscribe`. Any signed-in user.
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Key, content: { application/json: { schema: { type: object, properties: { publicKey: { type: string } } } } } }
+
+  /api/push/subscribe:
+    post:
+      tags: [Settings]
+      summary: Receive low-battery alerts on this device
+      description: Any signed-in user. The body is `PushSubscription.toJSON()`. Subscribing again from the same browser updates it.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint, keys]
+              properties:
+                endpoint: { type: string, description: 'https URL of the browser push service' }
+                keys:
+                  type: object
+                  required: [p256dh, auth]
+                  properties:
+                    p256dh: { type: string, description: base64url, 65 bytes }
+                    auth: { type: string, description: base64url, 16 bytes }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { description: Missing fields, an endpoint that is not https, or keys of the wrong length }
+    delete:
+      tags: [Settings]
+      summary: Stop alerts on this device
+      description: Any signed-in user.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [endpoint], properties: { endpoint: { type: string } } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
 
   /api/places:
     get:
@@ -1233,6 +1464,34 @@ paths:
       responses:
         '200': { description: Schedules, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Assignment' } } } } }
 
+  /api/assignments/pause-all:
+    post:
+      tags: [Schedules]
+      summary: Pause every running schedule
+      description: With `until` (ms) they resume by themselves then; without, they stay paused until resumed. Schedules already paused are left as they are.
+      security: [{ session: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { until: { type: [integer, 'null'] } } }
+      responses:
+        '200': { description: Done }
+  /api/assignments/resume-all:
+    post:
+      tags: [Schedules]
+      summary: Resume every paused schedule
+      description: Oldest first. One that would change at the same minute as a running schedule of its frame stays paused.
+      security: [{ session: [] }]
+      responses:
+        '200':
+          description: How many were resumed, and the collections of those left paused
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resumed: { type: integer }
+                  skipped: { type: array, items: { type: string } }
   /api/assignments/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer } }
@@ -1252,12 +1511,15 @@ paths:
     patch:
       tags: [Schedules]
       summary: Pause or resume a schedule
-      description: A change that fell due while paused starts counting again from now. Resuming one that would clash is refused.
+      description: |
+        Pausing takes an optional `until` (ms, in the future, at most a year away): it then resumes by itself at that time
+        (or stays paused, with no end, if it would clash then). A change that fell due while paused starts counting again
+        from now. Resuming one that would clash is refused.
       security: [{ session: [] }]
       requestBody:
         content:
           application/json:
-            schema: { type: object, properties: { enabled: { type: boolean } } }
+            schema: { type: object, properties: { enabled: { type: boolean }, until: { type: [integer, 'null'] } } }
       responses:
         '200': { description: The schedule, content: { application/json: { schema: { $ref: '#/components/schemas/Assignment' } } } }
         '409': { description: It would change at the same minute as another schedule }
@@ -1712,7 +1974,7 @@ paths:
         `message` is in the request's language; `detail` is the service's technical text.
       security: [{ session: [] }]
       parameters:
-        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons] } }
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons, unsplash, gphotos] } }
       responses:
         '200':
           description: Entries
@@ -1738,7 +2000,7 @@ paths:
         attach to a bug report. Takes the same filters as the page.
       security: [{ session: [] }]
       parameters:
-        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons] } }
+        - { name: service, in: query, schema: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons, unsplash, gphotos] } }
         - { name: frame, in: query, schema: { type: integer }, description: Only this frame's failures }
         - { name: q, in: query, schema: { type: string }, description: Text to look for }
       responses:
@@ -1757,6 +2019,15 @@ components:
   parameters:
     FrameId: { name: id, in: path, required: true, schema: { type: integer } }
     ScheduleFrameId: { name: frameId, in: path, required: true, schema: { type: integer } }
+  requestBodies:
+    PauseUntil:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              until: { type: [integer, 'null'], description: 'End of the pause (ms), in the future and at most a year away. Null or left out: no end, paused until resumed' }
   responses:
     Ok:
       description: Done
@@ -1784,6 +2055,12 @@ components:
     Role:
       type: string
       enum: [admin, member]
+    AlertSettings:
+      type: object
+      properties:
+        enabled: { type: boolean, description: On by default }
+        threshold: { type: integer, minimum: 5, maximum: 50, description: 'Percent; default 20' }
+        webhook: { type: string, description: 'http(s) URL, or empty' }
     InviteLink:
       type: object
       properties:
@@ -1832,10 +2109,15 @@ components:
         diagonalInferred: { type: boolean }
         appearance: { $ref: '#/components/schemas/FrameAppearance' }
         battery: { type: [integer, 'null'] }
+        batteryLowSince:
+          type: [integer, 'null']
+          description: When the battery last crossed the low-battery threshold (ms). Null while above it, after it climbed back to threshold + 5, or when alerts are off.
         online: { type: boolean }
         lastSeen: { type: [integer, 'null'] }
         mode: { type: string, enum: [push, pull] }
         nextWake: { type: [integer, 'null'] }
+        paused: { type: boolean, description: 'Paused: no schedule runs and some were paused with the Canvas' }
+        pausedUntil: { type: [integer, 'null'], description: 'While paused, when the first of them resumes by itself (ms); null with no end or when not paused' }
         upstreamToken: { type: string, description: The frame's token for device endpoints }
         wakeModel: { type: string, enum: [ble, cloud, scheduled-pull, notify] }
         capabilities:
@@ -1932,12 +2214,14 @@ components:
             frameId: { type: integer }
             nextChange: { type: [integer, 'null'], description: 'When it changes next (ms); null = as soon as possible' }
             lastChange: { type: [integer, 'null'] }
+            pausedUntil: { type: [integer, 'null'], description: 'Paused (enabled false) until this time (ms), when it resumes by itself; null = until resumed by hand' }
+            pausedWithCanvas: { type: boolean, description: 'Paused by pausing its Canvas: resuming the Canvas resumes it' }
     CollectionType:
       type: string
-      enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod, commons]
+      enum: [manual, immich_album, immich_person, immich_favorites, immich_smart, immich_memories, ai, apod, commons, unsplash, gphotos, weather]
     CollectionConfig:
       type: object
-      description: 'What an Immich collection follows: `albumId`, `personIds`, or `query` for smart search.'
+      description: 'What an Immich collection follows: `albumId`, `personIds`, or `query` for smart search. A `gphotos` collection: `url`, the link of a shared album.'
       additionalProperties: true
     Collection:
       type: object
@@ -1957,10 +2241,10 @@ components:
       type: object
       properties:
         id: { type: integer }
-        service: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons] }
+        service: { type: string, enum: [immich, canvas, switchbot, ai, weather, apod, commons, unsplash, gphotos] }
         action:
           type: string
-          enum: [collection_sync, ai_generation, ai_test, weather_test, weather_check, weather_preview, photo_label, schedule, pull, status, immich_test, request]
+          enum: [collection_sync, ai_generation, ai_test, weather_test, weather_check, weather_preview, photo_label, schedule, pull, status, immich_test, unsplash_test, request]
           description: What the hub was doing
         context: { type: [string, 'null'], description: 'For a request from the app: method and route' }
         frameId: { type: [integer, 'null'] }

@@ -76,22 +76,32 @@ describe('drawCaption', () => {
     );
     const { px } = await pixels(out);
     const margin = Math.round(1200 * 0.04);
-    // White on both sides of the bottom (a long text makes the plate nearly as wide as the picture)...
-    expect(white(px(margin + 40, 1600 - margin - 5))).toBe(true);
-    expect(white(px(1200 - margin - 80, 1600 - margin - 40))).toBe(true);
-    // ...under the margin it is the photo, and the top of the picture too.
-    expect(white(px(600, 1600 - 5))).toBe(false);
-    expect(white(px(600, 100))).toBe(false);
-    // Text is cut to a few lines: the plate stays in the lower half.
-    expect(white(px(margin + 5, 800))).toBe(false);
+    // The veil darkens the whole bottom edge, the top of the picture stays as it was.
+    expect(px(1200 - 5, 1600 - 5).every((c) => c < 0xd5 * 0.25 + 3)).toBe(true);
+    expect(px(600, 100)).toEqual([0x3a, 0x7b, 0xd5]);
+    // White text across the lower part (a long text runs nearly the width of the picture)...
+    const textIn = async (top: number, height: number) => {
+      const { data } = await sharp(out).extract({ left: margin, top, width: 1200 - 2 * margin, height }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let n = 0;
+      for (let i = 0; i < data.length; i += 3) if (white([data[i], data[i + 1], data[i + 2]])) n++;
+      return n;
+    };
+    expect(await textIn(1600 - 500, 500 - margin)).toBeGreaterThan(1000);
+    // ...but cut to a few lines: none in the upper half.
+    expect(await textIn(0, 800)).toBe(0);
   });
 
-  it('makes the plate only as wide as a short title', async () => {
-    const out = await drawCaption(await blue(1200, 1600), { title: 'La pista roja' }, 1200, 1600, DEFAULT_PILL);
-    const { px } = await pixels(out);
-    const margin = Math.round(1200 * 0.04);
-    expect(white(px(margin + 40, 1600 - margin - 20))).toBe(true);
-    expect(white(px(1200 - margin - 40, 1600 - margin - 20))).toBe(false);
+  it('takes a thinner veil for a short title than for a long text', async () => {
+    const reach = async (caption: Parameters<typeof drawCaption>[1]) => {
+      const { px } = await pixels(await drawCaption(await blue(1200, 1600), caption, 1200, 1600, DEFAULT_PILL));
+      let y = 0;
+      while (y < 1600 && px(1200 - 5, y)[2] === 0xd5) y++;
+      return 1600 - y;
+    };
+    const short = await reach({ title: 'La pista roja' });
+    const long = await reach({ title: 'La pista roja', text: 'Una carretera de montaña que sube entre pinos hasta el puerto. '.repeat(5) });
+    expect(short).toBeGreaterThan(100);
+    expect(long).toBeGreaterThan(short + 100);
   });
 
   it('renders a plate through the pipeline at the panel size', async () => {

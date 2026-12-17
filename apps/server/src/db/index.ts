@@ -289,6 +289,44 @@ export const migrations: string[] = [
   );
   DELETE FROM settings WHERE key = 'simulators';
   `,
+  // v19: uploads with no date of their own were dated the moment they were added (#82). Clear those
+  // dates: a date label then shows nothing. AI pictures and weather reports keep theirs (when made).
+  `
+  UPDATE images SET taken_at = NULL
+  WHERE source = 'local' AND taken_at IS NOT NULL AND abs(taken_at - created_at) < 1000
+    AND coalesce(original_name, '') NOT GLOB 'ai-*' AND coalesce(original_name, '') NOT GLOB 'weather-*';
+  `,
+  // v20: Canvases can be put in any order (Mis Canvas › Ordenar). They start in the order they were added.
+  `
+  ALTER TABLE frames ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+  UPDATE frames SET position = id;
+  `,
+  // v21: a paused schedule can resume by itself at a set time (#91); NULL = paused until resumed by
+  // hand (or running). paused_with_canvas: paused by pausing its Canvas, so resuming the Canvas brings
+  // it back (and not one kept aside by hand).
+  `
+  ALTER TABLE assignments ADD COLUMN paused_until INTEGER;
+  ALTER TABLE assignments ADD COLUMN paused_with_canvas INTEGER NOT NULL DEFAULT 0;
+  `,
+  // v22: low-battery alerts (#92). battery_low_since: when the battery first dropped under the
+  // threshold (NULL = not low, or already recovered), so one alert goes out per low spell.
+  // push_subscriptions: browser Web Push endpoints, one row per browser, removed with their user
+  // (user_id is NULL with AUTH_DISABLED, where the implicit admin has no users row).
+  `
+  ALTER TABLE frames ADD COLUMN battery_low_since INTEGER;
+  CREATE TABLE push_subscriptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
+  // v23: a schedule can have a name of its own (renamed from its page); NULL = its collection's name.
+  `
+  ALTER TABLE assignments ADD COLUMN name TEXT;
+  `,
 ];
 
 function migrate(sqlite: Database.Database) {

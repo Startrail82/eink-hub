@@ -24,6 +24,17 @@ function aspectOf(f: Frame) {
   return f.orientation === 'landscape' ? l / s : s / l;
 }
 
+/**
+ * A crop area we can use, or null. Before the cropper has a size (an image that is already
+ * loaded when it mounts, measured at 0×0) react-easy-crop reports NaN; fed back as zoom or as
+ * the initial area, NaN never equals itself and the cropper re-renders forever (#78).
+ */
+function usableArea(a: Crop | null | undefined): Crop | null {
+  if (!a) return null;
+  const ok = [a.x, a.y, a.w, a.h].every(Number.isFinite) && a.w > 0 && a.h > 0;
+  return ok ? a : null;
+}
+
 export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId: number | null; open: boolean; onClose: () => void; defaultFrameId?: number }) {
   const { t } = useI18n();
   const frames = useFrames();
@@ -38,6 +49,8 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Crop | null>(null);
+  // Where the cropper starts: the saved crop, read once per image and Canvas (not the live area).
+  const [initialArea, setInitialArea] = useState<Crop | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
 
@@ -47,16 +60,26 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
     if (!frameId && frames.data?.length) setFrameId(defaultFrameId ?? frames.data[0].id);
   }, [frames.data, frameId, defaultFrameId]);
 
-  // Load any saved crop for this image+frame aspect.
+  // Start each image+Canvas from scratch, then load any saved crop for that aspect.
   useEffect(() => {
     if (!open || !imageId || !frame) return;
     setPreview(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setArea(null);
+    setInitialArea(null);
+    let current = true;
     api.get<{ crop: Crop | null }>(`/api/images/${imageId}/crop?frameId=${frame.id}`).then((r) => {
-      if (r.crop) {
+      const saved = usableArea(r.crop);
+      if (current && saved) {
         setMode('crop');
-        setArea(r.crop);
+        setArea(saved);
+        setInitialArea(saved);
       }
     });
+    return () => {
+      current = false;
+    };
   }, [open, imageId, frame?.id]);
 
   useEffect(() => setPreview(null), [mode, bg, area, showDate, showLocation, hideHome, weather, showText, frame?.id]);
@@ -105,7 +128,16 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
     },
   );
 
-  const onCropComplete = (pct: Area) => setArea({ x: pct.x / 100, y: pct.y / 100, w: pct.width / 100, h: pct.height / 100 });
+  const onCropComplete = (pct: Area) => {
+    const next = usableArea({ x: pct.x / 100, y: pct.y / 100, w: pct.width / 100, h: pct.height / 100 });
+    if (next) setArea(next);
+  };
+  const onCropChange = (c: { x: number; y: number }) => Number.isFinite(c.x) && Number.isFinite(c.y) && setCrop(c);
+  const onZoomChange = (z: number) => Number.isFinite(z) && setZoom(z);
+  const initialPct = useMemo(
+    () => (initialArea ? { x: initialArea.x * 100, y: initialArea.y * 100, width: initialArea.w * 100, height: initialArea.h * 100 } : undefined),
+    [initialArea],
+  );
 
   return (
     <Modal open={open} onClose={onClose} title={t('send.title')} wide={mode === 'crop' ? true : 'md'}>
@@ -135,14 +167,15 @@ export function SendDialog({ imageId, open, onClose, defaultFrameId }: { imageId
             {mode === 'crop' && frame && imageId ? (
               <div className="relative h-[52dvh] overflow-hidden rounded-3xl bg-[#2a2926]">
                 <Cropper
+                  key={`${imageId}-${frame.id}-${initialArea ? 'saved' : 'new'}`}
                   image={`/api/images/${imageId}/preview`}
                   crop={crop}
                   zoom={zoom}
                   aspect={aspectOf(frame)}
-                  onCropChange={setCrop}
-                  onZoomChange={setZoom}
+                  onCropChange={onCropChange}
+                  onZoomChange={onZoomChange}
                   onCropComplete={onCropComplete}
-                  initialCroppedAreaPercentages={area ? { x: area.x * 100, y: area.y * 100, width: area.w * 100, height: area.h * 100 } : undefined}
+                  initialCroppedAreaPercentages={initialPct}
                   objectFit="contain"
                 />
               </div>

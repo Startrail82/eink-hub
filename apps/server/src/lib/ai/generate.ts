@@ -214,7 +214,7 @@ export async function generateFor(ctx: Ctx, collectionId: number): Promise<boole
     if (!prompt) throw new AiError('The prompt came out empty', { key: 'ai_prompt_empty' });
     const buf = await generateImage(provider, prompt, { ...sizeFor(cfg, frame), negative: cfg.negative });
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-    const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`);
+    const img = await saveLocalUpload(ctx.db, buf, `ai-${c.id}-${stamp}.png`, { takenAt: Date.now() });
     addItems(ctx.db, c.id, [img.id]);
     saveState(ctx.db, c.id, { seen: itemId ? [...state.seen, itemId] : state.seen, lastGenerated: Date.now() });
     setStatus(ctx.db, c.id, null);
