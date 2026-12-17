@@ -45,7 +45,7 @@ To keep a Canvas on its picture for a while (a party, a holiday), press **Pause*
 
 Changes less than 12 hours apart cost battery on battery-powered frames; the form warns you. Twice a day, 12 hours apart, is fine.
 
-![A new schedule: the Canvas, the collection, when it changes and a date label](/screenshots/add-schedule.gif)
+![A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes](/screenshots/add-schedule.gif)
 
 ### Several schedules on one frame
 

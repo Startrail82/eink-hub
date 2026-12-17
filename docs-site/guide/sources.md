@@ -4,7 +4,7 @@ A **source** is where the pictures of your collections come from. Each one is se
 
 ## The sources
 
-Settings lists them in three groups, and **New collection** offers them in the same order: **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather report).
+Settings lists them in three groups, and **New collection** offers them in the same order (with the ones that are turned off or not set up at the end): **Your photos** (Uploads, Immich, Google Photos), **Photos from the internet**, which renew themselves every day (the two pictures of the day, Unsplash), and **Made by the hub** (AI images, the weather report).
 
 | Source | What it does | Set up | [Collections](/guide/schedules#collections) |
 | --- | --- | --- | --- |

@@ -68,9 +68,9 @@ features:
 
 <div class="screenshots">
 
-![A new collection from AI images: pick the source, name it and describe the pictures](/screenshots/new-collection.gif)
+![A new collection: pick the weather report source, name it and watch the preview follow the settings](/screenshots/new-collection.gif)
 
-![A new schedule: the Canvas, the collection, when it changes and a date label](/screenshots/add-schedule.gif)
+![A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes](/screenshots/add-schedule.gif)
 
 </div>
 

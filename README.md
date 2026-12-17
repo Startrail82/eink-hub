@@ -31,8 +31,8 @@ Self-hosted control center for e-ink photo frames, with **Immich** integration. 
 ![Adding a Canvas: Add Canvas, Add Canvas manually, a kind of frame, a name](docs-site/public/screenshots/add-canvas.gif)
 
 <p>
-  <img src="docs-site/public/screenshots/new-collection.gif" alt="A new collection from AI images: pick the source, name it and describe the pictures" width="49%" />
-  <img src="docs-site/public/screenshots/add-schedule.gif" alt="A new schedule: the Canvas, the collection, when it changes and a date label" width="49%" />
+  <img src="docs-site/public/screenshots/new-collection.gif" alt="A new collection: pick the weather report source, name it and watch the preview follow the settings" width="49%" />
+  <img src="docs-site/public/screenshots/add-schedule.gif" alt="A new schedule: the Canvas, the collection, when it changes and a label with the date, title and text, then its page with the coming changes" width="49%" />
 </p>
 
 ## Quick start
