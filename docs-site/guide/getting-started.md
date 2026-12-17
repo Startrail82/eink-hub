@@ -28,7 +28,7 @@ Open the collection, tap a photo and press **Send**, then pick the frame. The pr
 
 ## Give the frame a schedule
 
-Under **Schedule**, choose the collection, when the frame changes and, if you like, a [label](/guide/labels) with the date, place or weather.
+Under **Schedule**, choose the frame, the collection and when the picture changes.
 
 [Schedules](/guide/schedules)
 
