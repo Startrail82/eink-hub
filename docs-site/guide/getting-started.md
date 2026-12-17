@@ -32,23 +32,11 @@ Under **Schedule**, choose the collection, when the frame changes and, if you li
 
 [Schedules](/guide/schedules)
 
-## Set the location and the weather
-
-Set where the hub (and each Canvas, if it hangs elsewhere) is, for the weather and the place in labels and AI prompts. The weather works out of the box.
-
-[Location](/guide/locations) · [Weather source](/guide/weather-report#weather-source)
-
 ## Invite the others
 
 Everyone at home can have an account and sign in with a password or a passkey.
 
 [Users & passkeys](/guide/users)
-
-## Wake BLOOMIN8 frames
-
-The hub or your phone can wake a sleeping BLOOMIN8 over Bluetooth, so a new photo shows at once.
-
-[Bluetooth wake](/guide/bluetooth)
 
 ## When something fails
 
