@@ -91,7 +91,7 @@ async function makeReport(ctx: Ctx, collectionId: number, frame?: Frame): Promis
     const cfg = reportConfig(c);
     const buf = await buildReport(ctx, c, cfg, undefined, cfg.orientation ?? undefined, frame);
     const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-    const img = await saveLocalUpload(ctx.db, buf, `weather-${c.id}-${stamp}.png`);
+    const img = await saveLocalUpload(ctx.db, buf, `weather-${c.id}-${stamp}.png`, { takenAt: Date.now() });
     addItems(ctx.db, c.id, [img.id]);
     ctx.db.update(schema.collections).set({ lastSync: Date.now(), syncError: null }).where(eq(schema.collections.id, c.id)).run();
     await prune(ctx.db, c.id, cfg.keep);

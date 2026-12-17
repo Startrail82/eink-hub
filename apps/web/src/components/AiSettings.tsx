@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, type AiProvider, type AiProviderField, type AiSettings as AiSettingsData, type AiTestResult } from '../lib/api';
 import { useAction } from '../lib/hooks';
 import { useI18n, type MsgKey } from '../i18n';
-import { Button, Card, Field, inputClass, useConfirm } from './ui';
+import { Button, Field, inputClass, useConfirm } from './ui';
 import { Select } from './Select';
 import { TagChip } from './AiCollection';
 import { ErrorDetail } from './ErrorDetail';
@@ -208,9 +208,8 @@ export function AiSettings() {
   const advanced = current?.fields.filter((f) => f.advanced) ?? [];
 
   return (
-    <Card className="p-6">
-      <h2 className="text-lg font-bold">{t('ai.title')}</h2>
-      <p className="mt-1 text-sm text-muted">{t('ai.hint')}</p>
+    <>
+      <p className="text-sm text-muted">{t('ai.hint')}</p>
       <div className="mt-5 space-y-4">
         <Field label={t('ai.provider')} group>
           <Select
@@ -293,6 +292,6 @@ export function AiSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }

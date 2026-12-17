@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { AboutLinks, UpdateNotice } from './About';
 import { useI18n } from '../i18n';
 import { cx } from './ui';
+import { BatteryPopup } from './BatteryPopup';
 import { useIsAdmin, useMe } from '../lib/me';
 
 const allNav = [
@@ -172,6 +173,7 @@ export function Layout({ authDisabled }: { authDisabled: boolean }) {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-12">
         <Outlet />
+        <BatteryPopup />
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-line/70 bg-surface/95 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur md:hidden">

@@ -2,19 +2,23 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CheckCircle2, Images, ShieldCheck, SlidersHorizontal, Trash2, Users, XCircle } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, type Place } from '../lib/api';
+import { api, sourceGroups, type Place, type WeatherSettings as WeatherSettingsData } from '../lib/api';
 import { LocationPicker } from '../components/LocationPicker';
 import { WeatherSettings } from '../components/WeatherSettings';
-import { useAction, useSettings } from '../lib/hooks';
+import { useAction, useSettings, useSources } from '../lib/hooks';
+import { SourcePanel } from '../components/SourcePanel';
+import { sourceIcon } from '../components/NewCollection';
 import { AboutLinks, UpdateNotice } from '../components/About';
 import { languages, useI18n, type Lang, type MsgKey } from '../i18n';
+import { NotificationSettings } from '../components/NotificationSettings';
 import { AiSettings } from '../components/AiSettings';
 import { AccountSettings, PasskeySettings, UsersSettings } from '../components/Accounts';
 import { useIsAdmin, useMe } from '../lib/me';
 
 const IMMICH_PERMISSIONS_URL = 'https://yayitazale.github.io/eink-hub/guide/immich#api-key-permissions';
 const NASA_API_URL = 'https://api.nasa.gov/';
-import { Button, Card, Field, SectionTitle, Segmented, Spinner, Toggle, cx, fieldWidth, inputClass, useConfirm, useToast } from '../components/ui';
+const UNSPLASH_DEVELOPERS_URL = 'https://unsplash.com/developers';
+import { Button, Card, Field, Pill, SectionTitle, Segmented, Spinner, Toggle, cx, fieldWidth, inputClass, useConfirm, useToast } from '../components/ui';
 import { Select } from '../components/Select';
 import { ErrorDetail } from '../components/ErrorDetail';
 
@@ -98,9 +102,8 @@ function ImmichSettings() {
   const [before, after = ''] = t('settings.immich_hint', { link: '\u0000' }).split('\u0000');
 
   return (
-    <Card className="p-6">
-      <h2 className="text-lg font-bold">Immich</h2>
-      <p className="mt-1 text-sm text-muted">
+    <>
+      <p className="text-sm text-muted">
         {before}
         <a href={IMMICH_PERMISSIONS_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
           {t('settings.immich_hint_link')}
@@ -155,7 +158,7 @@ function ImmichSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -209,23 +212,20 @@ const formatBytes = (n: number) => {
   return `${n < 10 && i ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 };
 
-/** Settings → Photo sources → Uploads: allow uploading or not, how much it takes, and delete them all. */
+/** Settings → Photo sources → Uploads: how much the uploads take, and delete them all. */
 function UploadsSettings() {
   const { t } = useI18n();
   const confirm = useConfirm();
   const usage = useQuery({ queryKey: ['uploads-usage'], queryFn: () => api.get<{ enabled: boolean; count: number; bytes: number }>('/api/settings/uploads') });
-  const toggle = useAction((on: boolean) => api.put('/api/settings', { uploadsEnabled: on }), { invalidate: [['settings'], ['uploads-usage'], ['sources']] });
   const wipe = useAction(() => api.del('/api/settings/uploads/items'), {
     success: t('settings.uploads_deleted'),
     invalidate: [['uploads-usage'], ['collections'], ['images'], ['sources']],
   });
   const count = usage.data?.count ?? 0;
   return (
-    <Card className="p-6">
-      <h2 className="text-lg font-bold">{t('sources.name.uploads')}</h2>
-      <p className="mt-1 text-sm text-muted">{t('settings.uploads_hint')}</p>
+    <>
+      <p className="text-sm text-muted">{t('settings.uploads_hint')}</p>
       <div className="mt-5 space-y-4">
-        <Toggle label={t('settings.uploads_toggle')} checked={usage.data?.enabled ?? true} onChange={(on) => toggle.mutate(on)} />
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
           <span className="font-semibold">{t('settings.uploads_usage')}</span>
           <span className="text-muted">{usage.data ? t('settings.uploads_usage_value', { count, size: formatBytes(usage.data.bytes) }) : '…'}</span>
@@ -245,7 +245,7 @@ function UploadsSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -260,9 +260,8 @@ function ApodSettings() {
   // The link sits wherever each language puts `{link}` in the sentence.
   const [before, after = ''] = t('apod.settings_hint', { link: '\u0000' }).split('\u0000');
   return (
-    <Card className="p-6">
-      <h2 className="text-lg font-bold">{t('sources.name.apod')}</h2>
-      <p className="mt-1 text-sm text-muted">
+    <>
+      <p className="text-sm text-muted">
         {before}
         <a href={NASA_API_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
           api.nasa.gov
@@ -284,7 +283,116 @@ function ApodSettings() {
           )}
         </div>
       </div>
-    </Card>
+    </>
+  );
+}
+
+/** Settings → Photo sources → Unsplash: the Access Key that Unsplash collections need. */
+function UnsplashSettings() {
+  const { t } = useI18n();
+  const settings = useSettings();
+  const [key, setKey] = useState('');
+  const [test, setTest] = useState<{ ok: boolean; error?: string; detail?: string } | null>(null);
+  const keySet = !!settings.data?.unsplashAccessKeySet;
+  const save = useAction(() => api.put('/api/settings', { unsplashAccessKey: key }), { success: t('unsplash.key_saved'), invalidate: [['settings'], ['sources']] });
+  const runTest = useAction(() => api.post<{ ok: boolean; error?: string; detail?: string }>('/api/settings/unsplash/test', { accessKey: key || undefined }), { invalidate: [] });
+  const remove = useAction(() => api.del('/api/settings/unsplash/key'), { success: t('unsplash.key_removed'), invalidate: [['settings'], ['sources']] });
+  // The link sits wherever each language puts `{link}` in the sentence.
+  const [before, after = ''] = t('unsplash.settings_hint', { link: '\u0000' }).split('\u0000');
+  return (
+    <>
+      <p className="text-sm text-muted">
+        {before}
+        <a href={UNSPLASH_DEVELOPERS_URL} target="_blank" rel="noreferrer" className="font-semibold underline hover:text-ink">
+          unsplash.com/developers
+        </a>
+        {after}
+      </p>
+      <div className="mt-5 space-y-4">
+        <Field label={t('unsplash.key')} hint={keySet ? t('settings.immich_key_set') : undefined}>
+          <input className={cx(inputClass, fieldWidth)} type="password" placeholder={keySet ? '••••••••' : ''} value={key} onChange={(e) => setKey(e.target.value)} />
+        </Field>
+        {test && (
+          <p className={`flex items-center gap-2 text-sm font-medium ${test.ok ? 'text-leaf' : 'text-red-600'}`}>
+            {test.ok ? <CheckCircle2 className="size-4 shrink-0" /> : <XCircle className="size-4 shrink-0" />}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{test.ok ? t('unsplash.key_ok') : test.error}</span>
+          </p>
+        )}
+        {test && !test.ok && <ErrorDetail detail={test.detail} />}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" loading={save.isPending} disabled={!key.trim()} onClick={() => save.mutate(undefined, { onSuccess: () => setKey('') })}>
+            {t('common.save')}
+          </Button>
+          <Button loading={runTest.isPending} disabled={!key.trim() && !keySet} onClick={() => runTest.mutate(undefined, { onSuccess: setTest })}>
+            {t('settings.immich_test')}
+          </Button>
+          {keySet && (
+            <Button variant="danger" className="sm:ml-auto" loading={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: () => setTest(null) })}>
+              {t('unsplash.key_remove')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** How each source with a block of its own is set up, by source id. A source not here has nothing to set up. */
+const sourceSettings: Record<string, () => ReactNode> = {
+  uploads: () => <UploadsSettings />,
+  immich: () => <ImmichSettings />,
+  ai: () => <AiSettings />,
+  apod: () => <ApodSettings />,
+  unsplash: () => <UnsplashSettings />,
+  // One weather service for the whole Hub: the weather report uses it, and so do labels and prompts.
+  weather: () => <WeatherSettings />,
+};
+
+/**
+ * Settings → Photo sources: the sources in their groups, in the order the server lists them. One
+ * opens at a time; the open one is in the URL (`?tab=sources&source=immich`), so a link can open it.
+ */
+function SourcesTab() {
+  const { t } = useI18n();
+  const sources = useSources();
+  const settings = useSettings();
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('source');
+  const toggle = (id: string) => setParams(openId === id ? { tab: 'sources' } : { tab: 'sources', source: id }, { replace: true });
+  const usage = useQuery({ queryKey: ['uploads-usage'], queryFn: () => api.get<{ count: number; bytes: number }>('/api/settings/uploads') });
+  const weather = useQuery({ queryKey: ['settings', 'weather'], queryFn: () => api.get<WeatherSettingsData>('/api/settings/weather') });
+  if (sources.isLoading) return <Spinner />;
+  const setUp = <Pill tone="ok">{t('settings.source_configured')}</Pill>;
+  // How a source stands when it is on and set up; most say nothing.
+  const ready: Record<string, ReactNode> = {
+    uploads: usage.data && usage.data.count > 0 && <Pill>{t('settings.uploads_usage_value', { count: usage.data.count, size: formatBytes(usage.data.bytes) })}</Pill>,
+    immich: setUp,
+    ai: setUp,
+    unsplash: setUp,
+    apod: settings.data && !settings.data.apodApiKeySet && <Pill>DEMO_KEY</Pill>,
+    weather: weather.data && <Pill tone="ok">{weather.data.providers.find((p) => p.id === weather.data.provider)?.name ?? weather.data.provider}</Pill>,
+  };
+  const list = (sources.data ?? []).filter((s) => sourceIcon(s.id));
+  return (
+    <>
+      {sourceGroups.map((g) => {
+        const inGroup = list.filter((s) => s.group === g);
+        if (!inGroup.length) return null;
+        return (
+          <section key={g} className="space-y-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 px-1">
+              <h2 className="text-[11px] font-bold tracking-[0.12em] text-ink-2 uppercase">{t(`settings.group_${g}` as MsgKey)}</h2>
+              <p className="text-xs text-muted">{t(`settings.group_${g}_hint` as MsgKey)}</p>
+            </div>
+            {inGroup.map((s) => (
+              <SourcePanel key={s.id} source={s} open={openId === s.id} onToggle={() => toggle(s.id)} ready={ready[s.id]}>
+                {sourceSettings[s.id]?.()}
+              </SourcePanel>
+            ))}
+          </section>
+        );
+      })}
+    </>
   );
 }
 
@@ -337,10 +445,10 @@ export function SettingsPage() {
       {tab === 'general' && (
         <div className="grid max-w-2xl gap-6">
           <LanguageSettings />
+          <NotificationSettings />
           {admin && (
             <>
               <HubLocationSettings />
-              <WeatherSettings />
               <HubSettings />
               <StatsSettings />
             </>
@@ -354,11 +462,11 @@ export function SettingsPage() {
       )}
       {tab === 'sources' && admin && (
         <div className="grid max-w-2xl gap-6">
-          <p className="text-sm text-muted">{t('settings.sources_hint')}</p>
-          <UploadsSettings />
-          <ImmichSettings />
-          <AiSettings />
-          <ApodSettings />
+          <div className="space-y-1 text-sm text-muted">
+            <p>{t('settings.sources_hint')}</p>
+            <p>{t('settings.sources_enabled_hint')}</p>
+          </div>
+          <SourcesTab />
         </div>
       )}
       {tab === 'security' && accounts && (

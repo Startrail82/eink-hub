@@ -236,6 +236,13 @@ describe('offline places for uploads', () => {
     const without = await saveLocalUpload(db, await photo(false), 'plain.jpg');
     expect([without.city, without.country]).toEqual(['', '']);
   });
+  it('leaves an upload with no date of its own undated, not dated today', async () => {
+    const plain = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#123456' } }).jpeg().toBuffer();
+    expect((await saveLocalUpload(db, plain, 'screenshot.jpg')).takenAt).toBeNull();
+    // A source that knows when its picture is from still sets it.
+    const made = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#654321' } }).png().toBuffer();
+    expect((await saveLocalUpload(db, made, 'ai-1-202612101200.png', { takenAt: 1234 })).takenAt).toBe(1234);
+  });
   it('names the place of an older upload the first time the caption needs it', async () => {
     const up = await saveLocalUpload(db, await photo(), 'older.jpg');
     db.update(schema.images).set({ city: null, country: null }).where(eq(schema.images.id, up.id)).run();

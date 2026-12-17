@@ -4,7 +4,7 @@ An **AI collection** fills itself with pictures drawn by an image generator: a c
 
 ## 1. Connect a generator
 
-Open **Settings > Photo sources** (admins only); the AI block is under Uploads and Immich. One connection is used by the whole Hub.
+Open **Settings > Photo sources > AI images** (admins only), in the **Made by the hub** group. One connection is used by the whole Hub.
 
 Pick the **Service**:
 
@@ -61,8 +61,6 @@ In **Collections**, press **New collection**, choose **AI images** as the photo 
 - **A fixed prompt.** The same description every time. The result still differs from picture to picture.
 - **An RSS feed.** Each picture is made from the newest feed item that has not been drawn yet. When all items were drawn, it starts again with the newest. Leave the prompt empty for a cartoon of the headline, or write your own with `{title}` and `{description}`. RSS 2.0 and Atom feeds are supported.
 
-![A new collection from AI images: pick the source, name it and describe the pictures](/screenshots/new-collection.gif)
-
 ### Placeholders
 
 A prompt can contain placeholders. Each time a picture is made, the Hub replaces them with their current value. In the collection's settings they are listed under the prompt in fold-out groups (random choice, date and time, location and weather, and for RSS the feed item); click one to add it to the prompt where the cursor is.
@@ -76,13 +74,13 @@ A prompt can contain placeholders. Each time a picture is made, the Hub replaces
 | `{title}` | RSS only: the headline of the feed item | |
 | `{description}` | RSS only: the summary of the feed item, up to 500 characters | |
 | `{place}` | Where the Canvas is: its location from the place list, with region and country, in English | `Lasarte, Basque Country, Spain` |
-| `{condition}` | The [weather](/guide/locations#weather) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
+| `{condition}` | The [weather](/guide/weather-report#weather-source) at the Canvas when the picture is made, in English | `clear sky`, `partly cloudy sky`, `overcast sky`, `fog`, `drizzle`, `rain`, `heavy rain`, `snow`, `heavy snow`, `thunderstorm` |
 | `{temperature}` | The temperature then, in degrees Celsius | `12°C` |
 | `{daypart}` | The part of the day, from the sun at the Canvas: dawn and dusk are the 45 minutes either side of sunrise and sunset | `night`, `dawn`, `morning`, `afternoon`, `dusk`, `evening` |
 | `{sunrise}` | Today's sunrise at the Canvas, local time | `08:02` |
 | `{sunset}` | Today's sunset at the Canvas, local time | `17:44` |
 
-The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the source chosen under **Settings > Weather**. Once the prompt uses a date, time or weather placeholder, **Picture for (hours ahead)** shows under the placeholders: 0 is the moment the picture is made, and up to 47 makes it for later, like the [weather on the photo](/guide/schedules#weather-in-the-label). A picture made at 01:00 for the whole day can use 12 to be made for 13:00: `{date}`, `{time}`, `{season}` and every weather placeholder (`{daypart}`, `{sunrise}` and `{sunset}` included) are then those of 13:00 and of that day. `{place}` and the feed item do not change.
+The place and the weather are for the location of the first Canvas showing the collection, or the hub's location when that Canvas has none; the weather comes from the service chosen under **Settings > Photo sources > Weather**. Once the prompt uses a date, time or weather placeholder, **Picture for (hours ahead)** shows under the placeholders: 0 is the moment the picture is made, and up to 47 makes it for later, like the [weather on the photo](/guide/labels#weather-in-the-label). A picture made at 01:00 for the whole day can use 12 to be made for 13:00: `{date}`, `{time}`, `{season}` and every weather placeholder (`{daypart}`, `{sunrise}` and `{sunset}` included) are then those of 13:00 and of that day. `{place}` and the feed item do not change.
 
 If the prompt uses `{place}` or a weather placeholder and there is no location, or the weather source does not answer, no picture is made and the collection shows why; the Hub tries again a few minutes later.
 

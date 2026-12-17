@@ -1,9 +1,9 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { schema, type DB } from '../db/index.js';
-import type { Collection } from '../db/schema.js';
+import type { Collection, Image } from '../db/schema.js';
 import { HttpError, type Ctx } from './context.js';
 import { deleteImage } from './images.js';
-import { fillOf } from './sources/index.js';
+import { assertSourceEnabled, fillOf, sourceOf, typeEnabled } from './sources/index.js';
 
 export function getCollection(db: DB, id: number): Collection {
   const c = db.select().from(schema.collections).where(eq(schema.collections.id, id)).get();
@@ -46,6 +46,8 @@ export function addItems(db: DB, collectionId: number, imageIds: number[]) {
 export async function syncCollection(ctx: Ctx, c: Collection) {
   const source = fillOf(c.type);
   if (!source) return c;
+  // A source the admin turned off fetches nothing: its collections keep the pictures they have.
+  assertSourceEnabled(ctx.db, sourceOf(c.type)!.id);
   // A slow source (AI) carries on in the background; the answer is the collection as it is now.
   if (source.background) void source.refresh(ctx, c);
   else await source.refresh(ctx, c);
@@ -62,7 +64,7 @@ export { memoriesDay } from './sources/immich.js';
 export async function prepareCollection(ctx: Ctx, collectionId: number) {
   const c = ctx.db.select().from(schema.collections).where(eq(schema.collections.id, collectionId)).get();
   const source = c && fillOf(c.type);
-  if (!c || !source || source.generated || source.background || !needsSync(c)) return;
+  if (!c || !source || source.generated || source.background || !typeEnabled(ctx.db, c.type) || !needsSync(c)) return;
   await syncCollection(ctx, c);
 }
 
@@ -84,6 +86,16 @@ export async function prune(db: DB, collectionId: number, keep: number) {
     .all()
     .map((r) => r.img)
     .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id);
+  await dropItems(db, collectionId, members.slice(keep));
+  refreshCount(db, collectionId);
+}
+
+/**
+ * Take pictures out of an automatic collection, except one that is on a frame (or queued for it). A
+ * picture leaves only this collection; it is deleted when no other collection holds it (someone may
+ * have added a favourite to a manual collection). The caller refreshes the count.
+ */
+export async function dropItems(db: DB, collectionId: number, images: Image[]) {
   const onScreen = new Set(
     db
       .select({ a: schema.frames.currentImageId, b: schema.frames.pendingImageId })
@@ -92,13 +104,10 @@ export async function prune(db: DB, collectionId: number, keep: number) {
       .flatMap((f) => [f.a, f.b])
       .filter((n): n is number => n != null),
   );
-  for (const img of members.slice(keep)) {
+  for (const img of images) {
     if (onScreen.has(img.id)) continue;
-    // Only leave this collection; the picture itself goes when no other collection holds it
-    // (someone may have added a favourite to a manual collection).
     db.delete(schema.collectionItems).where(and(eq(schema.collectionItems.collectionId, collectionId), eq(schema.collectionItems.imageId, img.id))).run();
     const elsewhere = db.select().from(schema.collectionItems).where(eq(schema.collectionItems.imageId, img.id)).get();
     if (!elsewhere) await deleteImage(db, img);
   }
-  refreshCount(db, collectionId);
 }

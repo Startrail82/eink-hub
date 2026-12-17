@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { desc, eq } from 'drizzle-orm';
-import { schema, setSetting } from '../db/index.js';
+import { asc, desc, eq, sql } from 'drizzle-orm';
+import { schema, setSetting, type DB } from '../db/index.js';
 import { FRAME_COLORS, FRAME_STYLES, SECRET_CONFIG_KEYS, type DisplayOptions, type Frame, type FrameAppearance, type FrameConfig } from '../db/schema.js';
 import { bleStatus, normalizeMac } from '../device/ble.js';
 import { DeviceError, FrameClient, type DeviceInfo, type Playlist } from '../device/client.js';
@@ -17,11 +17,34 @@ import { assignmentOptions, chooseNextImage, deliverQueued, displayImage, getAss
 import { wakeFrame, withWake } from '../lib/wake.js';
 import { nextRun, parseSchedule } from '../lib/schedule.js';
 import { requestLang, tr } from '../i18n.js';
-import { isDefaultPill, resolvePill, type PillStyle } from '../imaging/pill.js';
+import { isDefaultPill, resolvePill } from '../imaging/pill.js';
 import { parsePlace } from '../lib/location.js';
 import { recordServiceError } from '../lib/servicelog.js';
 import { PAIR_WINDOW_MS } from '../upstream/virtual.js';
 import { remakeForResize } from '../lib/weather/report.js';
+import { framePause, parsePauseEnd, pausePlans, resumePlans } from '../lib/pause.js';
+
+/** Every Canvas, in the order chosen in Mis Canvas › Ordenar. */
+export const listFrames = (db: DB) => db.select().from(schema.frames).orderBy(asc(schema.frames.position), asc(schema.frames.id)).all();
+
+/** The position a new Canvas gets: after all the others. */
+export const nextFramePosition = (db: DB) =>
+  db.select({ m: sql<number>`COALESCE(MAX(${schema.frames.position}), -1)` }).from(schema.frames).get()!.m + 1;
+
+/** Puts the Canvases in this order. It must name every Canvas once, so none is lost or doubled. */
+export function setFrameOrder(db: DB, ids: unknown) {
+  const existing = db.select({ id: schema.frames.id }).from(schema.frames).all().map((f) => f.id);
+  const valid =
+    Array.isArray(ids) &&
+    ids.every((id) => Number.isInteger(id)) &&
+    ids.length === existing.length &&
+    new Set(ids).size === ids.length &&
+    existing.every((id) => ids.includes(id));
+  if (!valid) throw new HttpError(400, 'canvas_order_invalid');
+  db.transaction((tx) => {
+    (ids as number[]).forEach((id, position) => tx.update(schema.frames).set({ position }).where(eq(schema.frames.id, id)).run());
+  });
+}
 
 export async function refreshFrame(ctx: Ctx, frame: Frame, timeoutMs = 5000) {
   const driver = driverFor(ctx.db, frame);
@@ -64,6 +87,7 @@ export function publicFrame(ctx: Ctx, f: Frame) {
   const config = Object.fromEntries(Object.entries(f.config ?? {}).filter(([k]) => !(SECRET_CONFIG_KEYS as readonly string[]).includes(k)));
   const kind = describeKind(f);
   const online = kind.wakeModel === 'ble' ? stillAwake(f) : f.online;
+  const assignments = getAssignments(ctx.db, f.id);
   return {
     ...f,
     online,
@@ -74,7 +98,9 @@ export function publicFrame(ctx: Ctx, f: Frame) {
     ...kind,
     // The schedule that changes next (for clients with one schedule per Canvas), and all of them.
     assignment: getAssignment(ctx.db, f.id) ?? null,
-    assignments: getAssignments(ctx.db, f.id),
+    assignments,
+    // Paused: no schedule runs and some were paused with the Canvas; until when, or null (see lib/pause.ts).
+    ...framePause(assignments),
   };
 }
 
@@ -218,7 +244,7 @@ async function addOtherFrame(ctx: Ctx, req: FastifyRequest, b: AddFrameBody & { 
   }
   const orientation = parseOrientation(b.orientation);
   if (orientation) values.orientation = orientation;
-  const frame = db.insert(schema.frames).values(values).returning().get();
+  const frame = db.insert(schema.frames).values({ ...values, position: nextFramePosition(db) }).returning().get();
   req.log.info({ frame: frame.id, kind: frame.kind }, `${frame.kind} frame "${frame.name}" added`);
   return frame;
 }
@@ -240,6 +266,7 @@ async function addFrame(ctx: Ctx, req: FastifyRequest, host: string, name?: stri
       host,
       upstreamToken: newToken(),
       createdAt: Date.now(),
+      position: nextFramePosition(db),
       online: !!info,
       lastSeen: info ? Date.now() : null,
       ...(info ? infoToFrame(info) : {}),
@@ -261,7 +288,38 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
   };
   const client = (id: number) => bloomin8(getFrame(db, id));
 
-  app.get('/api/frames', async () => db.select().from(schema.frames).all().map((f) => publicFrame(ctx, f)));
+  app.get('/api/frames', async () => listFrames(db).map((f) => publicFrame(ctx, f)));
+
+  // Mis Canvas › Ordenar: the whole list of ids, in the new order.
+  app.put<{ Body: { ids?: unknown } }>('/api/frames/order', async (req) => {
+    setFrameOrder(db, req.body?.ids);
+    return listFrames(db).map((f) => publicFrame(ctx, f));
+  });
+
+  // Pause a Canvas, or all of them (#91): their running schedules are paused with it, until a set
+  // time (then they resume by themselves) or with no end (`until` null). Resuming brings back the
+  // schedules paused with the Canvas; those paused on their own stay paused. `skipped`: the schedules
+  // (by name) left paused because they would clash.
+  const skippedNames = (left: { collectionId: number; name: string | null }[]) =>
+    left.map((a) => a.name || (db.select({ name: schema.collections.name }).from(schema.collections).where(eq(schema.collections.id, a.collectionId)).get()?.name ?? ''));
+  app.put<{ Params: { id: string }; Body: { until?: unknown } }>('/api/frames/:id/pause', async (req) => {
+    const frame = getFrame(db, +req.params.id);
+    pausePlans(db, parsePauseEnd(req.body?.until), { frameIds: [frame.id], withCanvas: true });
+    return publicFrame(ctx, getFrame(db, frame.id));
+  });
+  app.delete<{ Params: { id: string } }>('/api/frames/:id/pause', async (req) => {
+    const frame = getFrame(db, +req.params.id);
+    const skipped = skippedNames(resumePlans(db, [frame.id]));
+    return { ...publicFrame(ctx, getFrame(db, frame.id)), skipped };
+  });
+  app.put<{ Body: { until?: unknown } }>('/api/frames/pause', async (req) => {
+    pausePlans(db, parsePauseEnd(req.body?.until), { withCanvas: true });
+    return listFrames(db).map((f) => publicFrame(ctx, f));
+  });
+  app.delete('/api/frames/pause', async () => {
+    const skipped = skippedNames(resumePlans(db));
+    return { frames: listFrames(db).map((f) => publicFrame(ctx, f)), skipped };
+  });
 
   // SwitchBot: the account's Art Frames, to pick one when adding it.
   app.post<{ Body: { token?: string; secret?: string } }>('/api/switchbot/devices', async (req) => {
@@ -357,9 +415,9 @@ export function frameRoutes(app: FastifyInstance, ctx: Ctx) {
           // A size set by hand is the user's: forget the one the last browser window reported.
           if (c.sizeMode === 'manual') patch.lastInfo = { ...(frame.lastInfo ?? {}), width: undefined, height: undefined };
         }
-        // Pill colours: only what differs from the defaults is kept; null or nothing goes back to them.
+        // Label colour: only what differs from the default is kept; null or nothing goes back to it.
         if (c.pill !== undefined) {
-          const p = resolvePill(c.pill as Partial<PillStyle> | null);
+          const p = resolvePill(c.pill as { bg?: unknown } | null);
           next.pill = isDefaultPill(p) ? undefined : p;
         }
         // Where this Canvas is; null goes back to the hub's location.

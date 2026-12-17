@@ -38,7 +38,7 @@ export interface WeatherLabel {
 
 /** Per-kind settings that don't deserve a column. */
 export interface FrameConfig {
-  /** Colours and opacity of the date label drawn on pictures. Missing = the defaults. */
+  /** Colour of the veil behind the labels on pictures: "black", "white" or "auto". Missing = black. Older configs hold a "#rrggbb" plus text and opacity (see resolvePill). */
   pill?: { bg?: string; text?: string; opacity?: number };
   /** Where this Canvas is, when not where the hub is (lib/location.ts). Missing = the hub's location. */
   location?: Place;
@@ -118,6 +118,10 @@ export const frames = sqliteTable('frames', {
   /** Screen diagonal in inches, set by hand. Null = inferred from model/resolution (device/sizes). */
   diagonal: real('diagonal'),
   appearance: text('appearance', { mode: 'json' }).$type<FrameAppearance>().notNull().default({}),
+  /** Where it goes in every list of Canvases, lowest first (set by hand; new ones go last). */
+  position: integer('position').notNull().default(0),
+  /** When the battery first fell under the alert threshold. Null: not low (or recovered). */
+  batteryLowSince: integer('battery_low_since'),
 });
 
 export const images = sqliteTable('images', {
@@ -194,6 +198,8 @@ export const assignments = sqliteTable('assignments', {
   /** A Canvas can have several schedules; each one runs on its own. */
   frameId: integer('frame_id').notNull(),
   collectionId: integer('collection_id').notNull(),
+  /** A name of its own; NULL = called after its collection. */
+  name: text('name'),
   orderMode: text('order_mode', { enum: orderModes }).notNull().default('random'),
   schedule: text('schedule', { mode: 'json' }).$type<Schedule>().notNull().$defaultFn(defaultSchedule),
   nextChange: integer('next_change'),
@@ -211,6 +217,10 @@ export const assignments = sqliteTable('assignments', {
   /** Only pick pictures that suit the Canvas: upright ones for a portrait Canvas, wide ones for a landscape one. */
   matchOrientation: integer('match_orientation', { mode: 'boolean' }).notNull().default(false),
   enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+  /** Paused (`enabled` false) until this time (ms), when it resumes by itself. Null = until resumed by hand. */
+  pausedUntil: integer('paused_until'),
+  /** Paused by pausing its Canvas: resuming the Canvas resumes it. */
+  pausedWithCanvas: integer('paused_with_canvas', { mode: 'boolean' }).notNull().default(false),
   lastChange: integer('last_change'),
 });
 
@@ -301,9 +311,21 @@ export const passkeys = sqliteTable('passkeys', {
   lastUsedAt: integer('last_used_at'),
 });
 
+/** A browser's Web Push subscription, for low-battery alerts. */
+export const pushSubscriptions = sqliteTable('push_subscriptions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  // NULL with AUTH_DISABLED: the implicit admin (id 0) has no users row.
+  userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+  endpoint: text('endpoint').notNull().unique(),
+  p256dh: text('p256dh').notNull(),
+  auth: text('auth').notNull(),
+  createdAt: integer('created_at').notNull(),
+});
+
 export type Frame = typeof frames.$inferSelect;
 export type Image = typeof images.$inferSelect;
 export type Collection = typeof collections.$inferSelect;
 export type Assignment = typeof assignments.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Invite = typeof invites.$inferSelect;
+export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;

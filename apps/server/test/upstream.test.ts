@@ -309,11 +309,11 @@ describe('sending a photo from the gallery', () => {
       app.inject({ method: 'POST', url: '/api/render/preview', payload: { imageId, frameId: id, fit: 'cover', showDate } }).then((r) => r.rawPayload);
     const [plain, dated] = [await preview(false), await preview(true)];
     expect(Buffer.compare(plain, dated)).not.toBe(0);
-    // Same white label in the bottom-left corner as the schedule's (see pipeline.test.ts).
+    // Same label as the schedule's: the bottom darkened by the veil, the top left as it was.
     const { data, info } = await sharp(dated).raw().toBuffer({ resolveWithObject: true });
     const px = (x: number, y: number) => Array.from(data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3));
-    const inset = Math.round(Math.min(info.width, info.height) * 0.04);
-    expect(px(inset + 12, info.height - inset - 20).every((c) => c > 240)).toBe(true);
+    expect(px(info.width - 10, info.height - 3).every((c) => c < 0xd5 * 0.25 + 5)).toBe(true);
+    expect(Math.abs(px(info.width - 10, 10)[2] - 0xd5)).toBeLessThan(12);
 
     const res = await app.inject({ method: 'POST', url: `/api/frames/${id}/display`, payload: { imageId, fit: 'cover', showDate: true } });
     expect(res.json()).toEqual({ method: 'queued' });

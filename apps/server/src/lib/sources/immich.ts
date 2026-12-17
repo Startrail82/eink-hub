@@ -109,6 +109,7 @@ export function memoriesDay(now = new Date()): string {
 /** Immich collections follow the server: albums, people, favourites, a smart search, today's memories. */
 export const immichSource: Source = {
   id: 'immich',
+  group: 'yours',
   browse: {
     async items(ctx, q) {
       const kind = q.kind === 'smart' || q.q !== undefined ? 'smart' : 'metadata';

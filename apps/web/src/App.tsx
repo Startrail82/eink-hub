@@ -10,6 +10,7 @@ import { Frames } from './pages/Frames';
 import { FrameDetail } from './pages/FrameDetail';
 import { Collections } from './pages/Collections';
 import { Schedule } from './pages/Schedule';
+import { ScheduleDetail } from './pages/ScheduleDetail';
 import { SettingsPage } from './pages/Settings';
 import { LogsPage } from './pages/Logs';
 import { Invite } from './pages/Invite';
@@ -64,6 +65,7 @@ export function App() {
           <Route path="sources" element={<Navigate to="/collections" replace />} />
           <Route path="immich" element={<Navigate to="/collections" replace />} />
           <Route path="schedule" element={<Schedule />} />
+          <Route path="schedule/:id" element={<ScheduleDetail />} />
           <Route path="logs" element={me.data.user?.role === 'admin' ? <LogsPage /> : <Frames />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Frames />} />

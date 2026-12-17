@@ -9,7 +9,7 @@ collections. The role only decides what each one may change.
 | Upload photos, edit collections | ✓ | ✓ |
 | Send photos, schedules, wake a Canvas | ✓ | ✓ |
 | Add, configure or delete a Canvas | ✓ | |
-| Hub settings, Immich connection, logs | ✓ | |
+| Hub settings, photo sources, logs | ✓ | |
 | Invite and manage users | ✓ | |
 
 There is always at least one admin: the hub refuses to demote or delete the last
@@ -20,11 +20,6 @@ one.
 The first time you open the hub it asks for an admin username (`admin` by
 default) and a password. With `ADMIN_PASSWORD` set and no accounts yet, the hub
 creates `admin` with that password instead.
-
-::: tip Upgrading from 0.6 or earlier
-Your existing password keeps working: it now belongs to the account **admin**.
-Open sessions stay signed in.
-:::
 
 ## Inviting someone
 

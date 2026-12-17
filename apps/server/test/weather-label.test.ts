@@ -118,9 +118,9 @@ describe('icons in the label', () => {
     const opts = { width: 600, height: 800, landscape: false, rotate: 0, fit: 'cover' as const, bg: '#ffffff', format: { type: 'png' as const } };
     const withIcon = await renderForFrame(src, { ...opts, caption: `${iconToken('sun')} low 2°` });
     const without = await renderForFrame(src, { ...opts, caption: 'low 2°' });
-    // The pill is wider with the icon in it: more of the bottom row of the label is white.
+    // The icon is drawn in the white of the text: more white in the band the label is written in.
     const whiteIn = async (png: Buffer) => {
-      const { data, info } = await sharp(png).extract({ left: 0, top: 740, width: 600, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+      const { data, info } = await sharp(png).extract({ left: 0, top: 740, width: 600, height: 40 }).raw().toBuffer({ resolveWithObject: true });
       let n = 0;
       for (let i = 0; i < data.length; i += info.channels) if (data[i] > 240 && data[i + 1] > 240 && data[i + 2] > 240) n++;
       return n;

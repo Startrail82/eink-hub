@@ -1,12 +1,12 @@
 import sharp, { type OverlayOptions } from 'sharp';
-import { AUTO, autoPill, type PillStyle } from './pill.js';
+import { AUTO, veilColours, type PillStyle } from './pill.js';
 import { iconSvg, splitCaption } from './icons.js';
 import { FONT_FILE, font, type FontWeight } from './fonts.js';
 
 /**
  * What is written on a picture. Every source fills the parts it has; the layout follows from
- * them: with a title or a text it is a plate (a museum-style card along the bottom), otherwise
- * the one-line pill in the bottom-left corner.
+ * them: with a title or a text it is a plate (title, text, details and credit stacked), otherwise
+ * one line. Both sit in the bottom-left corner over a fading veil.
  */
 export interface Caption {
   /** "Pillars of Creation": the picture's name, from a source that has one. */
@@ -119,96 +119,105 @@ export async function paragraph(text: string, size: number, colour: string, widt
   return best ?? draw('…');
 }
 
-/** Background and text colours for an area of the picture, when the Canvas asked for automatic ones. */
-async function colours(img: Buffer, area: { left: number; top: number; width: number; height: number }, style: PillStyle, plain: boolean) {
-  if (style.bg !== AUTO) return { bg: style.bg, text: style.text };
-  const { channels } = await sharp(img).extract(area).removeAlpha().stats();
-  return autoPill([channels[0].mean, channels[1].mean, channels[2].mean], plain);
-}
-
-const shape = (w: number, h: number, rx: number, fill: string, opacity: number) =>
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${rx}" fill="${fill}" fill-opacity="${opacity / 100}"/></svg>`);
+const OPACITY = 0.75;
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /**
- * Draw a caption on a picture of `w`×`h`. Solid colours dither cleanly on colour e-ink;
- * translucent ones turn into some noise. `plain`: the hub dithers to a palette, so automatic
- * colours stay white or black instead of a tint.
+ * The veil behind the text: `w`×`reach`, clear at the top, at full strength after `fade`
+ * pixels (a smoothstep) and flat from there to the bottom edge.
+ */
+function veil(w: number, reach: number, fade: number, [r, g, b]: [number, number, number]): Buffer {
+  const k = Math.min(1, fade / reach);
+  const stops = Array.from({ length: 33 }, (_, i) => {
+    const t = i / 32;
+    return `<stop offset="${(t * k).toFixed(4)}" stop-color="rgb(${r},${g},${b})" stop-opacity="${(OPACITY * smooth(t)).toFixed(4)}"/>`;
+  }).join('');
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${reach}"><defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1">${stops}<stop offset="1" stop-color="rgb(${r},${g},${b})" stop-opacity="${OPACITY}"/></linearGradient></defs><rect width="${w}" height="${reach}" fill="url(#v)"/></svg>`,
+  );
+}
+
+/**
+ * Draw a caption on a picture of `w`×`h`: the text in the bottom-left corner over a veil that
+ * darkens (or, in white, lightens) the bottom of the picture and fades out above it. How far up
+ * it reaches follows the text: a one-line date takes a thin band, a title and text more.
+ * `plain`: the hub dithers to a palette, so automatic colours stay black or white instead of a tint.
  */
 export async function drawCaption(img: Buffer, caption: Caption | string, w: number, h: number, style: PillStyle, plain = false): Promise<Buffer> {
   const c = normalizeCaption(caption);
   if (!c) return img;
-  return captionLayout(c) === 'plate' ? drawPlate(img, c, w, h, style, plain) : drawPill(img, pillLine(c), w, h, style, plain);
+  const short = Math.min(w, h);
+  const margin = Math.round(short * 0.04);
+  const room = w - 2 * margin;
+  const text = captionLayout(c) === 'plate' ? await plateText(c, w, h, room) : await pillText(pillLine(c), short, room);
+  let parts = await text.draw('#ffffff');
+  // Lines that would run off the top are left out (a long text on a very short picture).
+  const fit = (ps: Drawn[]) => {
+    const out: Drawn[] = [];
+    let height = 0;
+    for (const p of ps) {
+      const next = height + (out.length ? text.gap : 0) + p.info.height;
+      if (next > h - 2 * margin) break;
+      out.push(p);
+      height = next;
+    }
+    return { parts: out, height, width: Math.max(0, ...out.map((p) => p.info.width)) };
+  };
+  let block = fit(parts);
+  if (!block.parts.length) return img;
+  // Full strength from a little above the first line down to the edge, then a fade above it.
+  const solid = Math.min(h, block.height + margin + Math.round(text.size * 0.6));
+  const fade = Math.max(Math.round(block.height * 1.5), text.size * 4);
+  const reach = Math.min(h, solid + fade);
+  let mean: [number, number, number] = [0, 0, 0];
+  if (style.bg === AUTO) {
+    const { channels } = await sharp(img)
+      .extract({ left: 0, top: h - solid, width: Math.min(w, block.width + 2 * margin), height: solid })
+      .removeAlpha()
+      .stats();
+    mean = [channels[0].mean, channels[1].mean, channels[2].mean];
+  }
+  const colours = veilColours(style, mean, plain);
+  if (colours.text !== '#ffffff') {
+    parts = await text.draw(colours.text);
+    block = fit(parts);
+  }
+  const layers: OverlayOptions[] = [{ input: veil(w, reach, Math.min(fade, reach), colours.veil), left: 0, top: h - reach }];
+  let y = h - margin - block.height;
+  for (const p of block.parts) {
+    layers.push({ input: p.data, left: margin, top: y });
+    y += p.info.height + text.gap;
+  }
+  return sharp(img).composite(layers).toBuffer();
 }
 
-/** Rounded one-line label bottom-left: date · place · weather. */
-async function drawPill(img: Buffer, line: string, w: number, h: number, style: PillStyle, plain: boolean): Promise<Buffer> {
-  const margin = Math.round(Math.min(w, h) * 0.04);
-  let size = Math.max(14, Math.round(Math.min(w, h) * 0.032));
-  let label = await iconLine(line, size, style.text);
-  // A long caption (date · city, country) must stay inside the pill: shrink the font to fit,
-  // and if it is still too wide at the smallest size, cut the text at the pill's edge.
-  const room = (s: number) => w - 2 * margin - 2 * Math.round(s * 0.75);
-  if (label.info.width > room(size)) {
-    const smaller = Math.max(10, Math.floor((size * room(size)) / label.info.width));
-    if (smaller < size) {
-      size = smaller;
-      label = await iconLine(line, size, style.text);
-    }
-  }
-  label = await cut(label, room(size));
-  const padX = Math.round(size * 0.75);
-  const padY = Math.round(size * 0.45);
-  const pillW = Math.min(w - 2 * margin, label.info.width + 2 * padX);
-  const pillH = label.info.height + 2 * padY;
-  const top = h - margin - pillH;
-  const { bg, text } = await colours(img, { left: margin, top, width: pillW, height: pillH }, style, plain);
-  // In automatic colours the text is drawn again in the colour that goes with the background
-  // (same size, so the pill doesn't move).
-  if (text !== style.text) label = await cut(await iconLine(line, size, text), room(size));
-  return sharp(img)
-    .composite([
-      { input: shape(pillW, pillH, pillH / 2, bg, style.opacity), left: margin, top },
-      { input: label.data, left: margin + padX, top: top + padY },
-    ])
-    .toBuffer();
+type Text = { draw: (colour: string) => Promise<Drawn[]>; size: number; gap: number };
+
+/** One line: date · place · weather. */
+async function pillText(line: string, short: number, room: number): Promise<Text> {
+  let size = Math.max(14, Math.round(short * 0.032));
+  // A long caption (date · city, country) must fit across the picture: shrink the font to fit,
+  // and if it is still too wide at the smallest size, cut the text at the margin.
+  const first = await iconLine(line, size, '#ffffff');
+  if (first.info.width > room) size = Math.max(10, Math.floor((size * room) / first.info.width));
+  return { draw: async (colour) => [await cut(await iconLine(line, size, colour), room)], size, gap: 0 };
 }
 
 /**
- * A card at the bottom left, at most the width of the picture less the margins: the title, the text
- * (at most a few lines, ending in "…" when cut), then the details and the credit in smaller
- * type. What is missing is left out.
+ * The title, the text (at most a few lines, ending in "…" when cut), then the details and the
+ * credit in smaller type. What is missing is left out.
  */
-async function drawPlate(img: Buffer, c: Caption, w: number, h: number, style: PillStyle, plain: boolean): Promise<Buffer> {
-  const short = Math.min(w, h);
-  const margin = Math.round(short * 0.04);
-  const size = Math.max(14, Math.round(short * 0.03));
-  const pad = Math.round(size * 0.9);
-  const inner = w - 2 * margin - 2 * pad;
+async function plateText(c: Caption, w: number, h: number, inner: number): Promise<Text> {
+  const size = Math.max(14, Math.round(Math.min(w, h) * 0.03));
   // Portrait pictures have room for more lines of text than landscape ones.
   const textLines = h > w ? 5 : 3;
-  const draw = async (text: string) => {
+  const draw = async (colour: string) => {
     const parts: Drawn[] = [];
-    if (c.title) parts.push(await paragraph(c.title, Math.round(size * 1.3), text, inner, 2, 'Bold'));
-    if (c.text) parts.push(await paragraph(c.text, size, text, inner, textLines));
-    if (c.details) parts.push(await cut(await iconLine(c.details, Math.round(size * 0.85), text, 'Semi-Bold'), inner));
-    if (c.credit) parts.push(await paragraph(c.credit, Math.round(size * 0.7), text, inner, 1));
+    if (c.title) parts.push(await paragraph(c.title, Math.round(size * 1.3), colour, inner, 2, 'Bold'));
+    if (c.text) parts.push(await paragraph(c.text, size, colour, inner, textLines));
+    if (c.details) parts.push(await cut(await iconLine(c.details, Math.round(size * 0.85), colour, 'Semi-Bold'), inner));
+    if (c.credit) parts.push(await paragraph(c.credit, Math.round(size * 0.7), colour, inner, 1));
     return parts;
   };
-  const gap = Math.round(size * 0.45);
-  const heightOf = (parts: Drawn[]) => parts.reduce((s, p) => s + p.info.height, 0) + gap * (parts.length - 1) + 2 * pad;
-  let parts = await draw(style.text);
-  // As wide as its widest line: a short title doesn't get a card across the whole picture.
-  const plateW = Math.max(...parts.map((p) => p.info.width)) + 2 * pad;
-  const plateH = Math.min(h - 2 * margin, heightOf(parts));
-  const top = h - margin - plateH;
-  const { bg, text } = await colours(img, { left: margin, top, width: plateW, height: plateH }, style, plain);
-  if (text !== style.text) parts = await draw(text);
-  const layers: OverlayOptions[] = [{ input: shape(plateW, plateH, Math.round(size * 0.6), bg, style.opacity), left: margin, top }];
-  let y = top + pad;
-  for (const p of parts) {
-    if (y + p.info.height > top + plateH) break;
-    layers.push({ input: p.data, left: margin + pad, top: y });
-    y += p.info.height + gap;
-  }
-  return sharp(img).composite(layers).toBuffer();
+  return { draw, size, gap: Math.round(size * 0.45) };
 }

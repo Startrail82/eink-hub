@@ -1,6 +1,8 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { getSetting, setSetting } from '../db/index.js';
 import { apodOwnKey, saveApodKey } from '../lib/apod/settings.js';
+import { checkKey } from '../lib/unsplash/client.js';
+import { saveUnsplashKey, unsplashKey } from '../lib/unsplash/settings.js';
 import { statsEnabled } from '../lib/stats.js';
 import { uploadsEnabled } from '../lib/sources/uploads.js';
 import { isLang, requestLang } from '../i18n.js';
@@ -13,6 +15,7 @@ import { nearestPlace, searchPlaces } from '../lib/geo.js';
 import { hubLocation, parsePlace, setHubLocation } from '../lib/location.js';
 import { aiConfig, aiConfigured } from '../lib/ai/settings.js';
 import { errorBody } from '../lib/errors.js';
+import { alertSettings } from '../lib/battery-alert.js';
 import { recordServiceError } from '../lib/servicelog.js';
 
 async function pipeImage(reply: FastifyReply, res: Response) {
@@ -96,6 +99,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/settings', async (req) => {
     const { url, apiKey } = immichConfig(db);
     const detected = detectLocalUrl(db, req);
+    const alerts = alertSettings(db);
     return {
       immichUrl: url,
       immichApiKeySet: !!apiKey,
@@ -111,6 +115,9 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       homeCountry: getSetting(db, 'homeCountry') ?? '',
       defaultFit: getSetting(db, 'defaultFit') ?? 'cover',
       statsEnabled: statsEnabled(db),
+      // Everyone may read them: the push toggle in the account menu shows the level the alert fires at.
+      batteryAlerts: alerts.enabled,
+      batteryAlertThreshold: alerts.threshold,
       // Everyone may read it, to offer uploading or not.
       uploadsEnabled: uploadsEnabled(db),
       // Whether an AI image service is set up: everyone may read it, to offer AI collections.
@@ -119,10 +126,12 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
       aiProvider: aiConfig(db).provider,
       // Whether a NASA API key of its own is saved for the picture of the day (else DEMO_KEY).
       apodApiKeySet: !!apodOwnKey(db),
+      // Whether an Unsplash Access Key is saved: everyone may read it, to offer Unsplash collections.
+      unsplashAccessKeySet: !!unsplashKey(db),
     };
   });
 
-  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean; uploadsEnabled?: boolean; apodApiKey?: string } }>('/api/settings', async (req) => {
+  app.put<{ Body: { immichUrl?: string; immichApiKey?: string; localUrl?: string; externalUrl?: string; defaultFit?: string; language?: string; location?: unknown; statsEnabled?: boolean; uploadsEnabled?: boolean; apodApiKey?: string; unsplashAccessKey?: string } }>('/api/settings', async (req) => {
     const b = req.body ?? {};
     if (isLang(b.language)) setSetting(db, 'language', b.language);
     if (b.location !== undefined) setHubLocation(db, parsePlace(b.location));
@@ -134,6 +143,7 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
     if (typeof b.uploadsEnabled === 'boolean') setSetting(db, 'uploadsEnabled', b.uploadsEnabled ? '1' : '0');
     if (b.defaultFit) setSetting(db, 'defaultFit', b.defaultFit);
     if (typeof b.apodApiKey === 'string' && b.apodApiKey.trim()) saveApodKey(db, b.apodApiKey);
+    if (typeof b.unsplashAccessKey === 'string' && b.unsplashAccessKey.trim()) saveUnsplashKey(db, b.unsplashAccessKey);
     return { ok: true };
   });
 
@@ -141,6 +151,25 @@ export function immichRoutes(app: FastifyInstance, ctx: Ctx) {
   app.delete('/api/settings/apod/key', async () => {
     saveApodKey(db, '');
     return { ok: true };
+  });
+
+  /** Forget the Unsplash Access Key: Unsplash collections stop getting new photos. */
+  app.delete('/api/settings/unsplash/key', async () => {
+    saveUnsplashKey(db, '');
+    return { ok: true };
+  });
+
+  /** Check an Unsplash Access Key: the one typed, else the one saved. */
+  app.post<{ Body: { accessKey?: string } }>('/api/settings/unsplash/test', async (req) => {
+    const key = req.body?.accessKey?.trim() || unsplashKey(db);
+    if (!key) throw new HttpError(400, 'unsplash_no_key');
+    try {
+      await checkKey(key);
+      return { ok: true };
+    } catch (err) {
+      recordServiceError(db, err, { action: 'unsplash_test' });
+      return { ok: false, ...errorBody(requestLang(req, db), err) };
+    }
   });
 
   /** Disconnect Immich. Stored as empty (not deleted) so IMMICH_URL / IMMICH_API_KEY from the env don't come back. */

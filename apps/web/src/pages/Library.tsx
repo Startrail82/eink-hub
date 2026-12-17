@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, FolderPlus, ImagePlus, Images, Pencil, Plus, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, FolderPlus, ImagePlus, Images, Plus, RefreshCw, Send, Settings2, Sparkles, Trash2, Upload } from 'lucide-react';
 import { api, thumbUrl, type Collection, type Image } from '../lib/api';
 import { relativeTime } from '../lib/format';
 import { useI18n } from '../i18n';
@@ -9,7 +9,10 @@ import { AddPhotosDialog, CopyToCollectionDialog, NewCollectionDialog } from '..
 import { AiCollectionDialog } from '../components/AiCollection';
 import { ApodCollectionDialog } from '../components/ApodCollection';
 import { CommonsCollectionDialog } from '../components/CommonsCollection';
+import { UnsplashCollectionDialog } from '../components/UnsplashCollection';
+import { GooglePhotosCollectionDialog } from '../components/GooglePhotosCollection';
 import { WeatherReportDialog } from '../components/WeatherReport';
+import { EditableTitle } from '../components/EditableTitle';
 import { PhotoGrid } from '../components/PhotoGrid';
 import { SendDialog } from '../components/SendDialog';
 import { Button, Empty, Pill, SectionTitle, Spinner, useConfirm, useToast } from '../components/ui';
@@ -36,68 +39,14 @@ export function CollectionCard({ c, onOpen }: { c: Collection; onOpen: () => voi
   );
 }
 
-/**
- * The collection's name as the page title: click it to rename in place. Enter or leaving the
- * field saves, Escape cancels; an empty or unchanged name changes nothing.
- */
+/** The collection's name as the page title: click it to rename in place. */
 function CollectionName({ collection }: { collection: Collection }) {
   const { t } = useI18n();
-  const [draft, setDraft] = useState<string | null>(null);
-  // Escape closes the field; the blur that may follow must not save.
-  const cancelled = useRef(false);
   const rename = useAction((name: string) => api.patch<Collection>(`/api/collections/${collection.id}`, { name }), {
     success: t('common.saved'),
     invalidate: [['collections']],
   });
-  const save = () => {
-    if (cancelled.current) return;
-    const name = draft?.trim();
-    setDraft(null);
-    if (name && name !== collection.name) rename.mutate(name);
-  };
-  if (draft !== null)
-    return (
-      // A textarea that grows with the text, so a long name wraps like the title instead of scrolling.
-      <textarea
-        autoFocus
-        rows={1}
-        aria-label={t('common.name')}
-        className="-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-xl bg-surface-2 px-2 outline-none ring-2 ring-accent/40 [field-sizing:content]"
-        value={draft}
-        maxLength={120}
-        onChange={(e) => setDraft(e.target.value.replace(/\n/g, ' '))}
-        onFocus={(e) => e.target.select()}
-        onBlur={save}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            e.currentTarget.blur();
-          }
-          if (e.key === 'Escape') {
-            cancelled.current = true;
-            setDraft(null);
-          }
-        }}
-      />
-    );
-  return (
-    <button
-      type="button"
-      title={`${t('common.edit')} · ${t('common.name')}`}
-      className="group -mx-2 cursor-text rounded-xl px-2 text-left transition hover:bg-surface-2"
-      onClick={() => {
-        cancelled.current = false;
-        setDraft(rename.isPending ? (rename.variables ?? collection.name) : collection.name);
-      }}
-    >
-      {rename.isPending ? rename.variables : collection.name}
-      {/* Says the name can be edited: on hover with a mouse, always on a touch screen (no hover there). */}
-      <Pencil
-        aria-hidden
-        className="ml-2 inline size-[0.6em] align-baseline text-muted transition pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-visible:opacity-100"
-      />
-    </button>
-  );
+  return <EditableTitle value={collection.name} saving={rename.isPending ? rename.variables : undefined} onSave={(name) => rename.mutate(name)} />;
 }
 
 /** A grid of collection cards. */
@@ -136,17 +85,22 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
   const isAi = collection.type === 'ai';
   const isApod = collection.type === 'apod';
   const isCommons = collection.type === 'commons';
+  const isUnsplash = collection.type === 'unsplash';
+  const isGPhotos = collection.type === 'gphotos';
   const isWeather = collection.type === 'weather';
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
   const [copying, setCopying] = useState(false);
   const canUpload = useSettings().data?.uploadsEnabled ?? true;
-  // When a picture is finished, show it without a reload.
+  // When a picture is finished, show it without a reload; while a sync downloads (Google Photos), as each batch comes in.
   const wasGenerating = useRef(false);
+  const lastCount = useRef(collection.itemCount);
   useEffect(() => {
-    if (wasGenerating.current && !collection.generating) qc.invalidateQueries({ queryKey: ['images'] });
+    const grew = !!collection.generating && collection.itemCount !== lastCount.current;
+    if (grew || (wasGenerating.current && !collection.generating)) qc.invalidateQueries({ queryKey: ['images'] });
     wasGenerating.current = !!collection.generating;
-  }, [collection.generating, qc]);
+    lastCount.current = collection.itemCount;
+  }, [collection.generating, collection.itemCount, qc]);
   const generate = useAction(() => api.post(`/api/collections/${collection.id}/generate`), { success: t('ai.generate_started'), invalidate });
 
   const upload = async (files: FileList | null) => {
@@ -226,10 +180,10 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
               </>
             ) : (
               <>
-                <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending} onClick={() => sync.mutate()}>
+                <Button variant="primary" icon={<RefreshCw className="size-4" />} loading={sync.isPending || !!collection.generating} onClick={() => sync.mutate()}>
                   {t('library.sync')}
                 </Button>
-                {(isApod || isCommons) && (
+                {(isApod || isCommons || isUnsplash || isGPhotos) && (
                   <Button icon={<Settings2 className="size-4" />} onClick={() => setEditing(true)}>
                     {t('apod.edit')}
                   </Button>
@@ -293,6 +247,8 @@ export function CollectionView({ collection, onBack, backLabel }: { collection: 
       {isAi && <AiCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isApod && <ApodCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
       {isCommons && <CommonsCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
+      {isUnsplash && <UnsplashCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
+      {isGPhotos && <GooglePhotosCollectionDialog open={editing} onClose={() => setEditing(false)} collection={collection} />}
     </div>
   );
 }
@@ -307,6 +263,13 @@ export function CollectionsList({ onOpen, creating, setCreating }: { onOpen: (id
   if (collections.isLoading) return <Spinner />;
   return (
     <>
+      {automatic.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('collections.automatic')}</h2>
+          <p className="mb-4 text-[13px] text-muted">{t('collections.automatic_hint')}</p>
+          <CollectionGrid items={automatic} onOpen={onOpen} />
+        </section>
+      )}
       <section className="mb-10">
         <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('collections.handpicked')}</h2>
         <p className="mb-4 text-[13px] text-muted">{t('collections.handpicked_hint')}</p>
@@ -318,13 +281,6 @@ export function CollectionsList({ onOpen, creating, setCreating }: { onOpen: (id
           </Empty>
         )}
       </section>
-      {automatic.length > 0 && (
-        <section className="mb-10">
-          <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-muted">{t('collections.automatic')}</h2>
-          <p className="mb-4 text-[13px] text-muted">{t('collections.automatic_hint')}</p>
-          <CollectionGrid items={automatic} onOpen={onOpen} />
-        </section>
-      )}
       <p className="mt-10 flex items-center justify-center gap-2 text-center text-xs text-muted">
         <Send className="size-3.5 shrink-0" />
         {t('library.tip')}

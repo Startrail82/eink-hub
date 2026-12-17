@@ -123,6 +123,31 @@ describe('several schedules on one Canvas', () => {
     expect(resume.statusCode).toBe(409);
   });
 
+  it('can be renamed on its own and goes back to its collection name when emptied', async () => {
+    const frame = await newFrame('Named');
+    const a = await newCollection('Photos Named');
+    const b = await newCollection('Other Named');
+    const plan = (await post(frame, { collectionId: a, schedule: cron('0 7 * * *') })).json().assignment;
+    expect(plan.name).toBeNull();
+    // Renaming does not pause it or change anything else.
+    const renamed = await app.inject({ method: 'PATCH', url: `/api/assignments/${plan.id}`, payload: { name: '  Mornings  ' } });
+    expect(renamed.json()).toMatchObject({ name: 'Mornings', enabled: true, nextChange: plan.nextChange });
+    // Saving its settings without a name keeps it.
+    const edit = await app.inject({ method: 'PUT', url: `/api/assignments/${plan.id}`, payload: { collectionId: a, schedule: cron('0 7 * * *'), fit: 'blur' } });
+    expect(edit.json().assignment.name).toBe('Mornings');
+    // It names the schedule in a clash.
+    const clash = await post(frame, { collectionId: b, schedule: cron('0 7 * * *') });
+    expect(clash.statusCode).toBe(409);
+    expect(clash.json().error).toContain('Mornings');
+    // ...and in the coming changes.
+    expect(overview(db, frame, 2).flatMap((d) => d.items).every((i) => i.collection === 'Mornings')).toBe(true);
+    // Emptied (from the title or its settings): called after its collection again.
+    expect((await app.inject({ method: 'PATCH', url: `/api/assignments/${plan.id}`, payload: { name: '' } })).json().name).toBeNull();
+    await app.inject({ method: 'PATCH', url: `/api/assignments/${plan.id}`, payload: { name: 'Again' } });
+    const cleared = await app.inject({ method: 'PUT', url: `/api/assignments/${plan.id}`, payload: { collectionId: a, schedule: cron('0 7 * * *'), name: null } });
+    expect(cleared.json().assignment.name).toBeNull();
+  });
+
   it('does not change the picture the moment a second schedule is added', async () => {
     const frame = await newFrame('Later');
     const a = await newCollection('Photos 4');
