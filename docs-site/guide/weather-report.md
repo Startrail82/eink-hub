@@ -17,6 +17,6 @@ A report is drawn shortly before the Canvas changes, in the Canvas's own panel s
 
 Change them later with **Settings** in the collection.
 
-The **units** are the hub's, for every report: °C with km/h or °F with mph, under **Settings > General > Weather**.
+The **units** are the hub's, for every report: °C with km/h or °F with mph, under **Settings > Photo sources > Weather report**.
 
 Want another weather source? See [Adding a weather provider](/development/weather-providers).

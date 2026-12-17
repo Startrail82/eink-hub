@@ -64,6 +64,7 @@ const orientationOf = (w: number | null, h: number | null): BrowseItem['orientat
  */
 export const uploadsSource: Source = {
   id: 'uploads',
+  group: 'yours',
   browse: {
     async items(ctx, query) {
       const page = Math.max(1, Number(query.page) || 1);

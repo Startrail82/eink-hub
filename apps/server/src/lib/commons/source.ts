@@ -163,6 +163,7 @@ export function commonsIsDue(c: Collection, now: Date): boolean {
 /** The Wikimedia Commons picture of the day: one picture a day, with its description, author and licence for the plate. */
 export const commonsSource: Source = {
   id: 'commons',
+  group: 'web',
   // Always ready: the feed needs no key.
   fill: {
     types: ['commons'],

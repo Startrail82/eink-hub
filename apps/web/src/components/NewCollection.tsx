@@ -19,8 +19,8 @@ import { PhotoGrid } from './PhotoGrid';
 import { Button, Empty, Field, Modal, OptionCard, Spinner, inputClass, followStep, useStayInStep, useToast } from './ui';
 
 /**
- * The sources this web app has a form for, in the order they are offered. A source the server adds
- * also needs its entry here (and its form below) to be offered.
+ * The sources this web app has a form for. They are offered in the order `GET /api/sources` lists
+ * them; a source the server adds also needs its entry here (and its form below) to be offered.
  */
 const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: string; hint: MsgKey; browse: boolean; wide?: boolean }> = {
   uploads: { icon: <ImagePlus className="size-6" />, title: 'sources.name.uploads', hint: 'sources.card_uploads', browse: true },
@@ -34,6 +34,7 @@ const cards: Record<string, { icon: ReactNode; title: MsgKey | null; name?: stri
 };
 
 /** A source's name and hint, as the source cards show them (Settings → Photo sources uses them too). */
+export const sourceIcon = (id: string) => cards[id]?.icon;
 export const sourceName = (id: string, t: (k: MsgKey) => string) => (cards[id]?.title ? t(cards[id].title!) : (cards[id]?.name ?? id));
 export const sourceHint = (id: string, t: (k: MsgKey) => string) => (cards[id] ? t(cards[id].hint) : '');
 

@@ -175,6 +175,7 @@ export function apodIsDue(c: Collection, now: Date): boolean {
 /** NASA's Astronomy Picture of the Day: one picture a day, with its title and explanation for the plate. */
 export const apodSource: Source = {
   id: 'apod',
+  group: 'web',
   // Always ready: without a key of its own it uses NASA's DEMO_KEY.
   fill: {
     types: ['apod'],

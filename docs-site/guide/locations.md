@@ -16,7 +16,7 @@ A Canvas that hangs somewhere else, for example a frame at work in another town,
 
 The hub fetches the weather for the Canvas's location (or the hub's) and uses it in the [label on the photo](/guide/schedules#weather-in-the-label) and in [AI prompts](/guide/ai-images#placeholders). It knows the weather now, hour by hour for the next two days, and per day (low and high, chance of rain, sunrise and sunset), and keeps each forecast 15 minutes per place.
 
-Choose the source for the whole hub under **Settings > Weather**:
+Choose the service for the whole hub under **Settings > Photo sources > Weather report** (it is there even if you never make a weather report; labels and prompts use it too):
 
 | Source | Account | Notes |
 | --- | --- | --- |

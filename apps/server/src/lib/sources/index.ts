@@ -96,17 +96,39 @@ export interface BrowseCapability {
  * A source does at least one of them. `manual` is not a source's type: it is the collection type
  * of a hand-picked collection, which holds single pictures from any source that can browse.
  */
+/**
+ * Where a source's pictures come from, which groups the sources in Settings: your own pictures
+ * (`yours`), pictures from the internet that renew themselves (`web`), or pictures the hub makes
+ * (`hub`). In the order Settings shows the groups.
+ */
+export const sourceGroups = ['yours', 'web', 'hub'] as const;
+export type SourceGroup = (typeof sourceGroups)[number];
+
 export interface Source {
   /** Stable name, used for the scheduler job and in logs. */
   id: string;
+  /** Its group in Settings → Photo sources (see `sourceGroups`). */
+  group: SourceGroup;
   fill?: FillCapability;
   browse?: BrowseCapability;
   /** Whether the source is ready to use (set up, reachable settings present). Defaults to always. */
   configured?(db: DB): boolean;
 }
 
-/** Every source the hub knows. Built on use, so the sources can import what they need. */
-export const sources = (): Source[] => [uploadsSource, immichSource, aiSource, apodSource, commonsSource, unsplashSource, gphotosSource, weatherSource];
+/**
+ * Every source the hub knows, in the order the web app offers them: by group (`sourceGroups`), and
+ * within a group the most used first. Built on use, so the sources can import what they need.
+ */
+export const sources = (): Source[] => [
+  uploadsSource,
+  immichSource,
+  gphotosSource,
+  apodSource,
+  commonsSource,
+  unsplashSource,
+  aiSource,
+  weatherSource,
+];
 
 /** The collection types a source fills; none when it only browses. */
 export const typesOf = (s: Source): readonly CollectionType[] => s.fill?.types ?? [];

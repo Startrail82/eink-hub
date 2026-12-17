@@ -54,7 +54,7 @@ export function IconButton({ className, children, ...rest }: ButtonHTMLAttribute
   );
 }
 
-export function Card({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
+export function Card({ className, children, ...rest }: React.ComponentProps<'div'>) {
   return (
     <div className={cx('rounded-3xl bg-surface shadow-soft border border-line/60', className)} {...rest}>
       {children}

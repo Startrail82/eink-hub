@@ -26,6 +26,8 @@ export function sourceRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/sources', async () =>
     sources().map((s) => ({
       id: s.id,
+      /** Its group in Settings: `yours`, `web` or `hub`. The list comes in the order to show it. */
+      group: s.group,
       /** What it can do: `browse` single pictures for a hand-picked collection, `fill` automatic collections. */
       capabilities: [...(s.browse ? ['browse'] : []), ...(s.fill ? ['fill'] : [])],
       /** The automatic collection types it fills; none when it only browses. */
